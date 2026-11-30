@@ -1,5 +1,7 @@
 import { AddressZero } from '@ethersproject/constants'
+import { ZodError } from 'zod'
 
+import { type EvmAddress, parseEvmAddress } from '../addresses'
 import type { ChainId } from '../constants'
 import { Chain, Token } from '../entities'
 import { SdkError } from '../errors'
@@ -9,7 +11,17 @@ import betaCache from './config/cache/beta.json' with { type: 'json' }
 import devCache from './config/cache/dev.json' with { type: 'json' }
 import mainnetCache from './config/cache/mainnet.json' with { type: 'json' }
 import testnetCache from './config/cache/testnet.json' with { type: 'json' }
-import { type Id, type OmniPoolInfo, parseConfigCacheData, type TokenId, type TokenInfo } from './config/cache/types'
+import {
+    type Id,
+    type OmniPoolEntry,
+    omniPoolIdSchema,
+    type OmniPoolInfo,
+    parseConfigCacheData,
+    type SyntheticTokenEntry,
+    type TokenId,
+    tokenIdSchema,
+    type TokenInfo,
+} from './config/cache/types'
 import { config as dev } from './config/dev'
 import { config as mainnet } from './config/mainnet'
 import { config as testnet } from './config/testnet'
@@ -21,6 +33,7 @@ import {
     type ConfigCacheData,
     type ConfigInput,
     configSchema,
+    knownTokenData,
     type OmniPoolConfig,
     type TokenAddress,
 } from './types'
@@ -32,11 +45,23 @@ let setTokens: (chain: DeployedChain, tokens: DeployedToken[]) => void
  * State).
  */
 export class DeployedChain extends Chain {
+    /**
+     * Errors when the config holds another chain's data, or refers to a token that the chain's data does not list or
+     * names by another symbol.
+     */
     public constructor(public readonly config: ChainConfig) {
         if (config.id !== config.chain.id) {
             throw new SdkError(`chain config ${config.id} holds the data of chain ${config.chain.id}`)
         }
         super(config.chain)
+        for (const { address, symbol } of config.stables) {
+            const listed = this.token(address).symbol
+            if (listed !== symbol) {
+                throw new SdkError(
+                    `chain ${config.id}: stables name ${address} ${symbol}, but its data names it ${listed}`
+                )
+            }
+        }
     }
 
     #tokens: DeployedToken[] = []
@@ -60,7 +85,7 @@ export class DeployedChain extends Chain {
      * @internal Returns the chain's token with the address and chainFromId of the given token. Deployment.token also
      * falls back to the wrapped gas token.
      */
-    public token(token: Token): DeployedToken | undefined {
+    public deployedToken(token: Token): DeployedToken | undefined {
         return this.#tokensByAddress.get(token.address)?.find((other) => other.chainFromId === token.chainFromId)
     }
 }
@@ -79,9 +104,9 @@ export class Deployment {
     public readonly config: Config
 
     /**
-     * Errors when the config does not fit `configSchema`, a chain config holds another chain's data, a token or pool is
-     * on a chain the config lacks, an id names no token, a synthetic's original is not on its chainFromId, originals
-     * form a loop, a pool is listed twice, a token trades in two pools, or the config's pools are not the data's.
+     * Errors when the config does not fit `configSchema` or its chains (DeployedChain), a token or pool is on a chain
+     * the config lacks, a real token is not its chain's, the data names a token the deployment lacks (a ZodError with
+     * its path), originals form a loop, a pool is listed twice, a token trades in two pools, or pools differ.
      */
     public constructor(
         config: ConfigInput,
@@ -91,7 +116,7 @@ export class Deployment {
         this.chainsById = new Map(
             this.config.chains.map((chainConfig) => [chainConfig.id, new DeployedChain(chainConfig)])
         )
-        this.#tokens = buildTokens(cacheData.tokens, this.chainsById)
+        this.#tokens = buildTokens(this.config, cacheData, this.chainsById)
         const tokensOfChain = Map.groupBy(this.#tokens, (token) => token.chainId)
         for (const chain of this.chainsById.values()) setTokens(chain, tokensOfChain.get(chain.id) ?? [])
         this.#pools = buildPools(cacheData.omniPools, this.#tokens, this.chainsById)
@@ -156,7 +181,7 @@ export class Deployment {
      */
     public token(token: Token): DeployedToken | undefined {
         const chain = this.findChain(token.chainId)
-        return chain?.token(token) ?? chain?.token(token.wrapped)
+        return chain?.deployedToken(token) ?? chain?.deployedToken(token.wrapped)
     }
 
     /** The deployment's omni pools, in the order of its data. */
@@ -179,52 +204,141 @@ const shipped = {
 
 export type ConfigName = keyof typeof shipped
 
-// Returns the deployment's tokens in the order of the data. Each is built after its original, so that a synthetic gets
-// its original in its constructor.
-function buildTokens(infos: TokenInfo[], chains: ReadonlyMap<ChainId, DeployedChain>): DeployedToken[] {
-    const infoById = new Map(infos.map((info) => [info.id, info]))
-    const built = new Map<TokenInfo, DeployedToken>()
-    const building = new Set<TokenInfo>()
-    const build = (info: TokenInfo): DeployedToken => {
-        const done = built.get(info)
+// Returns the deployment's tokens: the config's real tokens (ChainConfig.stables, then the BTC configs' tokens) in
+// their order, then the data's synthetics in theirs. Their ids are their positions, as the config cache builder gave
+// them. Each token is built after its original, so that a synthetic gets its original in its constructor.
+function buildTokens(
+    config: Config,
+    data: ConfigCacheData,
+    chains: ReadonlyMap<ChainId, DeployedChain>
+): DeployedToken[] {
+    const reals = [
+        ...config.chains.flatMap((chainConfig) =>
+            chainConfig.stables.map(({ address }) => ({ chainId: chainConfig.id, address }))
+        ),
+        ...config.btcConfigs.map(({ btc }) => ({ chainId: btc.chainId, address: parseEvmAddress(btc.address) })),
+    ].map(({ chainId, address }, id) =>
+        realTokenInfo(configuredChain(chains, `Token ${address}`, chainId), address, id)
+    )
+    const synthetics = data.tokens.map((entry, i) => ({ entry, id: tokenIdSchema.parse(reals.length + i) }))
+    const keys = [
+        ...reals.map(({ id, chainId, address }) => ({ id, chainId, address, chainFromId: undefined })),
+        ...synthetics.map(({ entry, id }) => ({
+            id,
+            chainId: entry.chainId,
+            address: entry.address,
+            chainFromId: entry.chainFromId,
+        })),
+    ]
+    const originalIds = synthetics.map(({ entry }, i) => {
+        const { address, chainFromId } = entry.original
+        const found = keys.find(
+            (key) => key.chainId === entry.chainFromId && key.address === address && key.chainFromId === chainFromId
+        )
+        if (!found)
+            referenceError(
+                ['tokens', i, 'original'],
+                `Synthetic ${entry.address} names an original the deployment does not have`
+            )
+        return found.id
+    })
+
+    const built = new Map<TokenId, DeployedToken>()
+    const building = new Set<TokenId>()
+    const build = (id: TokenId): DeployedToken => {
+        const done = built.get(id)
         if (done) return done
-        if (building.has(info)) {
-            throw new SdkError(`The originals of token ${info.address} on chain ${info.chainId} form a loop`)
+        const real = reals[id]
+        if (real) {
+            const token = new DeployedToken(configuredChain(chains, `Token ${real.address}`, real.chainId), real)
+            built.set(id, token)
+            return token
         }
-        building.add(info)
-        const chain = configuredChain(chains, `Token ${info.address}`, info.chainId)
-        const referrer = `Token ${info.address} on chain ${info.chainId} names original`
-        const token =
-            info.originalId === undefined
-                ? new DeployedToken(chain, info)
-                : new SyntheticToken(chain, info, build(tokenOfId(infoById, info.originalId, referrer)))
-        built.set(info, token)
+        const { entry } = synthetics[id - reals.length]
+        if (building.has(id)) {
+            throw new SdkError(`The originals of token ${entry.address} on chain ${entry.chainId} form a loop`)
+        }
+        building.add(id)
+        const original = build(originalIds[id - reals.length])
+        const chain = configuredChain(chains, `Token ${entry.address}`, entry.chainId)
+        const token = new SyntheticToken(chain, syntheticTokenInfo(chain, entry, id, original.info), original)
+        built.set(id, token)
         return token
     }
-    return infos.map(build)
+    return [...reals.map(({ id }) => build(id)), ...synthetics.map(({ id }) => build(id))]
 }
 
-// Returns the deployment's omni pools in the order of the data.
+// Returns a real token's info: its chain's metadata, and whether the deployment deprecates it (ChainConfig.stables).
+function realTokenInfo(chain: DeployedChain, address: EvmAddress, id: number): TokenInfo {
+    const data = knownTokenData(chain.data).find((token) => token.address === address)
+    if (!data) throw new SdkError(`Token ${address} on chain ${chain.id} is not one of the chain's tokens`)
+    const deprecated = chain.config.stables.find((token) => token.address === address)?.deprecated ?? false
+    return { ...data, chainId: chain.id, id: tokenIdSchema.parse(id), deprecated }
+}
+
+// Returns a synthetic's info: its own name and symbol, and its original's deprecation and other metadata, which a
+// synthetic that its chain's data also lists (symBTC on Ethereum) takes from there.
+function syntheticTokenInfo(
+    chain: DeployedChain,
+    entry: SyntheticTokenEntry,
+    id: TokenId,
+    original: TokenInfo
+): TokenInfo {
+    const { decimals, icons, attributes } =
+        knownTokenData(chain.data).find((token) => token.address === entry.address) ?? original
+    return {
+        chainId: entry.chainId,
+        address: entry.address,
+        name: entry.name,
+        symbol: entry.symbol,
+        chainFromId: entry.chainFromId,
+        decimals,
+        icons,
+        attributes,
+        deprecated: original.deprecated,
+        id,
+        originalId: original.id,
+    }
+}
+
+// Returns the deployment's omni pools in the order of the data. A pool's token is the first of the deployment's tokens
+// at its address on the pool's chain, as DeployedChain finds a token.
 function buildPools(
-    infos: OmniPoolInfo[],
+    entries: OmniPoolEntry[],
     tokens: DeployedToken[],
     chains: ReadonlyMap<ChainId, DeployedChain>
 ): OmniPool[] {
-    const tokenById = new Map(tokens.map((token) => [token.info.id, token]))
     const pools: OmniPool[] = []
-    for (const info of infos) {
-        configuredChain(chains, `Omni pool ${info.address}`, info.chainId)
-        if (pools.some((pool) => pool.is(info))) {
-            throw new SdkError(`The data lists omni pool ${info.address} on chain ${info.chainId} twice`)
+    entries.forEach(({ tokens: poolTokens, ...config }, i) => {
+        configuredChain(chains, `Omni pool ${config.address}`, config.chainId)
+        if (pools.some((pool) => pool.is(config))) {
+            throw new SdkError(`The data lists omni pool ${config.address} on chain ${config.chainId} twice`)
         }
-        const referrer = `Omni pool ${info.address} on chain ${info.chainId} lists token`
-        const entries = info.tokens.map(({ index, tokenId }) => ({
-            index,
-            token: tokenOfId(tokenById, tokenId, referrer),
-        }))
+        const entries = poolTokens.map(({ index, address }, j) => {
+            const token = tokens.find(
+                (candidate) => candidate.chainId === config.chainId && candidate.address === address
+            )
+            if (!token) {
+                referenceError(
+                    ['omniPools', i, 'tokens', j, 'address'],
+                    `Omni pool ${config.address} lists a token the deployment does not have`
+                )
+            }
+            return { index, token }
+        })
+        const info: OmniPoolInfo = {
+            ...config,
+            id: omniPoolIdSchema.parse(i),
+            tokens: entries.map(({ index, token }) => ({ index, tokenId: token.info.id })),
+        }
         pools.push(new OmniPool(info, entries))
-    }
+    })
     return pools
+}
+
+// Errors as the parse of the config cache data does, with the path of the reference that names nothing.
+function referenceError(path: (string | number)[], message: string): never {
+    throw new ZodError([{ code: 'custom', path, message, input: undefined }])
 }
 
 function configuredChain(chains: ReadonlyMap<ChainId, DeployedChain>, what: string, chainId: ChainId): DeployedChain {
@@ -233,16 +347,13 @@ function configuredChain(chains: ReadonlyMap<ChainId, DeployedChain>, what: stri
     return chain
 }
 
-function tokenOfId<T>(byId: ReadonlyMap<TokenId, T>, id: TokenId, referrer: string): T {
-    const found = byId.get(id)
-    if (found === undefined) throw new SdkError(`${referrer} #${id}, which the data does not list`)
-    return found
-}
-
 // Returns a config for the given data. Each chain gets its shipped config, or a minimal one with no contracts.
 function configOf(data: ConfigCacheData): ConfigInput {
     const chainIds = [
-        ...new Set([...data.tokens.map((token) => token.chainId), ...data.omniPools.map((pool) => pool.chainId)]),
+        ...new Set([
+            ...data.tokens.flatMap((token) => [token.chainId, token.chainFromId]),
+            ...data.omniPools.map((pool) => pool.chainId),
+        ]),
     ]
     return {
         advisor: { url: '' },
@@ -341,7 +452,7 @@ export class ConfigCache {
     // Returns the deployment's token with the chain, address and chainFromId of the given token. Unlike
     // Deployment.token, it does not fall back to the wrapped gas token.
     private requireToken(token: Token): DeployedToken {
-        const found = this.deployment.findChain(token.chainId)?.token(token)
+        const found = this.deployment.findChain(token.chainId)?.deployedToken(token)
         if (!found) throw new SdkError(`Can't get tokenInfo by token ${token.address} ${token.chainId}`)
         return found
     }

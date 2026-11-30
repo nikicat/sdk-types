@@ -1,6 +1,7 @@
 import { getAddress } from '@ethersproject/address'
 import { describe, expect, it } from 'vitest'
 
+import { parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { chainData } from '../crosschain/chainData'
 import type { ChainData, EvmAddressText } from '../crosschain/types'
@@ -15,13 +16,22 @@ import { Token } from './token'
 const [wethAddress, usdAddress, pairAddress, otherAddress] = hardhatAddresses
 const local = localChainData(wethAddress, {
     uniswapV2: {
-        pairs: [{ token0: usdAddress.toLowerCase() as `0x${string}`, token1: wethAddress, pair: pairAddress }],
+        pairs: [{ token0: usdAddress, token1: wethAddress, pair: pairAddress }],
     },
 })
 const chain = new Chain(local)
 const usd = new Token({ chainId: LOCAL, address: usdAddress, decimals: 6, symbol: 'USD' })
 
 describe('Chain', () => {
+    it('gives the tokens of its data by address, and errors for an address its data does not list', () => {
+        const weth = parseEvmAddress(wethAddress)
+        expect(chain.knownTokens()).toEqual([chain.wrappedGasToken])
+        expect(chain.token(weth)).toBe(chain.wrappedGasToken)
+        expect(chain.token(weth).chain).toBe(chain)
+        expect(chain.findToken(parseEvmAddress(otherAddress))).toBeUndefined()
+        expect(() => chain.token(parseEvmAddress(otherAddress))).toThrow(/has no token/)
+    })
+
     it('wraps its gas token as its WETH and leaves other tokens', () => {
         expect(chain.gasToken.wrapped.address).toBe(wethAddress)
         expect(usd.wrapped).toBe(usd)
@@ -91,7 +101,6 @@ describe('Chain', () => {
             id: 31338 as ChainId,
             kind: 'btc',
             btcNetwork: 'regtest',
-            gasToken: { ...local.gasToken, chainId: 31338 as ChainId },
             wrappedGasToken: undefined,
         }
         expect(new Chain(btcLike).kind).toBe('btc')

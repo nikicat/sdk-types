@@ -9,7 +9,7 @@ import {
     onChain,
 } from '../addresses'
 import { ChainId, type Icons } from '../constants'
-import type { Percent, ProfilerItem, Token, TokenAmount, TokenConstructor } from '../entities'
+import type { Percent, ProfilerItem, Token, TokenAmount } from '../entities'
 import type { Cache } from './cache'
 import type { TronTransactionData } from './tronTypes'
 import type { ConfigCacheData } from './config/cache/types'
@@ -55,7 +55,7 @@ export enum Field {
     OUTPUT = 'OUTPUT',
 }
 
-export { evmAddressSchema, parseEvmAddress, ZERO_EVM_ADDRESS } from '../addresses'
+export { evmAddressSchema, parseEvmAddress, ZeroEvmAddress } from '../addresses'
 export type { EvmAddress, EvmAddressText } from '../addresses'
 export type TronAddress = `T${string}`
 export type TonBounceableAddress = `E${string}`
@@ -143,19 +143,66 @@ export type BtcChainDataOf<A extends EvmAddressText> = ChainDataBaseOf<A> & {
 export type BtcChainData = BtcChainDataOf<EvmAddress>
 export type BtcChainDataInput = BtcChainDataOf<EvmAddressText>
 
+/** Returns the chain's tokens that sdk-types knows: its wrapped gas token, then its other tokens. */
+export function knownTokenData<A extends EvmAddressText>(
+    data: Pick<ChainDataBaseOf<A>, 'wrappedGasToken' | 'tokens'>
+): TokenDataOf<A>[] {
+    return [...(data.wrappedGasToken ? [data.wrappedGasToken] : []), ...(data.tokens ?? [])]
+}
+
 type ChainDataBaseOf<A extends EvmAddressText> = {
     id: ChainId
     name: string
     explorer: string
     icons: Icons
-    gasToken: TokenConstructor
+    gasToken: GasTokenDataOf<A>
     /** The wrapped gas token, such as WETH, WBNB or WTRX. */
-    wrappedGasToken?: TokenConstructor
+    wrappedGasToken?: TokenDataOf<A>
+    /**
+     * The chain's other tokens that sdk-types knows, one per address. A deployment refers to them, and to the wrapped
+     * gas token, by address.
+     */
+    tokens?: TokenDataOf<A>[]
     multicall?: A
     /** The Uniswap V2 factory whose pair addresses are derived (CREATE2), or the pairs' addresses themselves. */
     uniswapV2: { factory: A; initCodeHash: string } | { pairs: UniV2PairAddressOf<A>[] }
     coinGecko?: { platform?: string; gasTokenId?: string }
 }
+
+/**
+ * A token's metadata, the same in every deployment, kept once in its chain's data (README, "Deployments and chains").
+ * Its chain is the chain whose data lists it.
+ */
+export type TokenDataOf<A extends EvmAddressText> = {
+    address: A
+    name?: string
+    symbol?: string
+    decimals: number
+    icons?: Icons
+    /** How the token reached the chain, such as `native`, `circle-cctp` or a bridge's name. */
+    origin?: string
+    /** The token's addresses on non-EVM chains, for a token that stands for one there. */
+    attributes?: { solana?: string; ton?: string }
+}
+export type TokenData = TokenDataOf<EvmAddress>
+export type TokenDataInput = TokenDataOf<EvmAddressText>
+
+/** A chain's gas token, such as ETH or BNB. */
+export type GasTokenDataOf<A extends EvmAddressText> = Omit<TokenDataOf<A>, 'address'> & {
+    /** Empty unless the gas token is also a contract, such as Metis's. */
+    address: A | ''
+}
+
+/** A deployment's use of one of its chain's tokens (`ChainData.tokens`), named by address. */
+export type TokenReferenceOf<A extends EvmAddressText> = {
+    address: A
+    /** The token's symbol in its chain's data, which names the token for a reader. A Deployment errors when it differs. */
+    symbol: string
+    /** The deployment no longer offers the token, so it does not transit an omni pool (`DeployedToken.canTransit`). */
+    deprecated?: boolean
+}
+export type TokenReference = TokenReferenceOf<EvmAddress>
+export type TokenReferenceInput = TokenReferenceOf<EvmAddressText>
 
 /**
  * The kind of a chain. It decides the chain's address format and how a transfer to it is built. A `perp` chain is a
@@ -201,7 +248,8 @@ export type ChainConfigOf<A extends EvmAddressText> = {
     spareRpcs?: string[]
     dexFee: number
     filterBlockOffset: number
-    stables: TokenConstructor[]
+    /** The deployment's tokens on the chain. Their metadata is the chain's (`ChainData.tokens`). */
+    stables: TokenReferenceOf<A>[]
     metaRouter: A
     metaRouterGateway: A
     // Inner-swap executor for the legacy scheme. Only needed on new-metaRouter-only chains where
@@ -341,7 +389,6 @@ type Fields<T> = Record<keyof T, unknown>
 // A value that is not checked here, such as a token's data, which `new Token` checks.
 const unchecked = <T>(what: string) => z.custom<T>((value) => typeof value === 'object' && value !== null, what)
 
-const tokenConstructorSchema = unchecked<TokenConstructor>('a token')
 const urlSchema = z.object({ url: z.string() })
 
 export const priceEstimationConfigSchema = z.object({
@@ -382,13 +429,48 @@ const uniV2PairAddressOn = (address: EvmAddressSchema) =>
     } satisfies Fields<UniV2PairAddress>) satisfies z.ZodType<UniV2PairAddress, UniV2PairAddressInput>
 export const uniV2PairAddressSchema = uniV2PairAddressOn(evmAddressSchema)
 
+const iconsSchema = z.object({ large: z.string().optional(), small: z.string().optional() })
+
+const tokenMetadataShape = {
+    name: z.string().optional(),
+    symbol: z.string().optional(),
+    decimals: z.number().int().min(0).max(255),
+    icons: iconsSchema.optional(),
+    origin: z.string().optional(),
+    attributes: z.object({ solana: z.string().optional(), ton: z.string().optional() }).optional(),
+}
+
+const tokenDataOn = (address: EvmAddressSchema) =>
+    z.object({ address, ...tokenMetadataShape } satisfies Fields<TokenData>) satisfies z.ZodType<
+        TokenData,
+        TokenDataInput
+    >
+export const tokenDataSchema = tokenDataOn(evmAddressSchema)
+
+const gasTokenDataOn = (address: EvmAddressSchema) =>
+    z.object({
+        address: z.union([z.literal(''), address]),
+        ...tokenMetadataShape,
+    } satisfies Fields<GasTokenDataOf<EvmAddress>>) satisfies z.ZodType<
+        GasTokenDataOf<EvmAddress>,
+        GasTokenDataOf<EvmAddressText>
+    >
+
+const tokenReferenceOn = (address: EvmAddressSchema) =>
+    z.object({
+        address,
+        symbol: z.string(),
+        deprecated: z.boolean().optional(),
+    } satisfies Fields<TokenReference>) satisfies z.ZodType<TokenReference, TokenReferenceInput>
+
 const chainDataBaseOn = (address: EvmAddressSchema) => ({
     id: chainIdSchema,
     name: z.string(),
     explorer: z.string(),
-    icons: z.object({ large: z.string().optional(), small: z.string().optional() }),
-    gasToken: tokenConstructorSchema,
-    wrappedGasToken: tokenConstructorSchema.optional(),
+    icons: iconsSchema,
+    gasToken: gasTokenDataOn(address),
+    wrappedGasToken: tokenDataOn(address).optional(),
+    tokens: z.array(tokenDataOn(address)).optional(),
     multicall: address.optional(),
     uniswapV2: z.union([
         z.object({ factory: address, initCodeHash: z.string() }),
@@ -398,25 +480,32 @@ const chainDataBaseOn = (address: EvmAddressSchema) => ({
 })
 
 const chainDataOn = (address: EvmAddressSchema): z.ZodType<ChainData, ChainDataInput> =>
-    z.discriminatedUnion('kind', [
-        z.object({
-            ...chainDataBaseOn(address),
-            kind: z.literal('evm'),
-            addressChecksum: z.literal('eip1191').optional(),
-        } satisfies Fields<EvmChainData>) satisfies z.ZodType<EvmChainData, EvmChainDataInput>,
-        z.object({
-            ...chainDataBaseOn(address),
-            kind: z.literal('btc'),
-            btcNetwork: z.enum(['bitcoin', 'testnet', 'regtest']),
-        } satisfies Fields<BtcChainData>) satisfies z.ZodType<BtcChainData, BtcChainDataInput>,
-        z.object({
-            ...chainDataBaseOn(address),
-            kind: z.enum(['tron', 'ton', 'solana', 'quai', 'perp', 'other'] satisfies Exclude<
-                ChainKind,
-                'evm' | 'btc'
-            >[]),
-        }),
-    ]) satisfies z.ZodType<ChainData, ChainDataInput>
+    z
+        .discriminatedUnion('kind', [
+            z.object({
+                ...chainDataBaseOn(address),
+                kind: z.literal('evm'),
+                addressChecksum: z.literal('eip1191').optional(),
+            } satisfies Fields<EvmChainData>) satisfies z.ZodType<EvmChainData, EvmChainDataInput>,
+            z.object({
+                ...chainDataBaseOn(address),
+                kind: z.literal('btc'),
+                btcNetwork: z.enum(['bitcoin', 'testnet', 'regtest']),
+            } satisfies Fields<BtcChainData>) satisfies z.ZodType<BtcChainData, BtcChainDataInput>,
+            z.object({
+                ...chainDataBaseOn(address),
+                kind: z.enum(['tron', 'ton', 'solana', 'quai', 'perp', 'other'] satisfies Exclude<
+                    ChainKind,
+                    'evm' | 'btc'
+                >[]),
+            }),
+        ])
+        .superRefine((data, ctx) => {
+            const addresses = knownTokenData(data).map((token) => token.address)
+            if (new Set(addresses).size !== addresses.length) {
+                ctx.addIssue({ code: 'custom', path: ['tokens'], message: 'The chain lists a token address twice' })
+            }
+        }) satisfies z.ZodType<ChainData, ChainDataInput>
 
 /** The schema of a chain's data. Its addresses also take the chain's own checksum (`addressChecksum`). */
 export const chainDataSchema = onChain(chainDataOn, eip1191ChainIdOf) satisfies z.ZodType<ChainData, ChainDataInput>
@@ -437,7 +526,7 @@ const chainConfigOn = (address: EvmAddressSchema): z.ZodType<ChainConfig, ChainC
         spareRpcs: z.array(z.string()).optional(),
         dexFee: z.number(),
         filterBlockOffset: z.number(),
-        stables: z.array(tokenConstructorSchema),
+        stables: z.array(tokenReferenceOn(address)),
         metaRouter: address,
         metaRouterGateway: address,
         metaRouterExecutor: address.optional(),
@@ -527,8 +616,11 @@ export type {
     ConfigCacheData,
     Id,
     OmniPoolId,
+    OmniPoolEntry,
     OmniPoolInfo,
     OmniPoolToken,
+    OmniPoolTokenEntry,
+    SyntheticTokenEntry,
     OmniPoolTokenIndex,
     TokenId,
     TokenInfo,

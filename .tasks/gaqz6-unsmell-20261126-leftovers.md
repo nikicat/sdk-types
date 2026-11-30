@@ -20,8 +20,6 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
   the 53 sentinels, and have `pairAddressesOf` error for a chain without it.
 - **The CREATE2 formula is decided in code** (b4-32, b6-11, cross-24). `pairAddressesOf` picks zkSync's formula by one
   chain id. The factory variant could carry it (`create2: 'zksync'`), set on Cronos zkEVM's data.
-- **Each gas token repeats its chain id** (b6-2, cross-29). The 157 gas and wrapped gas tokens restate their entry's id
-  as `chainId`. A gas-token type without `chainId`, filled in by `Chain`, removes the copies and the mismatch.
 - **"None" spelled as a value** (b6-5, b6-7, cross-30). HECO, OKEX and Solana give `multicall` as the zero address, and
   Tempo's `coinGecko.gasTokenId` is `''`. Leave the field out instead; the deprecated tables must keep their values.
 - **Placeholder wrapped gas tokens** (b6-8, b6-9). Symbiosis testnet's WTVT is at the zero address, and on Stable and
@@ -41,8 +39,6 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
   copied comments go with it.
 - **ChainConfig.id restates chain.id** (cross-32). 98 entries spell the id twice, checked at runtime and in a test.
   Read it from `chain.id` instead.
-- **Stables restate the wrapped gas token** (b7-13, cross-34). 25 mainnet and 23 beta stables are their chain's wrapped
-  gas token, with names that disagree in 12 cases. Write them from `chainData(id).wrappedGasToken`.
 - **Repeated per-deployment values** (b7-19, b7-20, b7-22). `intentConfig.bridge` equals its chain's bridge; the pauser
   and the depository timings repeat on every chain; each `revertableAddress` has a Tron entry equal to its default.
 - **The builder skips one literal address** (b7-25). `scripts/config-cache/builder.ts` skips the portal whitelist

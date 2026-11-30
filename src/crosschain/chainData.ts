@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { ChainId } from '../constants'
 import { type ChainData, type ChainDataInput, chainDataSchema } from './types'
 
-// The data as written; CHAIN_DATA is its parse.
+// Addresses are written checksummed (EIP-55, or the chain's own checksum). CHAIN_DATA parses them once, at import,
+// into EIP-55 `EvmAddress` values.
 const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
     {
         id: ChainId.TON_MAINNET,
@@ -19,12 +20,55 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'GRAM',
             address: '',
             decimals: 9,
-            chainId: ChainId.TON_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
             },
         },
+        tokens: [
+            {
+                name: 'USDt',
+                symbol: 'USDT',
+                address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe',
+                decimals: 6,
+                origin: 'native',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+                attributes: {
+                    ton: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs',
+                },
+            },
+            {
+                name: 'EVAA',
+                symbol: 'EVAA',
+                address: '0xB1c95672B453fBFCA2A7cc6BFA274D6419cEf681',
+                decimals: 9,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png',
+                },
+                attributes: {
+                    ton: 'EQBKMfjX_a_dsOLm-juxyVZytFP7_KKnzGv6J01kGc72gVBp',
+                },
+            },
+            {
+                name: 'DROPEE',
+                symbol: 'DROPEE',
+                address: '0x05414Da1c3f8bc86eB7919353Dd473aDCD96CF11',
+                decimals: 9,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33907.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33907.png',
+                },
+                attributes: {
+                    ton: 'EQDPGjm4PU81Dez2rmQFQU2hw_i8hut5GTU91HOtzZbPEWf8',
+                },
+            },
+        ],
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
             initCodeHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
@@ -45,7 +89,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'GRAM',
             address: '',
             decimals: 9,
-            chainId: ChainId.TON_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
@@ -70,12 +113,23 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 8,
-            chainId: ChainId.BTC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
             },
         },
+        tokens: [
+            {
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                address: '0xCa6d9dBE7B03CebdFBA6ae596b5280FF77C7F291',
+                decimals: 8,
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                },
+            },
+        ],
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
             initCodeHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
@@ -97,7 +151,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 8,
-            chainId: ChainId.BTC_MUTINY,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -123,7 +176,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 8,
-            chainId: ChainId.BTC_TESTNET4,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -149,23 +201,112 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ETH_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
             decimals: 18,
-            chainId: ChainId.ETH_MAINNET,
+            origin: 'native',
             icons: {
-                large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
-                small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
+                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+                decimals: 6,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0xd38BB40815d2B0c2d2c866e0c72c5728ffC76dd9',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+            {
+                name: 'Tether USD',
+                symbol: 'USDT',
+                address: '0xdAC17F958D2ee523a2206206994597C13D831ec7',
+                decimals: 6,
+                origin: 'native',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+            {
+                name: 'Wrapped BTC',
+                symbol: 'WBTC',
+                address: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599',
+                decimals: 8,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                },
+            },
+            {
+                name: 'pufETH',
+                symbol: 'pufETH',
+                address: '0xD9A442856C234a39a81a089C06451EBAa4306a72',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/29325.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/29325.png',
+                },
+            },
+            {
+                name: 'Gravity',
+                symbol: 'G',
+                address: '0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                },
+            },
+            {
+                name: 'ApeCoin',
+                symbol: 'APE',
+                address: '0x4d224452801ACEd8B2F0aebE155379bb5D594381',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                },
+            },
+            {
+                name: 'Symbiosis BTC',
+                symbol: 'symBTC',
+                address: '0x81C3060Ba8E87c06a493A5549e202Ee3741a794C',
+                decimals: 8,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://app.symbiosis.finance/images/tokens/symBTC.svg',
+                    small: 'https://app.symbiosis.finance/images/tokens/symBTC.svg',
+                },
+            },
+        ],
         multicall: '0x5BA1e12693Dc8F9c48aAD8770482f4739bEeD696',
         uniswapV2: {
             factory: '0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f',
@@ -187,7 +328,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ETH_RINKEBY,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -198,7 +338,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xc778417E063141139Fce010982780140Aa0cD5Ab',
             decimals: 18,
-            chainId: ChainId.ETH_RINKEBY,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
@@ -224,7 +363,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ETH_KOVAN,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -235,7 +373,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xd0A1E359811322d97991E03f863a0C30C2cF029C',
             decimals: 18,
-            chainId: ChainId.ETH_KOVAN,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
@@ -261,7 +398,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BNB',
             address: '',
             decimals: 18,
-            chainId: ChainId.BSC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
@@ -272,12 +408,91 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBNB',
             address: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c',
             decimals: 18,
-            chainId: ChainId.BSC_MAINNET,
+            origin: 'native',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',
+                decimals: 18,
+                origin: 'binance-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'BUSD Token',
+                symbol: 'BUSD',
+                address: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56',
+                decimals: 18,
+                origin: 'binance-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png',
+                },
+            },
+            {
+                name: 'Ethereum Token',
+                symbol: 'ETH',
+                address: '0x2170Ed0880ac9A755fd29B2688956BD959F933F8',
+                decimals: 18,
+                origin: 'binance-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+            {
+                name: 'Binance-Peg BTCB Token',
+                symbol: 'BTCB',
+                address: '0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c',
+                decimals: 18,
+                origin: 'binance-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0xF98b660AdF2ed7d9d9D9dAACC2fb0CAce4F21835',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+            {
+                name: 'Gravity',
+                symbol: 'G',
+                address: '0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649',
+                decimals: 18,
+                origin: 'create2-mint-burn',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                },
+            },
+            {
+                name: 'EVAA',
+                symbol: 'EVAA',
+                address: '0xaa036928c9c0Df07d525B55ea8EE690Bb5a628C1',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png',
+                },
+            },
+        ],
         multicall: '0xfF6FD90A470Aaa0c1B8A54681746b07AcdFedc9B',
         uniswapV2: {
             factory: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73',
@@ -299,7 +514,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BNB',
             address: '',
             decimals: 18,
-            chainId: ChainId.BSC_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
@@ -310,12 +524,23 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBNB',
             address: '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd',
             decimals: 18,
-            chainId: ChainId.BSC_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
             },
         },
+        tokens: [
+            {
+                name: 'WTON(BSC)',
+                symbol: 'WTON(BSC)',
+                address: '0xe015581A4e36eEbf170a3F4a686fa7606d511b13',
+                decimals: 9,
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
+                },
+            },
+        ],
         multicall: '0xbC4F726A6dB460DcFE49E6a56886470B94Dfc302',
         uniswapV2: {
             factory: '0x6725F303b657a9451d8BA641348b6761A6CC7a17',
@@ -336,7 +561,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'POL',
             address: '',
             decimals: 18,
-            chainId: ChainId.MATIC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/28321.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/28321.png',
@@ -347,12 +571,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WMATIC',
             address: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
             decimals: 18,
-            chainId: ChainId.MATIC_MAINNET,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin (PoS) (USDC.e)',
+                symbol: 'USDC.e',
+                address: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174',
+                decimals: 6,
+                origin: 'polygon-pos-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Wrapped Ether',
+                symbol: 'WETH',
+                address: '0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619',
+                decimals: 18,
+                origin: 'polygon-pos-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0x275617327c958bD06b5D6b871E7f491D76113dd8',
         uniswapV2: {
             factory: '0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32',
@@ -374,7 +621,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MATIC',
             address: '',
             decimals: 18,
-            chainId: ChainId.MATIC_MUMBAI,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3890.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3890.png',
@@ -385,7 +631,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WMATIC',
             address: '0x9c3C9283D3e44854697Cd22D3Faa240Cfb032889',
             decimals: 18,
-            chainId: ChainId.MATIC_MUMBAI,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/polygon/info/logo.png',
@@ -411,7 +656,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'AVAX',
             address: '',
             decimals: 18,
-            chainId: ChainId.AVAX_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5805.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5805.png',
@@ -422,13 +666,36 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WAVAX',
             address: '0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7',
             decimals: 18,
-            chainId: ChainId.AVAX_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9462.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9462.png',
             },
         },
-        multicall: '0x29b6603d17b9d8f021ecb8845b6fd06e1adf89de',
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E',
+                decimals: 6,
+                origin: 'circle-cctp',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0xA7D7079b0FEaD91F3e65f86E8915Cb59c1a4C664',
+                decimals: 6,
+                origin: 'avalanche-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
+        multicall: '0x29b6603D17B9D8f021EcB8845B6FD06E1Adf89DE',
         uniswapV2: {
             factory: '0xefa94DE7a4656D787667C749f7E1223D71E9FD88',
             initCodeHash: '0x40231f6b438bce0797c9ada29b718a87ea0a5cea3fe9a771abdd76bd41a3e545',
@@ -449,7 +716,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'AVAX',
             address: '',
             decimals: 18,
-            chainId: ChainId.AVAX_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5805.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5805.png',
@@ -460,12 +726,23 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WAVAX',
             address: '0xd00ae08403B9bbb9124bB305C09058E32C39A48c',
             decimals: 18,
-            chainId: ChainId.AVAX_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9462.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9462.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped BTC',
+                symbol: 'WBTC',
+                address: '0x9374Ea7A11c5B185A6631effF22c015E71c67581',
+                decimals: 8,
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                },
+            },
+        ],
         multicall: '0x9A9b5Ef5CeAbaC69d3B4A71c4da782554A35B638',
         uniswapV2: {
             factory: '0xb278D63e2E2a4aeb5A398eB87a91FF909B72C8D5',
@@ -486,7 +763,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'HT',
             address: '',
             decimals: 18,
-            chainId: ChainId.HECO_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2502.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2502.png',
@@ -497,7 +773,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WHT',
             address: '0x5545153CCFcA01fbd7Dd11C0b23ba694D9509A6F',
             decimals: 18,
-            chainId: ChainId.HECO_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8524.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8524.png',
@@ -523,7 +798,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'HT',
             address: '',
             decimals: 18,
-            chainId: ChainId.HECO_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2502.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2502.png',
@@ -534,13 +808,12 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WHT',
             address: '0x7aF326B6351C8A9b8fb8CD205CBe11d4Ac5FA836',
             decimals: 18,
-            chainId: ChainId.HECO_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8524.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8524.png',
             },
         },
-        multicall: '0x9a9b5ef5ceabac69d3b4a71c4da782554a35b638',
+        multicall: '0x9A9b5Ef5CeAbaC69d3B4A71c4da782554A35B638',
         uniswapV2: {
             factory: '0xca33f6D096BDD7FcB28d708f631cD76E73Ecfc2d',
             initCodeHash: '0x85f8ad645fe62917d6939782650649d3d7c4b5f25d81415a9fac4a9f341793ca',
@@ -560,7 +833,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'OKT',
             address: '',
             decimals: 18,
-            chainId: ChainId.OKEX_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8267.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8267.png',
@@ -571,7 +843,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WOKT',
             address: '0x8F8526dbfd6E38E3D8307702cA8469Bae6C56C15',
             decimals: 18,
-            chainId: ChainId.OKEX_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11132.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11132.png',
@@ -597,7 +868,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'OKT',
             address: '',
             decimals: 18,
-            chainId: ChainId.OKEX_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8267.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8267.png',
@@ -608,7 +878,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WOKT',
             address: '0x2219845942d28716c0F7C605765fABDcA1a7d9E0',
             decimals: 18,
-            chainId: ChainId.OKEX_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11132.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11132.png',
@@ -634,7 +903,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.BOBA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -645,12 +913,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000',
             decimals: 18,
-            chainId: ChainId.BOBA_MAINNET,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x66a2A913e447d6b4BF33EFbec43aAeF87890FBbc',
+                decimals: 6,
+                origin: 'boba-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xaeD5b25BE1c3163c907a471082640450F928DDFE',
         uniswapV2: {
             factory: '0xc35DADB65012eC5796536bD9864eD8773aBc74C4',
@@ -672,7 +952,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.BOBA_RINKEBY,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -683,15 +962,14 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000',
             decimals: 18,
-            chainId: ChainId.BOBA_RINKEBY,
             icons: {
                 large: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
                 small: 'https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2/logo.png',
             },
         },
-        multicall: '0x773ccf8ba321c9f96a100b4b0fa1ecf7046645f5',
+        multicall: '0x773ccF8BA321C9f96A100B4B0fa1eCF7046645f5',
         uniswapV2: {
-            factory: '0xab740666e226cb5b6b451eb943b0257a7cb3ce0a',
+            factory: '0xAB740666e226CB5B6b451EB943B0257A7CB3Ce0A',
             initCodeHash: '0x1db9efb13a1398e31bb71895c392fa1217130f78dc65080174491adcec5da9b9',
         },
     },
@@ -709,7 +987,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BOBA',
             address: '',
             decimals: 18,
-            chainId: ChainId.BOBA_AVALANCHE,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14556.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14556.png',
@@ -720,7 +997,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBOBA',
             address: '0x26c319B7B2cF823365414d082698C8ac90cbBA63',
             decimals: 18,
-            chainId: ChainId.BOBA_AVALANCHE,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14556.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14556.png',
@@ -746,7 +1022,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'TVT',
             address: '',
             decimals: 18,
-            chainId: ChainId.SYMBIOSIS_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/15084.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/15084.png',
@@ -757,7 +1032,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WTVT',
             address: '0x0000000000000000000000000000000000000000',
             decimals: 18,
-            chainId: ChainId.SYMBIOSIS_TESTNET,
             icons: {
                 large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
                 small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
@@ -783,7 +1057,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'SIS',
             address: '',
             decimals: 18,
-            chainId: ChainId.SYMBIOSIS_MAINNET,
             icons: {
                 small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
                 large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
@@ -794,7 +1067,7 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WSIS',
             address: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
             decimals: 18,
-            chainId: ChainId.SYMBIOSIS_MAINNET,
+            origin: 'native',
             icons: {
                 large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
                 small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
@@ -820,7 +1093,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MilkADA',
             address: '',
             decimals: 18,
-            chainId: ChainId.MILKOMEDA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
@@ -831,7 +1103,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WADA',
             address: '0xAE83571000aF4499798d1e3b0fA0070EB3A3E3F9',
             decimals: 18,
-            chainId: ChainId.MILKOMEDA_MAINNET,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/19369.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/19369.png',
@@ -857,7 +1128,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MilktADA',
             address: '',
             decimals: 18,
-            chainId: ChainId.MILKOMEDA_DEVNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
@@ -868,7 +1138,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WTADA',
             address: '0x01BbBB9C97FC43e3393E860fc8BbeaD47B6960dB',
             decimals: 18,
-            chainId: ChainId.MILKOMEDA_DEVNET,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/19369.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/19369.png',
@@ -876,7 +1145,7 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
         },
         multicall: '0x41b5984f45AfB2560a0ED72bB69A98E8b32B3cCA',
         uniswapV2: {
-            factory: '0x428779a1a596c9cfdb68f5daef78b14901b95566',
+            factory: '0x428779a1A596c9cFdB68f5DaEf78b14901B95566',
             initCodeHash: '0x0103d86123641edae209ed992b2bf060ae2baab6a28f5b1eb7dad61335915104',
         },
     },
@@ -894,7 +1163,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.AURORA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -905,13 +1173,12 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xC9BdeEd33CD01541e1eeD10f90519d2C06Fe3feB',
             decimals: 18,
-            chainId: ChainId.AURORA_MAINNET,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2396.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2396.png',
             },
         },
-        multicall: '0xbf69a56d35b8d6f5a8e0e96b245a72f735751e54',
+        multicall: '0xBF69a56D35B8d6f5A8e0e96B245a72F735751e54',
         uniswapV2: {
             factory: '0xc66F594268041dB60507F00703b152492fb176E7',
             initCodeHash: '0x754e1d90e536e4c1df81b7f030f47b4ca80c87120e145c294f098c83a6cb5ace',
@@ -931,7 +1198,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.AURORA_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -942,7 +1208,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x1b6A3d5B5DCdF7a37CFE35CeBC0C4bD28eA7e946',
             decimals: 18,
-            chainId: ChainId.AURORA_TESTNET,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2396.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2396.png',
@@ -968,7 +1233,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'TLOS',
             address: '',
             decimals: 18,
-            chainId: ChainId.TELOS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4660.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4660.png',
@@ -979,12 +1243,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WTLOS',
             address: '0xD102cE6A4dB07D247fcc28F366A623Df0938CA9E',
             decimals: 18,
-            chainId: ChainId.TELOS_MAINNET,
             icons: {
                 large: 'https://raw.githubusercontent.com/telosnetwork/token-list/main/logos/wtlos.png',
                 small: 'https://raw.githubusercontent.com/telosnetwork/token-list/main/logos/wtlos.png',
             },
         },
+        tokens: [
+            {
+                name: 'syUSDC',
+                symbol: 'USDC',
+                address: '0xe6E5f3d264117E030C21920356641DbD5B3d660c',
+                decimals: 6,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0x53dC7535028e2fcaCa0d847AD108b9240C0801b1',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1006,7 +1282,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'TLOS',
             address: '',
             decimals: 18,
-            chainId: ChainId.TELOS_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4660.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/4660.png',
@@ -1017,13 +1292,12 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WTLOS',
             address: '0xaE85Bf723A9e74d6c663dd226996AC1b8d075AA9',
             decimals: 18,
-            chainId: ChainId.TELOS_TESTNET,
             icons: {
                 large: 'https://raw.githubusercontent.com/telosnetwork/token-list/main/logos/wtlos.png',
                 small: 'https://raw.githubusercontent.com/telosnetwork/token-list/main/logos/wtlos.png',
             },
         },
-        multicall: '0x9a01bf917477dd9f5d715d188618fc8b7350cd22',
+        multicall: '0x9a01bf917477dD9F5D715D188618fc8B7350cd22',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
             initCodeHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
@@ -1043,7 +1317,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'SHM',
             address: '',
             decimals: 18,
-            chainId: ChainId.SHARDEUM_TESTNET_2,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22353.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22353.png',
@@ -1054,7 +1327,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WSHM',
             address: '0xb6204c4b6b2545cF23F5EC0Bf8AEB8cB56E13C15',
             decimals: 18,
-            chainId: ChainId.SHARDEUM_TESTNET_2,
             icons: {
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22353.png',
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22353.png',
@@ -1080,7 +1352,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.SCROLL_SEPOLIA,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -1091,7 +1362,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x5300000000000000000000000000000000000004',
             decimals: 18,
-            chainId: ChainId.SCROLL_SEPOLIA,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -1117,26 +1387,71 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ZKSYNC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91',
             decimals: 18,
-            chainId: ChainId.ZKSYNC_MAINNET,
+            origin: 'zksync-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4',
+                decimals: 6,
+                origin: 'zksync-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4',
+                decimals: 6,
+                origin: 'zksync-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Wrapped BTC',
+                symbol: 'WBTC',
+                address: '0xBBeB516fb02a01611cBBE0453Fe3c580D7281011',
+                decimals: 8,
+                origin: 'zksync-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0xdd9f72afED3631a6C85b5369D84875e6c42f1827',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+        ],
         multicall: '0x52192C3De01535a9Ad2743A5Fe4f774868103C20',
         uniswapV2: {
-            factory: '0x40be1cba6c5b47cdf9da7f963b6f761f4c60627d',
+            factory: '0x40be1cBa6C5B47cDF9da7f963B6F761F4C60627D',
             initCodeHash: '0x95d5c05820d58f1c8cc736b47fe10a29ddcd2cf73a0d842e8537b9fe510fc618',
         },
         coinGecko: { platform: 'zksync', gasTokenId: 'ethereum' },
@@ -1155,26 +1470,71 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ARBITRUM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
             decimals: 18,
-            chainId: ChainId.ARBITRUM_MAINNET,
+            origin: 'arbitrum-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
-        multicall: '0x80c7dd17b01855a6d2347444a0fcc36136a314de',
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+                decimals: 6,
+                origin: 'circle-cctp',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'USD Coin (Arb1)',
+                symbol: 'USDC.e',
+                address: '0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8',
+                decimals: 6,
+                origin: 'arbitrum-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0x9E758B8a98a42d612b3D38B66a22074DC03D7370',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+            {
+                name: 'ApeCoin',
+                symbol: 'APE',
+                address: '0x7f9FBf9bDd3F4105C478b996B648FE6e828a1e98',
+                decimals: 18,
+                origin: 'layerzero-oft',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                },
+            },
+        ],
+        multicall: '0x80C7DD17B01855a6D2347444a0FCC36136a314de',
         uniswapV2: {
-            factory: '0xd394e9cc20f43d2651293756f8d320668e850f1b',
+            factory: '0xd394E9CC20f43d2651293756F8D320668E850F1b',
             initCodeHash: '0x8336ef61546f16041265cbd61fb71f00434b515a1f3dba059227802ec4a4be4f',
         },
         coinGecko: { platform: 'arbitrum-one', gasTokenId: 'ethereum' },
@@ -1193,23 +1553,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.OPTIMISM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.OPTIMISM_MAINNET,
+            origin: 'optimism-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0x7F5c764cBc14f9669B88837ca1490cCa17c31607',
+                decimals: 6,
+                origin: 'optimism-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1231,7 +1603,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'TRX',
             address: '',
             decimals: 6,
-            chainId: ChainId.TRON_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
@@ -1240,17 +1611,29 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
         wrappedGasToken: {
             name: 'Wrapped TRX',
             symbol: 'WTRX',
-            address: '0x891CDB91D149F23B1A45D9C5CA78A88D0CB44C18',
+            address: '0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18',
             decimals: 6,
-            chainId: ChainId.TRON_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
             },
         },
-        multicall: '0x32A4F47A74A6810BD0BF861CABAB99656A75DE9E',
+        tokens: [
+            {
+                name: 'Tether USDt',
+                symbol: 'USDT',
+                address: '0xa614f803B6FD780986A42c78Ec9c7f77e6DeD13C',
+                decimals: 6,
+                origin: 'native',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+        ],
+        multicall: '0x32a4F47A74a6810BD0bF861CABAb99656a75DE9E',
         uniswapV2: {
-            factory: '0x689ABAEEED3F0BB3585773192E23224CAC25DD41',
+            factory: '0x689AbaeeEd3F0BB3585773192e23224CAC25Dd41',
             initCodeHash: '0x6d3f89421f83e4b62e628de8fc7ff2b014a79bf8fd8e8b0ea46e4a1d9409b67d',
         },
         coinGecko: { platform: 'tron', gasTokenId: 'tron' },
@@ -1269,7 +1652,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'TRX',
             address: '',
             decimals: 6,
-            chainId: ChainId.TRON_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
@@ -1278,17 +1660,16 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
         wrappedGasToken: {
             name: 'Wrapped TRX',
             symbol: 'WTRX',
-            address: '0xf060b2655346cf3f825c3300177dff8a2acd89aa',
+            address: '0xf060B2655346cF3f825c3300177dfF8A2ACD89Aa',
             decimals: 6,
-            chainId: ChainId.TRON_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1958.png',
             },
         },
-        multicall: '0x00e08cb2cd7480ddf6c54430207dff81ce359887',
+        multicall: '0x00E08cb2cd7480DDf6c54430207dFf81cE359887',
         uniswapV2: {
-            factory: '0x1df14d5e036019f298d2a358bb234cf301e5e8e3',
+            factory: '0x1dF14D5e036019F298D2a358BB234cF301E5e8e3',
             initCodeHash: '0x0e26acb4c8f8d3df2264904ab1e00efdc142a9f341741ca7e0a7ae5f9b0c0fa9',
         },
     },
@@ -1303,7 +1684,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.LINEA_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -1314,7 +1694,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x2C1b868d6596a18e32E61B901E4060C872647b6C',
             decimals: 18,
-            chainId: ChainId.LINEA_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -1337,23 +1716,46 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.LINEA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f',
             decimals: 18,
-            chainId: ChainId.LINEA_MAINNET,
+            origin: 'linea-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff',
+                decimals: 6,
+                origin: 'linea-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0x6EF95B6f3b0F39508e3E04054Be96D5eE39eDE0d',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1375,7 +1777,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MNT',
             address: '',
             decimals: 18,
-            chainId: ChainId.MANTLE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
@@ -1386,12 +1787,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WMNT',
             address: '0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8',
             decimals: 18,
-            chainId: ChainId.MANTLE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9',
+                decimals: 6,
+                origin: 'mantle-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Wrapped Ether',
+                symbol: 'WETH',
+                address: '0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111',
+                decimals: 18,
+                origin: 'mantle-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xb55cc6B5B402437b66c13c0CEd0EF367aa7c26da',
         uniswapV2: {
             factory: '0xE5020961fA51ffd3662CDf307dEf18F9a87Cce7c',
@@ -1413,7 +1837,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MNT',
             address: '',
             decimals: 18,
-            chainId: ChainId.MANTLE_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
@@ -1424,7 +1847,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBIT',
             address: '0x8734110e5e1dcF439c7F549db740E546fea82d66',
             decimals: 18,
-            chainId: ChainId.MANTLE_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/27075.png',
@@ -1450,23 +1872,57 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.BASE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.BASE_MAINNET,
+            origin: 'base-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Base Coin',
+                symbol: 'USDbC',
+                address: '0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA',
+                decimals: 6,
+                origin: 'base-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Gravity',
+                symbol: 'G',
+                address: '0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649',
+                decimals: 18,
+                origin: 'create2-mint-burn',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png',
+                },
+            },
+            {
+                name: 'DROPEE',
+                symbol: 'DROPEE',
+                address: '0x122283fBE84a3C387B24684D452cD53aD5906C92',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33907.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33907.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0xFDa619b6d20975be80A10332cD39b9a4b0FAa8BB',
@@ -1488,23 +1944,46 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.SCROLL_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x5300000000000000000000000000000000000004',
             decimals: 18,
-            chainId: ChainId.SCROLL_MAINNET,
+            origin: 'scroll-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4',
+                decimals: 6,
+                origin: 'scroll-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0x1467b62A6AE5CdcB10A6a8173cfe187DD2C5a136',
+                decimals: 18,
+                origin: 'symbiosis',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1526,23 +2005,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.MANTA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x0Dc808adcE2099A9F62AA87D9670745AbA741746',
             decimals: 18,
-            chainId: ChainId.MANTA_MAINNET,
+            origin: 'manta-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xb73603C5d87fA094B7314C74ACE2e64D165016fb',
+                decimals: 6,
+                origin: 'manta-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1564,7 +2055,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'METIS',
             address: '0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000',
             decimals: 18,
-            chainId: ChainId.METIS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9640.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9640.png',
@@ -1575,12 +2065,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WMETIS',
             address: '0x75cb093E4D61d2A2e65D8e0BBb01DE8d89b53481',
             decimals: 18,
-            chainId: ChainId.METIS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9640.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9640.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped Ether',
+                symbol: 'WETH',
+                address: '0x420000000000000000000000000000000000000A',
+                decimals: 18,
+                origin: 'metis-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1602,7 +2104,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'OKB',
             address: '',
             decimals: 18,
-            chainId: ChainId.OKX_X1_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
@@ -1613,7 +2114,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WOKB',
             address: '0x67A1f4A939b477A6b7c5BF94D97E45dE87E608eF',
             decimals: 18,
-            chainId: ChainId.OKX_X1_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
@@ -1639,26 +2139,25 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.MODE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.MODE_MAINNET,
+            origin: 'mode-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
-            factory: '0xc02155946dd8c89d3d3238a6c8a64d04e2cd4500',
+            factory: '0xc02155946dd8C89D3D3238A6c8A64D04E2CD4500',
             initCodeHash: '0x7b58b1fadf495e5bef34e311418b22e4f729c080a333619b4318c23bc7fb4c0a',
         },
         coinGecko: { platform: 'mode', gasTokenId: 'ethereum' },
@@ -1678,24 +2177,58 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'RBTC',
             address: '',
             decimals: 18,
-            chainId: ChainId.RSK_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3626.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3626.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped BTC',
+            name: 'Wrapped RBTC',
             symbol: 'WRBTC',
             address: '0x542fDA317318eBF1d3DEAf76E0b632741A7e677d',
             decimals: 18,
-            chainId: ChainId.RSK_MAINNET,
+            origin: 'native',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3626.png',
-                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3626.png',
+                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png',
             },
         },
-        multicall: '0xca11bde05977b3631167028862be2a173976ca11',
+        tokens: [
+            {
+                name: 'USD₮0',
+                symbol: 'USD₮0',
+                address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
+                decimals: 6,
+                origin: 'layerzero-oft',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+            {
+                name: 'Tether USD',
+                symbol: 'rUSDT',
+                address: '0xef213441A85dF4d7ACbDaE0Cf78004e1E486bB96',
+                decimals: 18,
+                origin: 'rsk-token-bridge',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+            {
+                name: 'Bridged USDC (Stargate)',
+                symbol: 'USDC.e',
+                address: '0x74c9f2b00581F1B11AA7ff05aa9F608B7389De67',
+                decimals: 6,
+                origin: 'stargate-layerzero',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
+        multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
             initCodeHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
@@ -1716,7 +2249,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 18,
-            chainId: ChainId.MERLIN_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -1727,10 +2259,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBTC',
             address: '0xF6D226f9Dc15d9bB51182815b320D3fBE324e1bA',
             decimals: 18,
-            chainId: ChainId.MERLIN_MAINNET,
+            origin: 'merlin-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
             },
         },
         multicall: '0x45CFd6FB7999328F189aaD2739Fba4Be6C45E5bf',
@@ -1754,7 +2286,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.SEPOLIA_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -1765,12 +2296,23 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9',
             decimals: 18,
-            chainId: ChainId.SEPOLIA_TESTNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'mSymBtc',
+                symbol: 'mSymBtc',
+                address: '0xeD86914A9478a066d82b2bE3E5B99A38BAaE23ce',
+                decimals: 8,
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x7E0987E5b3a30e3f2828572Bb659A548460a3003',
@@ -1791,21 +2333,20 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.TAIKO_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ether',
             symbol: 'WETH',
             address: '0xA51894664A773981C6C112C43ce576f315d5b1B6',
             decimals: 18,
-            chainId: ChainId.TAIKO_MAINNET,
+            origin: 'taiko-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         multicall: '0x076f5925112b13a4D4c70fc83d9019f1854e4415',
@@ -1829,7 +2370,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'SEI',
             address: '',
             decimals: 18,
-            chainId: ChainId.SEI_EVM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/23149.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/23149.png',
@@ -1840,12 +2380,46 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WSEI',
             address: '0xE30feDd158A2e3b13e9badaeABaFc5516e95e8C7',
             decimals: 18,
-            chainId: ChainId.SEI_EVM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/23149.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/23149.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392',
+                decimals: 6,
+                origin: 'circle-cctp',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'USD Coin via Noble',
+                symbol: 'USDC.n',
+                address: '0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1',
+                decimals: 6,
+                origin: 'noble-ibc',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'USDT',
+                symbol: 'USDT',
+                address: '0xB75D0B03c06A926e488e2659DF1A861F860bD3d1',
+                decimals: 6,
+                origin: 'wormhole',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x71f6b49ae1558357bBb5A6074f1143c46cBcA03d',
@@ -1867,7 +2441,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'CRO',
             address: '',
             decimals: 18,
-            chainId: ChainId.CRONOS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3635.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3635.png',
@@ -1878,12 +2451,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WCRO',
             address: '0x5C7F8A570d578ED84E63fdFA7b1eE72dEae1AE23',
             decimals: 18,
-            chainId: ChainId.CRONOS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14532.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/14532.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0xc21223249CA28397B4B6541dfFaEcC539BfF0c59',
+                decimals: 6,
+                origin: 'cronos-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -1905,7 +2490,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'FRAX',
             address: '',
             decimals: 18,
-            chainId: ChainId.FRAXTAL_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/6952.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/6952.png',
@@ -1916,12 +2500,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WFRAX',
             address: '0xFc00000000000000000000000000000000000002',
             decimals: 18,
-            chainId: ChainId.FRAXTAL_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/6952.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/6952.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped ETH',
+                symbol: 'WETH',
+                address: '0xA8a59D73388D0c4344a7b0Ba287ddb654227c38a',
+                decimals: 18,
+                origin: 'fraxtal-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+            {
+                name: 'Frax USD',
+                symbol: 'frxUSD',
+                address: '0xFc00000000000000000000000000000000000001',
+                decimals: 18,
+                origin: 'native',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0xE30521fe7f3bEB6Ad556887b50739d6C7CA667E6',
@@ -1943,7 +2550,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 18,
-            chainId: ChainId.BSQUARED_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -1954,10 +2560,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBTC',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.BSQUARED_MAINNET,
+            origin: 'bsquared-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
             },
         },
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
@@ -1981,7 +2587,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'zkCRO',
             address: '',
             decimals: 18,
-            chainId: ChainId.CRONOS_ZK_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33873.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33873.png',
@@ -1992,12 +2597,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'wzkCRO',
             address: '0xC1bF55EE54E16229d9b369a5502Bfe5fC9F20b6d',
             decimals: 18,
-            chainId: ChainId.CRONOS_ZK_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33873.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33873.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xaa5b845F8C9c047779bEDf64829601d8B264076c',
+                decimals: 6,
+                origin: 'cronos-zkevm-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0x4c398CB4b7D4d31a54D254d8Aed09B9e8353E80E',
         uniswapV2: {
             factory: '0x50704Ac00064be03CEEd817f41E0Aa61F52ef4DC',
@@ -2019,7 +2636,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'SOL',
             address: '',
             decimals: 9,
-            chainId: ChainId.SOLANA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5426.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/5426.png',
@@ -2047,7 +2663,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDC',
             address: '',
             decimals: 6,
-            chainId: ChainId.HYPERLIQUID_PERP_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
@@ -2073,7 +2688,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDC',
             address: '',
             decimals: 6,
-            chainId: ChainId.LIGHTER_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
@@ -2098,7 +2712,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BTC',
             address: '',
             decimals: 18,
-            chainId: ChainId.GOAT_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -2109,10 +2722,9 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WGBTC',
             address: '0xbC10000000000000000000000000000000000000',
             decimals: 18,
-            chainId: ChainId.GOAT_MAINNET,
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
-                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png',
+                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
             },
         },
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
@@ -2135,7 +2747,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'S',
             address: '',
             decimals: 18,
-            chainId: ChainId.SONIC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32684.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32684.png',
@@ -2146,12 +2757,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WS',
             address: '0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38',
             decimals: 18,
-            chainId: ChainId.SONIC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32684.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32684.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped Ethereum',
+                symbol: 'WETH',
+                address: '0x50c42dEAcD8Fc9773493ED674b675bE577f2634b',
+                decimals: 18,
+                origin: 'sonic-gateway',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2173,21 +2796,20 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ABSTRACT_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         wrappedGasToken: {
-            name: 'Wrapped ETH',
+            name: 'Wrapped Ethereum',
             symbol: 'WETH',
             address: '0x3439153EB7AF838Ad19d56E1571FBD09333C2809',
             decimals: 18,
-            chainId: ChainId.ABSTRACT_MAINNET,
+            origin: 'zk-stack-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         multicall: '0xBf63C7944B1635c79a0f0eE7e07b1702837AD1F9',
@@ -2211,7 +2833,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'xDAI',
             address: '',
             decimals: 18,
-            chainId: ChainId.GNOSIS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8635.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/8635.png',
@@ -2222,12 +2843,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WXDAI',
             address: '0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d',
             decimals: 18,
-            chainId: ChainId.GNOSIS_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9021.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/9021.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0',
+                decimals: 6,
+                origin: 'gnosis-omnibridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'Wrapped Ethereum',
+                symbol: 'WETH',
+                address: '0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1',
+                decimals: 18,
+                origin: 'gnosis-omnibridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2249,7 +2893,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BERA',
             address: '',
             decimals: 18,
-            chainId: ChainId.BERACHAIN_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/24647.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/24647.png',
@@ -2260,15 +2903,27 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBERA',
             address: '0x6969696969696969696969696969696969696969',
             decimals: 18,
-            chainId: ChainId.BERACHAIN_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/35608.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/35608.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped ETH',
+                symbol: 'WETH',
+                address: '0x2F6F07CDcf3588944Bf4C42aC74ff24bF56e7590',
+                decimals: 18,
+                origin: 'stargate-layerzero',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
         uniswapV2: {
-            factory: '0x5e705e184d233ff2a7cb1553793464a9d0c3028f',
+            factory: '0x5e705e184D233FF2A7cb1553793464a9d0C3028F',
             initCodeHash: '0x190cc7bdd70507a793b76d7bc2bf03e1866989ca7881812e0e1947b23e099534',
         },
         coinGecko: { platform: 'berachain', gasTokenId: 'berachain-bera' },
@@ -2287,7 +2942,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.UNICHAIN_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -2298,15 +2952,15 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.UNICHAIN_MAINNET,
+            origin: 'unichain-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
         uniswapV2: {
-            factory: '0x1f98400000000000000000000000000000000002',
+            factory: '0x1F98400000000000000000000000000000000002',
             initCodeHash: '0x96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f',
         },
         coinGecko: { platform: 'unichain', gasTokenId: 'ethereum' },
@@ -2325,7 +2979,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.SONEIUM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -2336,10 +2989,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.SONEIUM_MAINNET,
+            origin: 'soneium-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
@@ -2363,7 +3016,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BNB',
             address: '',
             decimals: 18,
-            chainId: ChainId.OPBNB_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1839.png',
@@ -2374,12 +3026,25 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WBNB',
             address: '0x4200000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.OPBNB_MAINNET,
+            origin: 'opbnb-bridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped ETH',
+                symbol: 'WETH',
+                address: '0xE7798f023fC62146e8Aa1b36Da45fb70855a77Ea',
+                decimals: 18,
+                origin: 'opbnb-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2401,7 +3066,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'HYPE',
             address: '',
             decimals: 18,
-            chainId: ChainId.HYPEREVM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32196.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/32196.png',
@@ -2412,12 +3076,46 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WHYPE',
             address: '0x5555555555555555555555555555555555555555',
             decimals: 18,
-            chainId: ChainId.HYPEREVM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/35881.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/35881.png',
             },
         },
+        tokens: [
+            {
+                name: 'Unit ETH',
+                symbol: 'UETH',
+                address: '0xBe6727B535545C67d5cAa73dEa54865B92CF7907',
+                decimals: 18,
+                origin: 'hyperunit',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xb88339CB7199b77E23DB6E890353E22632Ba630f',
+                decimals: 6,
+                origin: 'circle-cctp',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+            {
+                name: 'ApeCoin',
+                symbol: 'APE',
+                address: '0xab11329560Fa9C9c860Bb21A9342215a1265BBB0',
+                decimals: 18,
+                origin: 'layerzero-oft',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x724412C00059bf7d6ee7d4a1d0D5cd4de3ea1C48',
@@ -2436,7 +3134,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.KATANA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -2447,12 +3144,36 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0xEE7D8BCFb72bC1880D0Cf19822eB0A2e6577aB62',
             decimals: 18,
-            chainId: ChainId.KATANA_MAINNET,
+            origin: 'katana-vaultbridge',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'Wrapped ETH',
+                symbol: 'WETH',
+                address: '0x4200000000000000000000000000000000000006',
+                decimals: 18,
+                origin: 'katana-bridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                },
+            },
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x203A662b0BD271A6ed5a60EdFbd04bFce608FD36',
+                decimals: 6,
+                origin: 'katana-vaultbridge',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0x6AEb9b27590387b8Fd0560C52f6B968C59C10Fab',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2474,7 +3195,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'APE',
             address: '',
             decimals: 18,
-            chainId: ChainId.APECHAIN_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
@@ -2485,10 +3205,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WAPE',
             address: '0x48b62137EdfA95a428D35C09E44256a739F6B557',
             decimals: 18,
-            chainId: ChainId.APECHAIN_MAINNET,
+            origin: 'native',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png',
             },
         },
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
@@ -2512,7 +3232,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'XPL',
             address: '',
             decimals: 18,
-            chainId: ChainId.PLASMA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36645.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36645.png',
@@ -2523,12 +3242,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WXPL',
             address: '0x6100E367285b01F48D07953803A2d8dCA5D19873',
             decimals: 18,
-            chainId: ChainId.PLASMA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36645.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/36645.png',
             },
         },
+        tokens: [
+            {
+                name: 'Tether USD',
+                symbol: 'USDT0',
+                address: '0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb',
+                decimals: 6,
+                origin: 'layerzero-oft',
+                icons: {
+                    large: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                    small: 'https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg',
+                },
+            },
+        ],
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2550,7 +3281,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'MON',
             address: '',
             decimals: 18,
-            chainId: ChainId.MONAD_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/30495.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/30495.png',
@@ -2561,12 +3291,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WMON',
             address: '0x3bd359C1119dA7Da1D913D1C4D2B7c461115433A',
             decimals: 18,
-            chainId: ChainId.MONAD_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/30495.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/30495.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0x754704Bc059F8C67012fEd69BC8A327a5aafb603',
+                decimals: 6,
+                origin: 'circle-cctp',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2589,7 +3331,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'CBTC',
             address: '',
             decimals: 18,
-            chainId: ChainId.CITREA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -2600,7 +3341,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WCBTC',
             address: '0x3100000000000000000000000000000000000006',
             decimals: 18,
-            chainId: ChainId.CITREA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
@@ -2627,7 +3367,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'QUAI',
             address: '',
             decimals: 18,
-            chainId: ChainId.QUAI_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png',
@@ -2638,10 +3377,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WQUAI',
             address: '0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB',
             decimals: 18,
-            chainId: ChainId.QUAI_MAINNET,
+            origin: 'native',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png',
             },
         },
         multicall: '0x007898652F1670d7211dB3Be09a9A77798103343',
@@ -2665,7 +3404,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'XLM',
             address: '',
             decimals: 7,
-            chainId: ChainId.XLM_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/512.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/512.png',
@@ -2691,7 +3429,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'XRP',
             address: '',
             decimals: 6,
-            chainId: ChainId.XRP_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/52.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/52.png',
@@ -2717,7 +3454,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'XMR',
             address: '',
             decimals: 12,
-            chainId: ChainId.XMR_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/328.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/328.png',
@@ -2743,7 +3479,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ADA',
             address: '',
             decimals: 6,
-            chainId: ChainId.ADA_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2010.png',
@@ -2769,7 +3504,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'BCH',
             address: '',
             decimals: 8,
-            chainId: ChainId.BCH_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1831.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1831.png',
@@ -2795,7 +3529,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'SUI',
             address: '',
             decimals: 9,
-            chainId: ChainId.SUI_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/20947.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/20947.png',
@@ -2821,7 +3554,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'CC',
             address: '',
             decimals: 10,
-            chainId: ChainId.CANTON_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/37263.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/37263.png',
@@ -2847,7 +3579,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'DOGE',
             address: '',
             decimals: 8,
-            chainId: ChainId.DOGE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/74.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/74.png',
@@ -2873,7 +3604,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'LTC',
             address: '',
             decimals: 8,
-            chainId: ChainId.LTC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/2.png',
@@ -2899,7 +3629,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ZEC',
             address: '',
             decimals: 8,
-            chainId: ChainId.ZCASH_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1437.png',
@@ -2925,12 +3654,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'pathUSD',
             address: '0x20C0000000000000000000000000000000000000',
             decimals: 6,
-            chainId: ChainId.TEMPO_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/39734.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/39734.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC.e',
+                address: '0x20C000000000000000000000b9537d11c60E8b50',
+                decimals: 6,
+                origin: 'stargate-layerzero',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0x6AEb9b27590387b8Fd0560C52f6B968C59C10Fab',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2952,7 +3693,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'ETH',
             address: '',
             decimals: 18,
-            chainId: ChainId.ROBINHOOD_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
@@ -2963,12 +3703,35 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WETH',
             address: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',
             decimals: 18,
-            chainId: ChainId.ROBINHOOD_MAINNET,
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png',
             },
         },
+        tokens: [
+            {
+                name: 'Global Dollar',
+                symbol: 'USDG',
+                address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',
+                decimals: 6,
+                origin: 'paxos',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33793.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/33793.png',
+                },
+            },
+            {
+                name: 'Symbiosis',
+                symbol: 'SIS',
+                address: '0x32807d54eE1570cBA97e256c59426dD80dcD9fcF',
+                decimals: 18,
+                origin: 'arbitrum-bridge',
+                icons: {
+                    large: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                    small: 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592',
+                },
+            },
+        ],
         multicall: '0xd8db4fb1fEf63045A443202d506Bcf30ef404160',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',
@@ -2991,7 +3754,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDT0',
             address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
             decimals: 6,
-            chainId: ChainId.STABLE_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38517.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38517.png',
@@ -3002,10 +3764,10 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDT0',
             address: '0x779Ded0c9e1022225f8E0630b35a9b54bE713736',
             decimals: 6,
-            chainId: ChainId.STABLE_MAINNET,
+            origin: 'layerzero-oft',
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38517.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38517.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/38517.png',
             },
         },
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
@@ -3029,7 +3791,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDC',
             address: '0x3600000000000000000000000000000000000000',
             decimals: 6,
-            chainId: ChainId.ARC_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
@@ -3040,10 +3801,9 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'USDC',
             address: '0x3600000000000000000000000000000000000000',
             decimals: 6,
-            chainId: ChainId.ARC_MAINNET,
             icons: {
-                small: 'https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png',
-                large: 'https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png',
+                large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
             },
         },
         multicall: '0x2b7Aa8bDc40B6d3d19d0dE7480c4db8d5B6495e2',
@@ -3067,7 +3827,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'OKB',
             address: '',
             decimals: 18,
-            chainId: ChainId.X_LAYER_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3897.png',
@@ -3078,12 +3837,24 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
             symbol: 'WOKB',
             address: '0xe538905cf8410324e03A5A23C1c177a474D59b2b',
             decimals: 18,
-            chainId: ChainId.X_LAYER_MAINNET,
             icons: {
                 small: 'https://s2.coinmarketcap.com/static/img/coins/64x64/30907.png',
                 large: 'https://s2.coinmarketcap.com/static/img/coins/64x64/30907.png',
             },
         },
+        tokens: [
+            {
+                name: 'USD Coin',
+                symbol: 'USDC',
+                address: '0xB6CEceAB302E2E4948951eE7843FC24E92933061',
+                decimals: 6,
+                origin: 'circle',
+                icons: {
+                    large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                    small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png',
+                },
+            },
+        ],
         multicall: '0xcA11bde05977b3631167028862bE2a173976CA11',
         uniswapV2: {
             factory: '0x0000000000000000000000000000000000000000',

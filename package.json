@@ -27,7 +27,7 @@
     "scripts": {
         "build": "rm -rf dist/esm && tsc && fix-esm-import-path dist/esm",
         "prepublishOnly": "npm run lint && npm run build",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json",
         "lint": "eslint",
         "test": "vitest run",
         "build-config-cache": "tsx ./scripts/config-cache/build.ts && prettier --write --ignore-unknown src/crosschain/config/cache/*.json",

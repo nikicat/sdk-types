@@ -1,0 +1,4 @@
+{
+    "extends": "./config-cache/tsconfig.json",
+    "include": ["./**/*.ts", "../src/toformat.d.ts"]
+}

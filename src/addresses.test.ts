@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import { ZodError } from 'zod'
 
-import { type EvmAddress, evmAddressSchema, parseEvmAddress, ZERO_EVM_ADDRESS } from './addresses'
+import { type EvmAddress, evmAddressSchema, parseEvmAddress, ZeroEvmAddress } from './addresses'
 
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'
 
@@ -15,9 +15,16 @@ describe('EvmAddress', () => {
 })
 
 describe('evmAddressSchema', () => {
-    it('parses lowercase and EIP-55 text into EIP-55', () => {
-        expect(evmAddressSchema.parse(WETH.toLowerCase())).toBe(WETH)
+    it('parses EIP-55 text', () => {
         expect(evmAddressSchema.parse(WETH)).toBe(WETH)
+    })
+
+    it('reports a zod issue for an address without a checksum, naming its EIP-55 form', () => {
+        for (const text of [WETH.toLowerCase(), `0x${WETH.slice(2).toUpperCase()}`]) {
+            expect(evmAddressSchema.safeParse(text).error?.issues[0].message).toBe(
+                `${text} has no checksum: write it as ${WETH}.`
+            )
+        }
     })
 
     it('reports a zod issue for text that is not an address', () => {
@@ -31,9 +38,17 @@ describe('evmAddressSchema', () => {
     })
 })
 
-describe('ZERO_EVM_ADDRESS', () => {
+describe('parseEvmAddress', () => {
+    it('takes text from outside in lowercase, in uppercase or in EIP-55', () => {
+        for (const text of [WETH, WETH.toLowerCase(), `0x${WETH.slice(2).toUpperCase()}`]) {
+            expect(parseEvmAddress(text)).toBe(WETH)
+        }
+    })
+})
+
+describe('ZeroEvmAddress', () => {
     it('is the parsed zero address, equal to a parsed zero address in data', () => {
-        expectTypeOf(ZERO_EVM_ADDRESS).toEqualTypeOf<EvmAddress>()
-        expect(ZERO_EVM_ADDRESS).toBe(parseEvmAddress('0x0000000000000000000000000000000000000000'))
+        expectTypeOf(ZeroEvmAddress).toEqualTypeOf<EvmAddress>()
+        expect(ZeroEvmAddress).toBe(parseEvmAddress('0x0000000000000000000000000000000000000000'))
     })
 })

@@ -44,7 +44,7 @@ function evmAddressOf(address: string, eip1191ChainId?: ChainId): EvmAddress | u
 const notAnAddress = (address: string) => `${address} is not a valid address.`
 
 /** The zero address, which the data gives where a chain has no such contract. */
-export const ZERO_EVM_ADDRESS = parseEvmAddress('0x0000000000000000000000000000000000000000')
+export const ZeroEvmAddress = parseEvmAddress('0x0000000000000000000000000000000000000000')
 
 /**
  * Checks whether the address has a valid EIP-1191 checksum for the chain id. EIP-1191 is EIP-55 with the chain id and
@@ -78,19 +78,29 @@ export function eip1191ChainIdOf(data: {
     return data.kind === 'evm' && data.addressChecksum === 'eip1191' ? data.id : undefined
 }
 
-/** Returns a schema that parses an EVM address's text with parseEvmAddress, and reports a zod issue when it fails. */
+/**
+ * Returns a schema that parses an EVM address in data: text with a valid EIP-55 checksum, or with a valid EIP-1191
+ * checksum for `eip1191ChainId` when that is given. It reports a zod issue for any other text, an address in lowercase
+ * or in uppercase included, since such text has no checksum to catch a typo.
+ */
 function evmAddressSchemaOn(eip1191ChainId?: ChainId) {
     return z
         .custom<EvmAddressText>((value) => typeof value === 'string' && value.startsWith('0x'), 'an EVM address')
         .transform((text, ctx) => {
             const parsed = evmAddressOf(text, eip1191ChainId)
-            if (parsed) return parsed
-            ctx.addIssue({ code: 'custom', message: notAnAddress(text) })
-            return z.NEVER
+            if (!parsed) {
+                ctx.addIssue({ code: 'custom', message: notAnAddress(text) })
+                return z.NEVER
+            }
+            if (text !== parsed && (eip1191ChainId === undefined || text !== eip1191Spelling(text, eip1191ChainId))) {
+                ctx.addIssue({ code: 'custom', message: `${text} has no checksum: write it as ${parsed}.` })
+                return z.NEVER
+            }
+            return parsed
         })
 }
 
-/** The schema of an EVM address in data: text in lowercase, in uppercase or in EIP-55, which it parses into EIP-55. */
+/** The schema of an EVM address in data: text with a valid EIP-55 checksum, which it parses into an `EvmAddress`. */
 export const evmAddressSchema = evmAddressSchemaOn()
 
 /** The type of the address schemas, such as `evmAddressSchema`. */

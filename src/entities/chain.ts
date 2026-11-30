@@ -2,7 +2,8 @@ import invariant from 'tiny-invariant'
 
 import { eip1191ChainIdOf, type EvmAddress, formatEip1191, parseEvmAddress } from '../addresses'
 import { ChainId, type Icons } from '../constants'
-import type { ChainData, ChainKind } from '../crosschain/types'
+import { SdkError } from '../errors'
+import { type ChainData, type ChainKind, knownTokenData } from '../crosschain/types'
 import { type PairAddressOf, pairAddressesOf } from './pairAddresses'
 import { Token } from './token'
 
@@ -36,6 +37,8 @@ export class Chain {
     /** The wrapped gas token, such as WETH, WBNB or WTRX. */
     public readonly wrappedGasToken?: Token<this>
     private readonly pairAddressOf: PairAddressOf
+    // Private, so that a copy or JSON of the chain leaves its tokens out.
+    readonly #tokens: Map<EvmAddress, Token<this>>
 
     public constructor(public readonly data: ChainData) {
         this.id = data.id
@@ -43,8 +46,11 @@ export class Chain {
         this.explorer = data.explorer
         this.icons = data.icons
         this.kind = data.kind
-        this.gasToken = new Token(this, data.gasToken)
-        this.wrappedGasToken = data.wrappedGasToken && new Token(this, data.wrappedGasToken)
+        this.gasToken = new Token(this, { ...data.gasToken, chainId: this.id })
+        this.#tokens = new Map(
+            knownTokenData(data).map((token) => [token.address, new Token(this, { ...token, chainId: this.id })])
+        )
+        this.wrappedGasToken = data.wrappedGasToken && this.token(data.wrappedGasToken.address)
         this.pairAddressOf = pairAddressesOf(data)
     }
 
@@ -64,6 +70,23 @@ export class Chain {
     public formatAddress(address: EvmAddress): string {
         const eip1191ChainId = eip1191ChainIdOf(this.data)
         return eip1191ChainId === undefined ? address : formatEip1191(address, eip1191ChainId)
+    }
+
+    /** The chain's tokens that sdk-types knows: its wrapped gas token, then `ChainData.tokens` in their order. */
+    public knownTokens(): Token<this>[] {
+        return [...this.#tokens.values()]
+    }
+
+    /** Returns the chain's token at the address, or undefined when the chain's data does not list one. */
+    public findToken(address: EvmAddress): Token<this> | undefined {
+        return this.#tokens.get(address)
+    }
+
+    /** Returns the chain's token at the address. Errors when the chain's data does not list one. */
+    public token(address: EvmAddress): Token<this> {
+        const token = this.findToken(address)
+        if (!token) throw new SdkError(`Chain ${this.id} has no token ${address} in its data`)
+        return token
     }
 
     /**

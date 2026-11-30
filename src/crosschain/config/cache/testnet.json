@@ -6,99 +6,33 @@
             "oracle": "0xfdF3dBF16a7Dc8078FE4E9D0c1ac391dfb8B19aF",
             "generalPurpose": true,
             "coinGeckoId": "bitcoin",
-            "id": 0,
-            "tokens": [
-                {
-                    "index": 1,
-                    "tokenId": 9
-                }
-            ]
+            "tokens": [{ "index": 1, "address": "0xD2347db16c570495Af15a859800e86541D046c2e" }]
         }
     ],
     "tokens": [
         {
-            "decimals": 9,
-            "symbol": "WTON(BSC)",
-            "name": "WTON(BSC)",
             "chainId": 97,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png"
-            },
-            "deprecated": false,
-            "address": "0xe015581A4e36eEbf170a3F4a686fa7606d511b13",
-            "id": 0
-        },
-        {
-            "decimals": 8,
-            "symbol": "mSymBtc",
-            "name": "mSymBtc",
-            "chainId": 11155111,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "deprecated": false,
-            "address": "0xeD86914A9478a066d82b2bE3E5B99A38BAaE23ce",
-            "id": 3
-        },
-        {
-            "decimals": 8,
-            "symbol": "WBTC",
-            "name": "Wrapped BTC",
-            "chainId": 43113,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "deprecated": false,
-            "address": "0x9374Ea7A11c5B185A6631effF22c015E71c67581",
-            "id": 4
-        },
-        {
-            "decimals": 8,
-            "symbol": "sBTC",
-            "name": "sBTC",
-            "chainId": 97,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "chainFromId": 11155111,
-            "deprecated": false,
             "address": "0xf945220F1A99a3B207277eBad23490DBd6F5433f",
-            "id": 8,
-            "originalId": 3
+            "name": "sBTC",
+            "symbol": "sBTC",
+            "chainFromId": 11155111,
+            "original": { "address": "0xeD86914A9478a066d82b2bE3E5B99A38BAaE23ce" }
         },
         {
-            "decimals": 8,
-            "symbol": "sBTC",
-            "name": "Synthetic BTC from Fuji",
             "chainId": 97,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "chainFromId": 43113,
-            "deprecated": false,
             "address": "0xD2347db16c570495Af15a859800e86541D046c2e",
-            "id": 9,
-            "originalId": 4
+            "name": "Synthetic BTC from Fuji",
+            "symbol": "sBTC",
+            "chainFromId": 43113,
+            "original": { "address": "0x9374Ea7A11c5B185A6631effF22c015E71c67581" }
         },
         {
-            "decimals": 8,
-            "symbol": "sBTC",
-            "name": "Synthetic BTC",
             "chainId": 11155111,
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "chainFromId": 43113,
-            "deprecated": false,
             "address": "0xD058A1425301a400C4e901E78006655CB07F325A",
-            "id": 10,
-            "originalId": 4
+            "name": "Synthetic BTC",
+            "symbol": "sBTC",
+            "chainFromId": 43113,
+            "original": { "address": "0x9374Ea7A11c5B185A6631effF22c015E71c67581" }
         }
     ]
 }

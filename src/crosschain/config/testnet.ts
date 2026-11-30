@@ -35,19 +35,7 @@ export const config: ConfigInput = {
             chain: chainData(ChainId.BSC_TESTNET),
             rpc: 'https://bsc-testnet-rpc.publicnode.com',
             filterBlockOffset: 2000,
-            stables: [
-                {
-                    name: 'WTON(BSC)',
-                    symbol: 'WTON(BSC)',
-                    address: '0xe015581A4e36eEbf170a3F4a686fa7606d511b13',
-                    chainId: ChainId.BSC_TESTNET,
-                    decimals: 9,
-                    icons: {
-                        large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
-                        small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
-                    },
-                },
-            ],
+            stables: [{ address: '0xe015581A4e36eEbf170a3F4a686fa7606d511b13', symbol: 'WTON(BSC)' }],
             router: '0x0000000000000000000000000000000000000000',
             dexFee: 0,
             metaRouter: '0xCc9f8896896c6eF44f2504A6A29e6057aDBfF179',
@@ -64,30 +52,7 @@ export const config: ConfigInput = {
             unwrapper: '0x97A5B271421b443b3F53F3DF485B2716Db85fA4b',
             rpc: 'https://sepolia.gateway.tenderly.co',
             filterBlockOffset: 2000,
-            stables: [
-                {
-                    name: 'mSymBtc',
-                    address: '0xeD86914A9478a066d82b2bE3E5B99A38BAaE23ce',
-                    symbol: 'mSymBtc',
-                    decimals: 8,
-                    chainId: ChainId.SEPOLIA_TESTNET,
-                    icons: {
-                        large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
-                        small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
-                    },
-                },
-                {
-                    name: 'TONCOIN',
-                    symbol: 'TONCOIN',
-                    address: '0x331f40cc27aC106e1d5242CE633dc6436626a6F8',
-                    chainId: ChainId.SEPOLIA_TESTNET,
-                    decimals: 9,
-                    icons: {
-                        large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
-                        small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/11419.png',
-                    },
-                },
-            ],
+            stables: [{ address: '0xeD86914A9478a066d82b2bE3E5B99A38BAaE23ce', symbol: 'mSymBtc' }],
             router: '0xC532a74256D3Db42D0Bf7a0400fEFDbad7694008',
             dexFee: 30,
             metaRouter: '0x8b03ad402Ab3f1477BdFA64647718E5c537c0029',
@@ -108,17 +73,7 @@ export const config: ConfigInput = {
             ],
             filterBlockOffset: 2000,
             stables: [
-                {
-                    name: 'Wrapped BTC',
-                    address: '0x9374Ea7A11c5B185A6631effF22c015E71c67581',
-                    symbol: 'WBTC',
-                    decimals: 8,
-                    chainId: ChainId.AVAX_TESTNET,
-                    icons: {
-                        large: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
-                        small: 'https://s2.coinmarketcap.com/static/img/coins/128x128/1.png',
-                    },
-                },
+                { address: '0x9374Ea7A11c5B185A6631effF22c015E71c67581', symbol: 'WBTC' },
                 // {
                 //     name: 'Wrapped BTC',
                 //     address: '0xE34EBC0DE48F2947510cFf88a13F1c0B11FD1109',

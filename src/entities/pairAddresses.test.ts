@@ -27,13 +27,13 @@ describe('pairAddressesOf', () => {
         ).toBe('0x3A10321A4E97a64D9376aF42Ec07D5fa50294b35')
     })
 
-    it('returns a listed pair checksummed for its tokens in either order, and errors for an unlisted pair', () => {
+    it('returns a listed pair for its tokens in either order, and errors for an unlisted pair', () => {
         const token0 = parseEvmAddress('0x1111111111111111111111111111111111111111')
         const token1 = parseEvmAddress('0x2222222222222222222222222222222222222222')
         const pair = '0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc'
         const data = chainDataSchema.parse({
             ...chainData(ChainId.ETH_MAINNET),
-            uniswapV2: { pairs: [{ token0, token1, pair: pair.toLowerCase() as `0x${string}` }] },
+            uniswapV2: { pairs: [{ token0, token1, pair }] },
         })
         const pairAddressOf = pairAddressesOf(data)
         expect(pairAddressOf(token0, token1)).toBe(pair)

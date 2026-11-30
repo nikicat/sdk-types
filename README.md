@@ -32,11 +32,23 @@ The objects give the data and the relations, not every consumer's rule. A deploy
 carries the deployment's setup as `config` (`chain.config.dexFee`, `chain.config.rpc`, …). Every `Chain` has its
 kind (`chain.kind`). A deployment with other RPCs or limits is a `new Deployment` of that config.
 
+A token's metadata (name, symbol, decimals, icons, origin, attributes) is written once, in its chain's data:
+`ChainData.wrappedGasToken` and `ChainData.tokens` (the chain's other tokens), one entry per address. A chain gives them
+as tokens on itself: `chain.knownTokens()`, `chain.token(address)`, which errors for an address its data does not list,
+and `chain.findToken(address)`. A deployment refers to its tokens by address: `ChainConfig.stables` holds `{ address,
+symbol, deprecated? }`, and whether a token is deprecated is the deployment's own. The symbol names the token for a
+reader, and a Deployment errors when it is not the symbol in the chain's data. The config cache keeps only what its
+builder learns on chain: each synthetic (`SyntheticTokenEntry`) with its name and symbol and its original by chain and
+address, and the omni pools with their tokens by address. A synthetic's other metadata is its original's, or its chain's
+when its chain's data lists it (symBTC on Ethereum). The `Deployment` numbers its tokens when it loads (the config's
+real tokens, then the cache's synthetics) and its pools, so `info.id` and the deprecated lookups by id keep the ids the
+cache used to hold (except on testnet, see below).
+
 A deployment's token and pool data (`ConfigCacheData`) is parsed, not cast. `parseConfigCacheData(json)` errors on
-data that does not fit. It gives the ids their branded types, and its EVM addresses come out in EIP-55 form.
-It errors on two tokens with one id, on a pool that lists a token twice, on a token with only one of `originalId` and
-`chainFromId`, and on a mixed-case EVM address without a valid EIP-55 checksum. It takes no chain's own checksum, since
-the cache is generated. It drops the keys it does not know.
+data that does not fit. Its EVM addresses come out in EIP-55 form. It errors on a pool that lists a token twice, on a
+synthetic without its original, and on an EVM address without a valid EIP-55 checksum, in lowercase included. It
+takes no chain's own checksum, since the cache is generated. It drops the keys it does not know. A `Deployment` built of the data
+errors, with the path, on a synthetic's original or a pool's token that the deployment does not have.
 
 ### Addresses
 
@@ -63,11 +75,12 @@ once. Each data type is one generic type in its address type, such as `ChainConf
 (`ChainConfigOf<EvmAddress>`, with branded addresses); likewise `Config`, `ChainData` and the rest. One zod schema per
 data type parses the one into the other, and is checked against both (`satisfies z.ZodType<…>`). `CHAIN_DATA` is parsed when it loads, `new Deployment(config, cacheData)` parses its config,
 and `chainDataSchema.parse(data)` parses a chain's data of one's own for `new Chain`. A chain's data and its chain
-config take the chain's own checksum too. So `chain.config.router`, `chain.data.multicall` and a token's address are
+config take the chain's own checksum too. Data must give each address with a checksum: lowercase or uppercase text,
+which a parser of outside text takes, is refused in data, since it has no checksum to catch a typo. So `chain.config.router`, `chain.data.multicall` and a token's address are
 branded, and data with a bad address fails when it is loaded, with the zod issue's path. A cast to an address type
 outside its parser is refused by lint. A token keeps a gas token's empty address (`TokenAddress` is
 `EvmAddress | ''`). Code compares with the zero address that the data gives for a missing contract through
-`ZERO_EVM_ADDRESS`, a parsed constant, since a parsed address cannot be compared with a literal.
+`ZeroEvmAddress`, a parsed constant, since a parsed address cannot be compared with a literal.
 
 ### Upgrading from 0.0.x
 
@@ -103,9 +116,19 @@ replacement. These are deprecated:
 - `chain.evm` is gone: it said true for Solana and Quai. Use `chain.kind === 'evm'`, and decide what Solana and Quai
   should do where `evm` was read.
 - A `ChainConfig` needs its chain's data in `chain`. For a shipped chain, write `chain: chainData(ChainId.X)`.
+- A token's metadata is its chain's (`ChainData.tokens`, `TokenData`). `ChainConfig.stables` holds references
+  (`TokenReference`: `{ address, symbol, deprecated? }`), not `TokenConstructor`s: read a stable's metadata from
+  `chain.token(address)`. `ChainData.tokens` is new and optional, and `ChainData.gasToken` has no
+  `chainId` (`GasTokenData`); `chain.wrappedGasToken` and `chain.gasToken` are tokens as before.
+- `ConfigCacheData` holds only synthetics (`SyntheticTokenEntry`, with `original: { address, chainFromId? }`) and
+  omni pools whose tokens are named by address (`OmniPoolEntry`), with no ids. A token's full data with its id is its
+  `DeployedToken`'s `info` (`TokenInfo`), and a pool's is `OmniPool.info` (`OmniPoolInfo`), which the `Deployment`
+  builds.
+- `DeployedChain.token(token)`, which was internal, is `deployedToken(token)`: `chain.token(address)` is the chain's
+  token at an address.
 - `new Route` takes its output token: it is no longer the last token of the path by default.
 - `computeTradePriceBreakdown(trade, dexFee)` needs both arguments.
-- The config cache's ids are typed: `TokenId`, `OmniPoolId` and `OmniPoolTokenIndex`, not `number`. Data written by
+- A deployment's ids are typed: `TokenId`, `OmniPoolId` and `OmniPoolTokenIndex`, not `number`. Data written by
   hand goes through `parseConfigCacheData`.
 - An omni pool's `address` and `oracle` are `EvmAddress`es (`oracle` was a `string`).
 - An `ApprovableMetaRouter`'s `gateway` and `executor` are `EvmAddress`es, not `Address`es.
@@ -150,8 +173,17 @@ replacement. These are deprecated:
   array.
 - A chain's data gives its addresses in EIP-55 form, such as a multicall or a Uniswap V2 factory that it gave in
   lowercase, and so do the deprecated `MULTICALL_ADDRESSES` and `FACTORY_ADDRESS`.
+- The data schemas (`chainDataSchema`, `chainConfigSchema`, `configSchema`, `parseConfigCacheData`, and
+  `new Deployment`) error on an EVM address in lowercase or in uppercase: data gives each address with its EIP-55
+  checksum, or with its chain's own. `parseEvmAddress` and `chain.parseAddress` still take such text from outside.
+- A chain's wrapped gas token has the metadata of the deployments' configs, which matches the contract's `name()`:
+  12 change their name, such as WETH on Ethereum from "Wrapped ETH" to "Wrapped Ether", and 4 their icons (Ethereum's
+  WETH, Rootstock's WRBTC, Arc's USDC, GOAT's wrapped BTC). So do the deprecated `WETH` and `WETH_ONLY`. On Cronos, beta's
+  USDC.e (`0xc21223249CA28397B4B6541dfFaEcC539BfF0c59`) is `USDC.e`, as on mainnet, not `USDC`. A real token's `info`
+  has its `origin`.
+- The testnet deployment's token ids no longer have gaps: 3, 4, 8, 9 and 10 are 1, 2, 3, 4 and 5.
 - The deprecated router and fee collector tables and their getters give checksummed addresses. 0.0.x gave some of them
   in lowercase, such as those on Tron. Compare such addresses case-insensitively.
 
 **Dependencies.** 0.1.0 adds `zod` (^4) and `@ethersproject/constants`. The published `.d.ts` use zod's types: the
-config cache's ids, such as `TokenId`, are zod brands.
+deployment's ids, such as `TokenId`, are zod brands.

@@ -1,10 +1,10 @@
+import { ZeroEvmAddress } from '../../src/addresses'
 import { AddressZero } from '@ethersproject/constants'
 import { Contract } from '@ethersproject/contracts'
 import { StaticJsonRpcProvider } from '@ethersproject/providers'
 import fs from 'fs'
 import type { z } from 'zod'
 
-import { Token } from '../../src/entities'
 import ERC20 from './abis/ERC20.json' with { type: 'json' }
 import { isChangellyNativeChainId, isThorChainL1DestChainId } from '../../src/crosschain/constants'
 import type { Bridge, Fabric, MetaRouter, OmniPool, Portal, Synthesis } from './contracts'
@@ -18,7 +18,13 @@ import {
 } from './contracts'
 import { type configCacheDataSchema, parseConfigCacheData } from '../../src/crosschain/config/cache/types'
 import type { ConfigName } from '../../src/crosschain/deployment'
-import type { ChainConfig, Config, OmniPoolConfig } from '../../src/crosschain/types'
+import {
+    type ChainConfig,
+    type Config,
+    configSchema,
+    type OmniPoolConfig,
+    parseEvmAddress,
+} from '../../src/crosschain/types'
 import { ChainId } from '../../src/constants'
 import { getMulticall, tryAggregateChunked } from './multicall'
 import { evmRpcUrl } from '../shared/rpc'
@@ -29,9 +35,11 @@ import { config as testnet } from '../../src/crosschain/config/testnet'
 
 // The data as the build writes it, before parseConfigCacheData checks it.
 type ConfigCacheJson = z.input<typeof configCacheDataSchema>
-type TokenInfo = ConfigCacheJson['tokens'][number]
-type OmniPoolInfo = ConfigCacheJson['omniPools'][number]
-type OmniPoolToken = OmniPoolInfo['tokens'][number]
+type SyntheticTokenEntry = ConfigCacheJson['tokens'][number]
+type OmniPoolEntry = ConfigCacheJson['omniPools'][number]
+type OmniPoolTokenEntry = OmniPoolEntry['tokens'][number]
+// A token of the deployment, real or synthetic, by its chain and address.
+type DeploymentToken = { chainId: ChainId; address: string }
 
 export class Builder {
     public readonly config: Config
@@ -39,13 +47,13 @@ export class Builder {
 
     public constructor(private readonly configName: ConfigName) {
         if (configName === 'mainnet') {
-            this.config = mainnet
+            this.config = configSchema.parse(mainnet)
         } else if (configName === 'testnet') {
-            this.config = testnet
+            this.config = configSchema.parse(testnet)
         } else if (configName === 'dev') {
-            this.config = dev
+            this.config = configSchema.parse(dev)
         } else if (configName === 'beta') {
-            this.config = beta
+            this.config = configSchema.parse(beta)
         } else {
             throw new Error('Unknown config name')
         }
@@ -65,8 +73,8 @@ export class Builder {
             await this.checkPortalTokensWhitelisted()
             await this.checkTransmitters()
             await this.checkMetarouters()
-            const tokens = await this.buildTokensList()
-            const omniPools = await this.buildOmniPools(tokens)
+            const tokens = await this.buildSynthetics()
+            const omniPools = await this.buildOmniPools([...this.realTokens(), ...tokens])
 
             const jsonData = JSON.stringify(parseConfigCacheData({ omniPools, tokens }))
             fs.writeFile(`./src/crosschain/config/cache/${this.configName}.json`, jsonData, function (err) {
@@ -93,13 +101,13 @@ export class Builder {
 
             const bridge = this.bridge(chain.id)
 
-            if (chain.portal !== AddressZero) {
+            if (chain.portal !== ZeroEvmAddress) {
                 const ok = await bridge.isTransmitter(chain.portal)
                 if (!ok) {
                     throw new Error(`${chain.id} Portal is not transmitter`)
                 }
             }
-            if (chain.synthesis !== AddressZero) {
+            if (chain.synthesis !== ZeroEvmAddress) {
                 const ok = await bridge.isTransmitter(chain.synthesis)
                 if (!ok) {
                     throw new Error(`${chain.id} Synthesis is not transmitter`)
@@ -124,7 +132,7 @@ export class Builder {
                     const token = chain.stables[j]
 
                     // symBTC on ETH chain: a synthetic, the portal doesn't whitelist it
-                    if (token.address === '0x81C3060Ba8E87c06a493A5549e202Ee3741a794C') {
+                    if (token.address === parseEvmAddress('0x81C3060Ba8E87c06a493A5549e202Ee3741a794C')) {
                         continue
                     }
 
@@ -223,8 +231,9 @@ export class Builder {
         await Promise.all(promises)
     }
 
-    private async buildOmniPools(tokens: TokenInfo[]): Promise<OmniPoolInfo[]> {
-        const info: OmniPoolInfo[] = []
+    // A pool's tokens are written by address; the Deployment finds them among its tokens.
+    private async buildOmniPools(tokens: DeploymentToken[]): Promise<OmniPoolEntry[]> {
+        const info: OmniPoolEntry[] = []
 
         for (let i = 0; i < this.config.omniPools.length; i++) {
             const currentOctoPool = this.config.omniPools[i]
@@ -238,7 +247,7 @@ export class Builder {
                 callData: omniPool.interface.encodeFunctionData('indexToAsset', [index]),
             }))
             const assets = await tryAggregateChunked(multicall, indexes)
-            const poolTokens: OmniPoolToken[] = assets
+            const poolTokens: OmniPoolTokenEntry[] = assets
                 .map(({ success, returnData }, index) => {
                     if (!success) {
                         throw new Error(`Cannot get asset by index ${index}`)
@@ -260,14 +269,13 @@ export class Builder {
                     }
                     return {
                         index: index,
-                        tokenId: token.id,
+                        address: token.address,
                     }
                 })
-                .filter((i) => !!i) as OmniPoolToken[]
+                .filter((i) => !!i) as OmniPoolTokenEntry[]
 
             info.push({
                 ...currentOctoPool,
-                id: i,
                 tokens: poolTokens,
             })
         }
@@ -275,34 +283,34 @@ export class Builder {
         return info
     }
 
-    private async buildTokensList() {
-        const stables = this.stables()
-        const realTokensWithId: TokenInfo[] = []
-        let idCounter = 0
+    // The config's real tokens (ChainConfig.stables, then the BTC configs' tokens), in the order the Deployment numbers
+    // them. The data does not list them: their metadata is their chain's.
+    private realTokens(): DeploymentToken[] {
+        return [
+            ...this.config.chains.flatMap((chain) =>
+                chain.stables.map(({ address }) => ({ chainId: chain.id, address }))
+            ),
+            ...this.config.btcConfigs.map(({ btc }) => ({ chainId: btc.chainId, address: btc.address })),
+        ]
+    }
 
-        // --- add id for each stable(swapable) coin as index ---
-        for (idCounter; idCounter < stables.length; idCounter++) {
-            realTokensWithId.push({ ...stables[idCounter], id: idCounter })
-        }
+    // A synthetic is written with what is read on chain: its address, name and symbol, and its original by address.
+    // Its other metadata is its original's, which the Deployment takes when it loads the data.
+    private async buildSynthetics(): Promise<SyntheticTokenEntry[]> {
+        const realTokens = this.realTokens()
+        const synthetics: SyntheticTokenEntry[] = []
 
-        this.config.btcConfigs.forEach((btcConfig) => {
-            realTokensWithId.push({ ...btcConfig.btc, id: idCounter++ })
-        })
-
-        const tokens: TokenInfo[] = realTokensWithId
-
-        const chainsWithFabric = this.config.chains.filter((chain) => chain.fabric !== AddressZero)
+        const chainsWithFabric = this.config.chains.filter((chain) => chain.fabric !== ZeroEvmAddress)
 
         // --- On this network exists synthetic tokens ---
-        for (let i = 0; i < chainsWithFabric.length; i++) {
-            const chainWithFabric = chainsWithFabric[i]
+        for (const chainWithFabric of chainsWithFabric) {
             console.log(`Get fabric in chain ${chainWithFabric.id}`)
 
             const fabric = this.fabric(chainWithFabric.id)
 
             const multicall = await getMulticall(fabric.provider)
 
-            const synthCalls = realTokensWithId.map((token) => ({
+            const synthCalls = realTokens.map((token) => ({
                 target: fabric.address,
                 callData: fabric.interface.encodeFunctionData('getSyntRepresentation', [token.address, token.chainId]),
             }))
@@ -326,21 +334,7 @@ export class Builder {
                 if (!address) {
                     continue
                 }
-
-                const erc20 = new Contract(address, ERC20, fabric.provider)
-
-                const token: TokenInfo = {
-                    ...realTokensWithId[j],
-                    id: idCounter++,
-                    symbol: await erc20.symbol(),
-                    name: await erc20.name(),
-                    address: address,
-                    chainId: chainWithFabric.id,
-                    chainFromId: realTokensWithId[j].chainId,
-                    originalId: realTokensWithId[j].id,
-                }
-
-                tokens.push(token)
+                synthetics.push(await this.synthetic(chainWithFabric.id, address, realTokens[j], fabric.provider))
             }
         }
 
@@ -349,14 +343,11 @@ export class Builder {
             if (!symBtcHelper.fabric) {
                 continue
             }
-            const original = realTokensWithId.find(
-                (token) => token.chainId === btc.chainId && token.address.toLowerCase() === btc.address.toLowerCase()
-            )
-            if (!original) {
-                throw new Error(`BTC token ${btc.address} is missing from the token list`)
-            }
-            const alreadyFound = tokens.some(
-                (token) => token.originalId === original.id && token.chainId === symBtcHelper.chainId
+            const alreadyFound = synthetics.some(
+                (token) =>
+                    token.chainId === symBtcHelper.chainId &&
+                    token.chainFromId === btc.chainId &&
+                    token.original.address === btc.address
             )
             if (alreadyFound) {
                 continue
@@ -368,25 +359,28 @@ export class Builder {
             if (address === AddressZero) {
                 throw new Error(`BTC fabric ${symBtcHelper.fabric} has no representation of ${btc.address}`)
             }
-
-            const erc20 = new Contract(address, ERC20, fabric.provider)
-            const listed = this.chainConfig(symBtcHelper.chainId).stables.find(
-                (token) => token.address.toLowerCase() === address.toLowerCase()
-            )
-            tokens.push({
-                ...original,
-                id: idCounter++,
-                symbol: await erc20.symbol(),
-                name: await erc20.name(),
-                address,
-                chainId: symBtcHelper.chainId,
-                chainFromId: original.chainId,
-                originalId: original.id,
-                icons: listed?.icons ?? original.icons,
-            })
+            const original = { chainId: btc.chainId, address: btc.address }
+            synthetics.push(await this.synthetic(symBtcHelper.chainId, address, original, fabric.provider))
         }
 
-        return tokens
+        return synthetics
+    }
+
+    private async synthetic(
+        chainId: ChainId,
+        address: string,
+        original: DeploymentToken,
+        provider: Fabric['provider']
+    ): Promise<SyntheticTokenEntry> {
+        const erc20 = new Contract(address, ERC20, provider)
+        return {
+            chainId,
+            address: parseEvmAddress(address),
+            name: await erc20.name(),
+            symbol: await erc20.symbol(),
+            chainFromId: original.chainId,
+            original: { address: parseEvmAddress(original.address) },
+        }
     }
 
     // === utility ===
@@ -405,18 +399,6 @@ export class Builder {
             throw new Error(`No provider for given chainId: ${chainId}`)
         }
         return provider
-    }
-
-    private stables(): Token[] {
-        return this.config.chains
-            .map((chainConfig) => {
-                return chainConfig.stables.map((params) => {
-                    return new Token(params)
-                })
-            })
-            .reduce((acc, tokens) => {
-                return [...acc, ...tokens]
-            }, [])
     }
 
     private fabric(chainId: ChainId): Fabric {

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'
 
 import { ChainId } from '../constants'
+import { Chain } from '../entities'
 import { CHAIN_DATA, chainData } from './chainData'
 import { beta, dev, mainnet, testnet } from './config'
-import { chainConfigSchema, chainDataSchema, configSchema } from './types'
+import { chainConfigSchema, chainDataSchema, configSchema, knownTokenData } from './types'
 
 // EIP-1191's first test vector for RSK Mainnet (chain id 30), and its EIP-55 form.
 const RSK_ADDRESS = '0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD'
@@ -31,11 +32,23 @@ describe('CHAIN_DATA', () => {
         }
     })
 
-    it('puts each gas token and wrapped gas token on its own chain', () => {
+    it('gives each chain its wrapped gas token and its other tokens as its known tokens', () => {
         for (const data of CHAIN_DATA) {
-            expect(data.gasToken.chainId).toBe(data.id)
-            if (data.wrappedGasToken) expect(data.wrappedGasToken.chainId).toBe(data.id)
+            const chain = new Chain(data)
+            expect(chain.knownTokens().map((token) => token.address)).toEqual(
+                knownTokenData(data).map((token) => token.address)
+            )
+            if (data.wrappedGasToken) expect(chain.wrappedGasToken).toBe(chain.token(data.wrappedGasToken.address))
+            else expect(chain.wrappedGasToken).toBeUndefined()
         }
+    })
+
+    it('errors for a token listed twice, the wrapped gas token included', () => {
+        const ethereum = chainData(ChainId.ETH_MAINNET)
+        const issues = (data: object) => chainDataSchema.safeParse(data).error?.issues.map((issue) => issue.path)
+        expect(issues({ ...ethereum, tokens: [...(ethereum.tokens ?? []), ethereum.wrappedGasToken!] })).toEqual([
+            ['tokens'],
+        ])
     })
 
     it('gives each explorer as a base URL with no trailing slash', () => {
@@ -48,10 +61,8 @@ describe('the data schemas', () => {
     const ethereum = chainData(ChainId.ETH_MAINNET)
     const rootstockConfig = mainnet.chains.find((chainConfig) => chainConfig.id === ChainId.RSK_MAINNET)!
 
-    it("parse a lowercase address, or one in the chain's own checksum, into EIP-55", () => {
-        expect(chainDataSchema.parse({ ...ethereum, multicall: RSK_ADDRESS_EIP55.toLowerCase() }).multicall).toBe(
-            RSK_ADDRESS_EIP55
-        )
+    it("parse an EIP-55 address, or one in the chain's own checksum, into EIP-55", () => {
+        expect(chainDataSchema.parse({ ...ethereum, multicall: RSK_ADDRESS_EIP55 }).multicall).toBe(RSK_ADDRESS_EIP55)
         expect(chainDataSchema.parse({ ...rootstock, multicall: RSK_ADDRESS }).multicall).toBe(RSK_ADDRESS_EIP55)
         expect(chainConfigSchema.parse({ ...rootstockConfig, router: RSK_ADDRESS }).router).toBe(RSK_ADDRESS_EIP55)
         expect(
@@ -62,7 +73,7 @@ describe('the data schemas', () => {
         ).toBe(RSK_ADDRESS_EIP55)
     })
 
-    it('error at a bad address with its path, such as a Rootstock checksum on another chain', () => {
+    it('error at a bad address with its path, such as a Rootstock checksum on another chain or no checksum', () => {
         const issues = (parse: () => unknown) => {
             try {
                 parse()
@@ -74,6 +85,10 @@ describe('the data schemas', () => {
         }
         expect(issues(() => chainDataSchema.parse({ ...ethereum, multicall: RSK_ADDRESS }))).toEqual([
             { path: ['multicall'], message: `${RSK_ADDRESS} is not a valid address.` },
+        ])
+        const lowercase = RSK_ADDRESS.toLowerCase()
+        expect(issues(() => chainDataSchema.parse({ ...rootstock, multicall: lowercase }))).toEqual([
+            { path: ['multicall'], message: `${lowercase} has no checksum: write it as ${RSK_ADDRESS_EIP55}.` },
         ])
         const ethereumConfig = mainnet.chains.find((chainConfig) => chainConfig.id === ChainId.ETH_MAINNET)!
         const badConfig = {

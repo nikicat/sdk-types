@@ -12,7 +12,8 @@ export const hardhatAddresses = [
     '0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9',
 ] as const
 
-// The local Hardhat chain's parsed data, with ETH as its gas token, WETH at `wethAddress` and no Uniswap V2 pairs.
+// The local Hardhat chain's parsed data, with ETH as its gas token, WETH at `wethAddress` as its one token, and no
+// Uniswap V2 pairs.
 export const localChainData = (
     wethAddress: `0x${string}` = hardhatAddresses[0],
     overrides: Partial<EvmChainDataInput> = {}
@@ -23,8 +24,8 @@ export const localChainData = (
         explorer: '',
         icons: {},
         kind: 'evm',
-        gasToken: { chainId: LOCAL, address: '', decimals: 18, symbol: 'ETH' },
-        wrappedGasToken: { chainId: LOCAL, address: wethAddress, decimals: 18, symbol: 'WETH' },
+        gasToken: { address: '', decimals: 18, symbol: 'ETH' },
+        wrappedGasToken: { address: wethAddress, decimals: 18, symbol: 'WETH' },
         uniswapV2: { pairs: [] },
         ...overrides,
     } satisfies EvmChainDataInput)

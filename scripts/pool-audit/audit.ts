@@ -1,3 +1,4 @@
+import { ZeroEvmAddress } from '../../src/addresses'
 /**
  * ENG-1700: find synths that are active in omniPools but are stale
  * (deprecated in config or absent from config at all).
@@ -13,16 +14,14 @@ import { formatUnits } from '@ethersproject/units'
 import ERC20 from '../config-cache/abis/ERC20.json' with { type: 'json' }
 import { Fabric__factory, OmniPool__factory } from '../config-cache/contracts'
 import { getMulticall, tryAggregateChunked } from '../config-cache/multicall'
-import { config as mainnet } from '../../src/crosschain/config/mainnet'
-import { config as beta } from '../../src/crosschain/config/beta'
-import { config as testnet } from '../../src/crosschain/config/testnet'
 import { ChainId } from '../../src/constants'
-import type { Config } from '../../src/crosschain/types'
-import type { TokenConstructor } from '../../src/entities'
+import { Deployment } from '../../src/crosschain/deployment'
+import type { DeployedToken } from '../../src/crosschain/deployedToken'
 import { evmRpcUrl } from '../shared/rpc'
 
 const env = (process.env.ENV ?? 'mainnet') as 'mainnet' | 'beta' | 'testnet'
-const config: Config = { mainnet, beta, testnet }[env]
+const deployment = Deployment.named(env)
+const config = deployment.config
 
 type Reason = 'deprecated' | 'not-in-config'
 
@@ -54,17 +53,16 @@ function provider(chainId: ChainId): StaticJsonRpcProvider {
 }
 
 async function main() {
-    // 1. all real (stable) tokens from config, keyed by chainId+address
-    const stables: TokenConstructor[] = config.chains.flatMap((c) => c.stables)
-    config.btcConfigs.forEach((b) => stables.push(b.btc))
+    // 1. all real tokens of the config (its stables and BTC tokens), with their chain's metadata
+    const stables: DeployedToken[] = deployment.tokens().filter((token) => !token.isSynthetic)
 
     // 2. group pools by hosting chain; build synth -> original map via Fabric.getSyntRepresentation
     const poolChains = [...new Set(config.omniPools.map((p) => p.chainId))]
-    const synthToOriginal = new Map<string, TokenConstructor>() // key: `${chainId}:${synthAddrLower}`
+    const synthToOriginal = new Map<string, DeployedToken>() // key: `${chainId}:${synthAddrLower}`
 
     for (const chainId of poolChains) {
         const chain = config.chains.find((c) => c.id === chainId)!
-        if (chain.fabric === AddressZero) continue
+        if (chain.fabric === ZeroEvmAddress) continue
         const prov = provider(chainId)
         const fabric = Fabric__factory.connect(chain.fabric, prov)
         const multicall = await getMulticall(prov)
@@ -99,7 +97,7 @@ async function main() {
         }))
         const assets = await tryAggregateChunked(multicall, calls)
         const poolName = pool.coinGeckoId
-        const chainStables = config.chains.find((c) => c.id === pool.chainId)!.stables
+        const chainStables = stables.filter((token) => token.chainId === pool.chainId)
 
         for (let index = 0; index < assets.length; index++) {
             const { success, returnData } = assets[index]

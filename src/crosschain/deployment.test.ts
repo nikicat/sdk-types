@@ -11,7 +11,14 @@ import { SyntheticToken } from './deployedToken'
 import { Symbiosis } from './symbiosis'
 import { configCacheDataSchema, parseConfigCacheData } from './config/cache/types'
 import { hardhatAddresses, LOCAL, localChainData } from '../testing/localChain.fixture'
-import { type ConfigInput, configSchema, parseEvmAddress } from './types'
+import {
+    type ChainConfigInput,
+    type ConfigInput,
+    configSchema,
+    parseEvmAddress,
+    type TokenDataInput,
+    type TokenReferenceInput,
+} from './types'
 
 const [LOCAL_WETH, OTHER_LOCAL_WETH] = hardhatAddresses
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'
@@ -19,32 +26,38 @@ const DAI = '0x6B175474E89094C44Da98b954EedeAC495271d0F'
 const POOL_A = '0x6148FD6C649866596C3d8a971fC313E5eCE84882'
 const POOL_B = '0x2d877Fe148dBCB056Bf71ED5232E8d580195c0f1'
 
-const tokenEntry = (id: number, address: string, symbol: string) => ({
-    id,
+// A synthetic on the local chain of a token on it: a real one, or a synthetic one when `ofSynthetic`.
+const synthetic = (address: string, originalAddress: string, ofSynthetic = false) => ({
     chainId: LOCAL,
     address,
-    decimals: 18,
-    symbol,
+    symbol: `s${address.slice(2, 6)}`,
+    chainFromId: LOCAL,
+    original: ofSynthetic ? { address: originalAddress, chainFromId: LOCAL } : { address: originalAddress },
 })
-const pool = (id: number, address: string, tokenIds: number[]) => ({
-    id,
+const pool = (address: string, tokenAddresses: string[]) => ({
     chainId: LOCAL,
     address,
     oracle: address,
     generalPurpose: true,
     coinGeckoId: 'weth',
-    tokens: tokenIds.map((tokenId, index) => ({ index, tokenId })),
+    tokens: tokenAddresses.map((tokenAddress, index) => ({ index, address: tokenAddress })),
 })
 // A deployment of one local chain, built from plain data as a test writes it.
-const localDeployment = (wethAddress: `0x${string}`) => {
+// Its chain's tokens are WETH at `wethAddress` and DAI; the config's are `stables`, and the data has none.
+const localDeployment = (
+    wethAddress: `0x${string}`,
+    stables: ChainConfigInput['stables'] = [{ address: wethAddress, symbol: 'WETH' }]
+) => {
+    // WETH is the chain's wrapped gas token (localChainData).
+    const tokens: TokenDataInput[] = [{ address: DAI, decimals: 18, symbol: 'DAI' }]
+    const chain = localChainData(wethAddress, { tokens })
     const config: ConfigInput = {
         ...dev,
         omniPools: [],
         btcConfigs: [],
-        chains: [{ ...dev.chains[0], id: LOCAL, chain: localChainData(wethAddress), rpc: 'http://127.0.0.1:8545' }],
+        chains: [{ ...dev.chains[0], id: LOCAL, chain, rpc: 'http://127.0.0.1:8545', stables }],
     }
-    const cache = parseConfigCacheData({ tokens: [tokenEntry(1, wethAddress, 'WETH')], omniPools: [] })
-    return new Deployment(config, cache)
+    return new Deployment(config, parseConfigCacheData({ tokens: [], omniPools: [] }))
 }
 
 describe('Deployment', () => {
@@ -172,64 +185,126 @@ describe('Deployment', () => {
     })
 
     it('rejects deployment data that does not parse', () => {
-        const token = tokenEntry(1, WETH, 'WETH')
+        const token = synthetic(POOL_A, WETH)
         const parse = (data: unknown) => configCacheDataSchema.safeParse(data).success
         expect(parse({ tokens: [token], omniPools: [] })).toBe(true)
-        expect(parse({ tokens: [{ ...token, id: -1 }], omniPools: [] })).toBe(false)
         expect(parse({ tokens: [{ ...token, address: 'nope' }], omniPools: [] })).toBe(false)
-        expect(parse({ tokens: [{ ...token, address: WETH.replace('C02', 'c02') }], omniPools: [] })).toBe(false)
-        expect(parse({ tokens: [{ ...token, chainFromId: 1 }], omniPools: [] })).toBe(false)
-        expect(parse({ tokens: [token, { ...token, address: DAI }], omniPools: [] })).toBe(false)
-        expect(parse({ tokens: [token], omniPools: [pool(1, POOL_A, [1, 1])] })).toBe(false)
+        expect(parse({ tokens: [{ ...token, address: POOL_A.replace('6148FD', '6148fD') }], omniPools: [] })).toBe(
+            false
+        )
+        expect(parse({ tokens: [{ ...token, original: undefined }], omniPools: [] })).toBe(false)
+        expect(parse({ tokens: [{ ...token, chainFromId: undefined }], omniPools: [] })).toBe(false)
+        expect(parse({ tokens: [token], omniPools: [pool(POOL_B, [POOL_A, POOL_A])] })).toBe(false)
         expect(parse({ tokens: [token] })).toBe(false)
         expect(() => parseConfigCacheData({ tokens: [token] })).toThrow(ZodError)
     })
 
-    it('checksums the data’s EVM addresses, and finds its tokens and pools by an address in any case', () => {
-        const lower = (address: `0x${string}`) => address.toLowerCase() as `0x${string}`
-        const data = parseConfigCacheData({
-            tokens: [tokenEntry(1, lower(WETH), 'WETH')],
-            omniPools: [pool(1, lower(POOL_A), [1])],
-        })
-        expect(data.tokens[0].address).toBe(WETH)
-        expect(data.omniPools[0].address).toBe(POOL_A)
-        expect(data.omniPools[0].oracle).toBe(POOL_A)
+    it('errors with its path for a synthetic or a pool token that the deployment does not have', () => {
+        const config = localDeployment(WETH).config
+        const issue = (data: object) => {
+            try {
+                new Deployment(config, parseConfigCacheData({ tokens: [], omniPools: [], ...data }))
+            } catch (error) {
+                expect(error).toBeInstanceOf(ZodError)
+                return (error as ZodError).issues[0].path
+            }
+            throw new Error('built')
+        }
+        // DAI is the chain's, but not the config's
+        expect(issue({ tokens: [synthetic(POOL_A, WETH), synthetic(POOL_B, DAI)] })).toEqual(['tokens', 1, 'original'])
+        // WETH is a real token, not a synthetic
+        expect(issue({ tokens: [synthetic(POOL_A, WETH, true)] })).toEqual(['tokens', 0, 'original'])
+        expect(issue({ omniPools: [pool(POOL_A, [WETH, DAI])] })).toEqual(['omniPools', 0, 'tokens', 1, 'address'])
+    })
 
+    it('errors on data’s EVM address without a checksum, with its path', () => {
+        const lower = (address: `0x${string}`) => address.toLowerCase() as `0x${string}`
+        const parsed = configCacheDataSchema.safeParse({
+            tokens: [synthetic(lower(POOL_A), lower(WETH))],
+            omniPools: [pool(lower(POOL_B), [lower(POOL_A)])],
+        })
+        expect(parsed.error?.issues.map(({ path }) => path)).toEqual([
+            ['tokens', 0, 'address'],
+            ['tokens', 0, 'original', 'address'],
+            ['omniPools', 0, 'address'],
+            ['omniPools', 0, 'oracle'],
+            ['omniPools', 0, 'tokens', 0, 'address'],
+        ])
+    })
+
+    it('finds its tokens and pools by an address in any case', () => {
+        const lower = (address: `0x${string}`) => address.toLowerCase() as `0x${string}`
+        const data = parseConfigCacheData({ tokens: [synthetic(POOL_A, WETH)], omniPools: [pool(POOL_B, [POOL_A])] })
         const deployment = new Deployment(localDeployment(WETH).config, data)
         const chain = deployment.chain(LOCAL)
-        const [token] = deployment.tokens()
-        expect(deployment.token(new Token(chain, { chainId: LOCAL, address: lower(WETH), decimals: 18 }))).toBe(token)
+        const [weth] = deployment.tokens()
+        expect(deployment.token(new Token(chain, { chainId: LOCAL, address: lower(WETH), decimals: 18 }))).toBe(weth)
         const [omniPool] = deployment.omniPools()
         expect(
-            new ConfigCache(deployment).getOmniPoolByConfig({ ...omniPool, address: parseEvmAddress(lower(POOL_A)) })
+            new ConfigCache(deployment).getOmniPoolByConfig({ ...omniPool, address: parseEvmAddress(lower(POOL_B)) })
         ).toBe(omniPool.info)
     })
 
-    it('builds originals before their synthetics in any order of the data, and errors for originals that form a loop', () => {
-        const synthetic = (id: number, address: string, originalId: number) => ({
-            ...tokenEntry(id, address, `s${id}`),
-            chainFromId: LOCAL,
-            originalId,
+    it('numbers the config’s tokens, then the data’s synthetics, as the config cache builder did', () => {
+        const data = parseConfigCacheData({
+            tokens: [synthetic(POOL_A, WETH), synthetic(POOL_B, DAI)],
+            omniPools: [pool(POOL_A, [POOL_B, POOL_A])],
         })
+        const stables: TokenReferenceInput[] = [
+            { address: WETH, symbol: 'WETH' },
+            { address: DAI, symbol: 'DAI' },
+        ]
+        const deployment = new Deployment(localDeployment(WETH, stables).config, data)
+        expect(deployment.tokens().map(({ info }) => [info.id, info.originalId])).toEqual([
+            [0, undefined],
+            [1, undefined],
+            [2, 0],
+            [3, 1],
+        ])
+        const [info] = deployment.omniPools().map((omniPool) => omniPool.info)
+        expect([info.id, info.tokens]).toEqual([
+            0,
+            [
+                { index: 0, tokenId: 3 },
+                { index: 1, tokenId: 2 },
+            ],
+        ])
+        expect(new ConfigCache(deployment).getTokenInfoById(3).symbol).toBe(synthetic(POOL_B, DAI).symbol)
+    })
+
+    it('builds originals before their synthetics in any order of the data, and errors for originals that form a loop', () => {
         const build = (tokens: object[]) =>
             new Deployment(localDeployment(WETH).config, parseConfigCacheData({ tokens, omniPools: [] }))
         const ids = (tokens: { info: { id: number } }[]) => tokens.map((token) => token.info.id)
 
-        const deployment = build([
-            synthetic(3, DAI, 2),
-            synthetic(4, POOL_A, 1),
-            synthetic(2, POOL_B, 1),
-            tokenEntry(1, WETH, 'WETH'),
-        ])
-        expect(ids(deployment.tokens())).toEqual([3, 4, 2, 1])
-        expect(ids(deployment.chain(LOCAL).tokens())).toEqual([3, 4, 2, 1])
-        const [s3, , s2, weth] = deployment.tokens()
-        expect(ids(weth.synthetics).sort()).toEqual([2, 4])
-        expect(ids(s2.synthetics)).toEqual([3])
-        expect(s3 instanceof SyntheticToken && s3.original).toBe(s2)
+        const deployment = build([synthetic(DAI, POOL_B, true), synthetic(POOL_A, WETH), synthetic(POOL_B, WETH)])
+        expect(ids(deployment.tokens())).toEqual([0, 1, 2, 3])
+        expect(ids(deployment.chain(LOCAL).tokens())).toEqual([0, 1, 2, 3])
+        const [weth, sDai, , sPoolB] = deployment.tokens()
+        expect(ids(weth.synthetics).sort()).toEqual([2, 3])
+        expect(ids(sPoolB.synthetics)).toEqual([1])
+        expect(sDai instanceof SyntheticToken && sDai.original).toBe(sPoolB)
+        // a synthetic takes its original's metadata, and keeps its own symbol
+        expect([sDai.decimals, sDai.deprecated, sDai.symbol]).toEqual([18, false, synthetic(DAI, POOL_B).symbol])
 
-        expect(() => build([synthetic(1, WETH, 2), synthetic(2, DAI, 1)])).toThrow(/form a loop/)
-        expect(() => build([synthetic(1, WETH, 1)])).toThrow(/form a loop/)
+        expect(() => build([synthetic(DAI, POOL_B, true), synthetic(POOL_B, DAI, true)])).toThrow(/form a loop/)
+        expect(() => build([synthetic(DAI, DAI, true)])).toThrow(/form a loop/)
+    })
+
+    it("builds a real token from its chain's metadata, deprecated as its chain config says", () => {
+        const stables: TokenReferenceInput[] = [
+            { address: WETH, symbol: 'WETH' },
+            { address: DAI, symbol: 'DAI', deprecated: true },
+        ]
+        const deployment = localDeployment(WETH, stables)
+        const [weth, dai] = deployment.tokens()
+        expect([weth.symbol, weth.decimals, weth.deprecated]).toEqual(['WETH', 18, false])
+        expect([dai.symbol, dai.deprecated, dai.canTransit]).toEqual(['DAI', true, false])
+        expect(dai.info).toEqual({ id: 1, chainId: LOCAL, address: DAI, decimals: 18, symbol: 'DAI', deprecated: true })
+        expect(() => localDeployment(WETH, [{ address: POOL_A, symbol: 'POOL' }])).toThrow(/has no token/)
+        expect(() => localDeployment(WETH, [{ address: DAI, symbol: 'USDC' }])).toThrow(
+            /stables name .* USDC, but its data names it DAI/
+        )
     })
 
     it('finds a Tron token by its base58 address', () => {
@@ -246,15 +321,15 @@ describe('Deployment', () => {
     describe('with two pools on a local chain', () => {
         const build = (pools: ReturnType<typeof pool>[]) =>
             new Deployment(
-                localDeployment(WETH).config,
-                parseConfigCacheData({
-                    tokens: [tokenEntry(1, WETH, 'WETH'), tokenEntry(2, DAI, 'DAI')],
-                    omniPools: pools,
-                })
+                localDeployment(WETH, [
+                    { address: WETH, symbol: 'WETH' },
+                    { address: DAI, symbol: 'DAI' },
+                ]).config,
+                parseConfigCacheData({ tokens: [], omniPools: pools })
             )
 
         it('errors for a config whose pools are not the data’s', () => {
-            const deployment = build([pool(1, POOL_A, [1]), pool(2, POOL_B, [2])])
+            const deployment = build([pool(POOL_A, [WETH]), pool(POOL_B, [DAI])])
             const config = (addresses: string[]) => ({
                 ...deployment.config,
                 omniPools: addresses.map((address) => ({
@@ -263,25 +338,25 @@ describe('Deployment', () => {
                 })),
             })
             const data = deployment.cacheData
-            expect(() => new Deployment(config([POOL_A.toLowerCase(), POOL_B]), data)).not.toThrow()
+            expect(() => new Deployment(config([POOL_A, POOL_B]), data)).not.toThrow()
             expect(() => new Deployment(config([POOL_B, POOL_A]), data)).toThrow(/are not the data's/)
             expect(() => new Deployment(config([POOL_A]), data)).toThrow(/are not the data's/)
         })
 
         it('errors for data that lists a pool twice', () => {
-            expect(() => build([pool(1, POOL_A, [1]), pool(2, POOL_A, [2])])).toThrow(/twice/)
+            expect(() => build([pool(POOL_A, [WETH]), pool(POOL_A, [DAI])])).toThrow(/twice/)
         })
 
         it('errors for data that puts a token in two pools', () => {
-            expect(() => build([pool(1, POOL_A, [1]), pool(2, POOL_B, [1, 2])])).toThrow(/trades in omni pools/)
+            expect(() => build([pool(POOL_A, [WETH]), pool(POOL_B, [WETH, DAI])])).toThrow(/trades in omni pools/)
         })
 
         it('gives the one transit token of a chain, and errors when there are several', () => {
-            const one = build([pool(1, POOL_A, [1]), pool(2, POOL_B, [2])])
+            const one = build([pool(POOL_A, [WETH]), pool(POOL_B, [DAI])])
             const [wethPool, daiPool] = one.omniPools()
             expect(wethPool.transitToken(LOCAL).symbol).toBe('WETH')
             expect(daiPool.transitToken(LOCAL).symbol).toBe('DAI')
-            const [bothPool] = build([pool(1, POOL_A, [1, 2])]).omniPools()
+            const [bothPool] = build([pool(POOL_A, [WETH, DAI])]).omniPools()
             expect(() => bothPool.transitToken(LOCAL)).toThrow(/2 transit tokens/)
         })
     })
