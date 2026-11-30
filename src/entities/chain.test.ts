@@ -81,7 +81,7 @@ describe('Chain', () => {
         expect(trades[0].route.chain).toBe(chain)
         expect(trades[0].route.path.map((token) => token.address)).toEqual([wethAddress, usdAddress])
         expect(trades[0].outputAmount.greaterThan('0')).toBe(true)
-        expect(trades[0].priceBreakdown(30).realizedLPFee.token).toBe(chain.gasToken)
+        expect(trades[0].priceBreakdown().realizedLPFee.token).toBe(chain.gasToken)
 
         const [exactOut] = new PairGraph(chain, [pair]).bestTradesExactOut(
             chain.gasToken,

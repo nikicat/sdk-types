@@ -6,7 +6,7 @@ import type { BigintIsh } from '../constants'
 import { _1000, _997, ChainId, FIVE, MINIMUM_LIQUIDITY, ONE, ZERO } from '../constants'
 import { InsufficientInputAmountError, InsufficientReservesError } from '../errors'
 import { parseBigintIsh, sqrt } from '../utils'
-import { Price, TokenAmount } from './fractions'
+import { Percent, Price, TokenAmount } from './fractions'
 import type { Chain } from './chain'
 import { Token } from './token'
 
@@ -38,6 +38,9 @@ export interface PairSwap {
  * V2's 0.3% fee, whatever its DEX charges (svc-symbiosis-api task Th75nt).
  */
 export class Pair {
+    /** The fee of a swap through a pair, 0.3%: getOutputAmount and getInputAmount keep 997/1000 of the input. */
+    public static readonly fee = new Percent(JSBI.subtract(_1000, _997), _1000)
+
     /** The pool's LP token, whose address is the pool contract's. */
     public readonly liquidityToken: Token
     private readonly tokenAmounts: [TokenAmount, TokenAmount]

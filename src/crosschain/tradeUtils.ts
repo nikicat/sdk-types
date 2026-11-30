@@ -10,7 +10,11 @@ export function getMinAmount(slippage: number, amount: BigintIsh): JSBI {
     return new Fraction(ONE).subtract(slippageTolerance).multiply(amount).quotient
 }
 
-/** @deprecated Use `trade.priceBreakdown(dexFee)` (Trade) instead. */
-export function computeTradePriceBreakdown(trade: Trade, dexFee: number): PriceBreakdown {
-    return trade.priceBreakdown(dexFee)
+/**
+ * Returns 0.0.x's breakdown: nothing without a trade, and `dexFee` basis points per hop, or 0.3% when `dexFee` is 0 or
+ * missing.
+ * @deprecated Use `trade.priceBreakdown()` (Trade) instead, which takes the fee that the trade's pairs charge.
+ */
+export function computeTradePriceBreakdown(trade?: Trade, dexFee?: number): Partial<PriceBreakdown> {
+    return trade ? trade.priceBreakdown(basisPointsToPercent(dexFee || 30)) : {}
 }

@@ -6,7 +6,7 @@ import { Fraction } from './fractions/fraction'
 import { basisPointsToPercent, Percent } from './fractions/percent'
 import { Price } from './fractions/price'
 import { TokenAmount } from './fractions/tokenAmount'
-import type { Pair } from './pair'
+import { Pair } from './pair'
 import { type BestTradeOptions, type BestTrades, PairGraph } from './pairGraph'
 import { Route } from './route'
 import type { Token } from './token'
@@ -228,13 +228,12 @@ export class Trade {
     }
 
     /**
-     * Returns the trade's price impact split into the fee and the rest, at `dexFee`. `dexFee` is the fee of each hop, in
-     * basis points (ChainConfig.dexFee).
+     * Returns the trade's price impact split into the fee and the rest. `feePerHop` is the fee of each hop, by default
+     * the one the pairs charge (Pair.fee).
      */
-    public priceBreakdown(dexFee: number): PriceBreakdown {
-        const baseFee = basisPointsToPercent(dexFee)
+    public priceBreakdown(feePerHop: Percent = Pair.fee): PriceBreakdown {
         const oneHundredPercent = basisPointsToPercent(10000)
-        const inputFractionAfterFee = oneHundredPercent.subtract(baseFee)
+        const inputFractionAfterFee = oneHundredPercent.subtract(feePerHop)
 
         // each hop takes its fee off what passes through it: for 2 hops at 0.3%, 1 - (1 - 0.003) * (1 - 0.003)
         const realizedLPFee = oneHundredPercent.subtract(

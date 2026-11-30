@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { ChainId } from '../constants'
-import { TokenAmount } from './fractions'
+import { computeTradePriceBreakdown } from '../crosschain/tradeUtils'
+import { basisPointsToPercent, TokenAmount } from './fractions'
 import { Pair } from './pair'
 import { Token } from './token'
 import { Trade } from './trade'
@@ -32,7 +33,7 @@ const show = (trades: Trade[]) =>
         out: `${trade.outputAmount.raw} ${trade.outputAmount.token.symbol}`,
         impact: trade.priceImpact.toFixed(6),
         breakdown: (({ priceImpactWithoutFee, realizedLPFee }) =>
-            `${priceImpactWithoutFee.toFixed(6)} ${realizedLPFee.raw}`)(trade.priceBreakdown(30)),
+            `${priceImpactWithoutFee.toFixed(6)} ${realizedLPFee.raw}`)(trade.priceBreakdown()),
     }))
 
 describe('Trade.bestTradeExactIn/Out (deprecated)', () => {
@@ -59,5 +60,24 @@ describe('Trade.bestTradeExactIn/Out (deprecated)', () => {
         expect(
             show(Trade.bestTradeExactOut(pairs, from, amount(to, raw), { maxHops: 3, maxNumResults: 3 }))
         ).toMatchSnapshot()
+    })
+})
+
+describe('Trade.priceBreakdown', () => {
+    const [trade] = Trade.bestTradeExactIn(pairs, amount(dai, '1000000000000000000000'), usdt, { maxHops: 3 }).trades
+    const show = ({ priceImpactWithoutFee, realizedLPFee }: Partial<ReturnType<Trade['priceBreakdown']>>) =>
+        `${priceImpactWithoutFee?.toFixed(6)} ${realizedLPFee?.raw}`
+
+    it('takes the fee that the pairs charge, 0.3% per hop', () => {
+        expect(Pair.fee.toFixed(2)).toBe('0.30')
+        expect(show(trade.priceBreakdown())).toBe(show(trade.priceBreakdown(basisPointsToPercent(30))))
+    })
+
+    it('gives, through the deprecated computeTradePriceBreakdown, what 0.0.x gave', () => {
+        expect(computeTradePriceBreakdown()).toEqual({})
+        expect(show(computeTradePriceBreakdown(trade, 0))).toBe(show(trade.priceBreakdown()))
+        expect(show(computeTradePriceBreakdown(trade))).toBe(show(trade.priceBreakdown()))
+        expect(show(computeTradePriceBreakdown(trade, 25))).toBe(show(trade.priceBreakdown(basisPointsToPercent(25))))
+        expect(show(computeTradePriceBreakdown(trade, 25))).not.toBe(show(trade.priceBreakdown()))
     })
 })

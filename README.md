@@ -127,7 +127,6 @@ replacement. These are deprecated:
 - `DeployedChain.token(token)`, which was internal, is `deployedToken(token)`: `chain.token(address)` is the chain's
   token at an address.
 - `new Route` takes its output token: it is no longer the last token of the path by default.
-- `computeTradePriceBreakdown(trade, dexFee)` needs both arguments.
 - A deployment's ids are typed: `TokenId`, `OmniPoolId` and `OmniPoolTokenIndex`, not `number`. Data written by
   hand goes through `parseConfigCacheData`.
 - An omni pool's `address` and `oracle` are `EvmAddress`es (`oracle` was a `string`).
@@ -152,8 +151,6 @@ replacement. These are deprecated:
 
 **Behaviour that changed without a type error.** Check these where they apply:
 
-- A `dexFee` of 0, which many shipped chain configs have, now means no fee in `trade.priceBreakdown(dexFee)` and
-  `computeTradePriceBreakdown`. 0.0.x charged 0.3% for a `dexFee` of 0 or none.
 - A token on a Tron chain, such as WTRX or USDT on Tron, now has a checksummed address, as every other token already
   had. Before, it kept the case it was given, or was lowercase when given in base58. Compare such addresses
   case-insensitively, or compare tokens with `equals`.
@@ -173,6 +170,15 @@ replacement. These are deprecated:
   array.
 - A chain's data gives its addresses in EIP-55 form, such as a multicall or a Uniswap V2 factory that it gave in
   lowercase, and so do the deprecated `MULTICALL_ADDRESSES` and `FACTORY_ADDRESS`.
+- A chain config gives every EVM address in EIP-55 form, its `stables` too. 0.0.x gave some in lowercase: Rootstock's
+  contracts (`metaRouter`, `metaRouterGateway`, `bridge`, `synthesis`, `portal`, `fabric`, `multicallRouter`) and
+  stables, Tron's contracts (`metaRouter`, `metaRouterGateway`, `portal`, `pauser`, `multicallRouter`, `router`), the
+  `router` on Unichain and Cronos zkEVM, and the stables on about 15 other chains, such as Ethereum, BSC, Polygon,
+  Arbitrum and Base. Compare such addresses as parsed `EvmAddress`es, or case-insensitively.
+- A chain's `explorer` is a base URL with no trailing slash. Soneium's had one.
+- `Pair.getAddress` gives the pair of the tokens' own chain. 0.0.x cached pair addresses by the tokens' addresses
+  alone, so a chain whose tokens have the same addresses as another chain's, such as WETH at `0x4200…0006` on OP,
+  Base and Unichain, could get the other chain's pair: it gave wrong addresses on Unichain and Boba Rinkeby.
 - The data schemas (`chainDataSchema`, `chainConfigSchema`, `configSchema`, `parseConfigCacheData`, and
   `new Deployment`) error on an EVM address in lowercase or in uppercase: data gives each address with its EIP-55
   checksum, or with its chain's own. `parseEvmAddress` and `chain.parseAddress` still take such text from outside.
@@ -186,4 +192,5 @@ replacement. These are deprecated:
   in lowercase, such as those on Tron. Compare such addresses case-insensitively.
 
 **Dependencies.** 0.1.0 adds `zod` (^4) and `@ethersproject/constants`. The published `.d.ts` use zod's types: the
-deployment's ids, such as `TokenId`, are zod brands.
+deployment's ids, such as `TokenId`, are zod brands. So a consumer needs TypeScript 5.5 or newer: older TypeScript
+cannot parse zod 4's types, and `skipLibCheck` does not hide a parse error.
