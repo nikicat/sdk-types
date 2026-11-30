@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { EvmAddressText } from '../addresses'
 import { ChainId } from '../constants'
 import { NoTransitTokenError } from '../errors'
@@ -124,6 +124,12 @@ describe('Symbiosis transit tokens', () => {
                 expect(symbiosis.transitTokens(chain.id, pool)).toEqual(inPool)
             }
         }
+    })
+
+    it('can be extended with Object.assign under any name, as 0.0.x consumers do', () => {
+        const extended = Object.assign(new Symbiosis('mainnet', 'test'), { omniPool: () => 0, ownTokens: () => 0 })
+        expectTypeOf(extended).not.toBeNever()
+        expect(extended.omniPool()).toBe(0)
     })
 
     it('finds a pool by its address in any case, as 0.0.x did', () => {

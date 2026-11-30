@@ -135,8 +135,8 @@ export class Symbiosis {
      * order of the chain's tokens. Errors with NoTransitTokenError when the deployment has no such pool.
      */
     public transitTokens(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token[] {
-        const transit = new Set<Token>(this.omniPool(omniPoolConfig).transitTokens(chainId))
-        return this.ownTokens(chainId).filter((token) => transit.has(token))
+        const transit = new Set<Token>(transitPool(this.deployment, omniPoolConfig).transitTokens(chainId))
+        return transitableTokens(this.deployment, chainId).filter((token) => transit.has(token))
     }
 
     /**
@@ -145,8 +145,9 @@ export class Symbiosis {
      * not. Errors with NoTransitTokenError when the deployment has no such pool or no such token.
      */
     public transitToken(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token {
-        const pool = this.omniPool(omniPoolConfig)
-        const tokens = chainId === pool.chainId ? this.ownTokens(chainId) : this.transitTokens(chainId, pool)
+        const pool = transitPool(this.deployment, omniPoolConfig)
+        const tokens =
+            chainId === pool.chainId ? transitableTokens(this.deployment, chainId) : this.transitTokens(chainId, pool)
         if (tokens.length === 0) {
             throw new NoTransitTokenError(`Cannot find transitToken for chain ${chainId}. Pool: ${pool.address}`)
         }
@@ -183,15 +184,17 @@ export class Symbiosis {
     getRevertableAddress(chainId: ChainId): EvmAddress {
         return this.config.revertableAddress[chainId] ?? this.config.revertableAddress.default
     }
+}
 
-    private omniPool(config: OmniPoolConfigInput): OmniPool {
-        const pool = this.deployment.findOmniPool(parsedPoolConfig(config))
-        if (!pool) throw new NoTransitTokenError(`Cannot find omniPool ${config.address} on chain ${config.chainId}`)
-        return pool
-    }
+// The helpers are not members, so that a 0.0.x consumer can extend a Symbiosis with Object.assign under any name.
 
-    private ownTokens(chainId: ChainId): Token[] {
-        const tokens = this.deployment.findChain(chainId)?.tokens() ?? []
-        return tokens.filter((token) => token.canTransit)
-    }
+function transitPool(deployment: Deployment, config: OmniPoolConfigInput): OmniPool {
+    const pool = deployment.findOmniPool(parsedPoolConfig(config))
+    if (!pool) throw new NoTransitTokenError(`Cannot find omniPool ${config.address} on chain ${config.chainId}`)
+    return pool
+}
+
+function transitableTokens(deployment: Deployment, chainId: ChainId): Token[] {
+    const tokens = deployment.findChain(chainId)?.tokens() ?? []
+    return tokens.filter((token) => token.canTransit)
 }
