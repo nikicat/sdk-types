@@ -1,3 +1,4 @@
+import type { EvmAddressText } from '../addresses'
 import type { ChainId } from '../constants'
 import { type ChainData, chainDataSchema, type EvmChainDataInput } from '../crosschain/types'
 
@@ -12,10 +13,9 @@ export const hardhatAddresses = [
     '0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9',
 ] as const
 
-// The local Hardhat chain's parsed data, with ETH as its gas token, WETH at `wethAddress` as its one token, and no
-// Uniswap V2 pairs.
+// The local Hardhat chain's parsed data, whose wrapped gas token is WETH at `wethAddress`.
 export const localChainData = (
-    wethAddress: `0x${string}` = hardhatAddresses[0],
+    wethAddress: EvmAddressText = hardhatAddresses[0],
     overrides: Partial<EvmChainDataInput> = {}
 ): ChainData =>
     chainDataSchema.parse({

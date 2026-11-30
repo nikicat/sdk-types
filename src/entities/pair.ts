@@ -26,6 +26,13 @@ export class MapWithDefault<K, V> extends Map<K, V> {
     }
 }
 
+/** Returns the chain of the given token (Token.chain). Errors when it is undefined. */
+function requiredChainOf(token: Token): Chain {
+    const { chain } = token
+    invariant(chain, 'CHAIN')
+    return chain
+}
+
 /** The result of a swap through a pair. */
 export interface PairSwap {
     /** The amount out for getOutputAmount, or the amount in for getInputAmount. */
@@ -38,19 +45,34 @@ export interface PairSwap {
  * V2's 0.3% fee, whatever its DEX charges (svc-symbiosis-api task Th75nt).
  */
 export class Pair {
-    /** The fee of a swap through a pair, 0.3%: getOutputAmount and getInputAmount keep 997/1000 of the input. */
+    /** The fee of each swap through a pair (Pair). */
     public static readonly fee = new Percent(JSBI.subtract(_1000, _997), _1000)
 
-    /** The pool's LP token, whose address is the pool contract's. */
+    /** The pair's LP token. Its address is the pair contract's address. */
     public readonly liquidityToken: Token
     private readonly tokenAmounts: [TokenAmount, TokenAmount]
     private readonly address: EvmAddress
 
     /** @deprecated Use the chain's `pairAddress(tokenA, tokenB)` (Chain) instead. */
     public static getAddress(tokenA: Token, tokenB: Token): EvmAddress {
-        const chain = tokenA.chain
-        invariant(chain, 'CHAIN')
-        return chain.pairAddress(tokenA, tokenB)
+        return requiredChainOf(tokenA).pairAddress(tokenA, tokenB)
+    }
+
+    /**
+     * @internal Returns the chain of the given pairs' tokens (Token.chain). Errors when there are no pairs, or when
+     * that chain is undefined.
+     */
+    public static chainOf(pairs: readonly Pair[]): Chain {
+        invariant(pairs.length > 0, 'PAIRS')
+        return requiredChainOf(pairs[0].token0)
+    }
+
+    /** @internal Errors when one of the given pairs is not on the given chain. */
+    public static assertAllOn(chain: Chain, pairs: readonly Pair[]): void {
+        invariant(
+            pairs.every((pair) => pair.chainId === chain.id),
+            'CHAIN_IDS'
+        )
     }
 
     /** @param address The pair's address, such as its chain's `pairAddress(tokenA, tokenB)`. */
@@ -102,8 +124,7 @@ export class Pair {
      * @param token token to return price of
      */
     public priceOf(token: Token): Price {
-        invariant(this.involvesToken(token), 'TOKEN')
-        return token.equals(this.token0) ? this.token0Price : this.token1Price
+        return this.sideOf(token) === 0 ? this.token0Price : this.token1Price
     }
 
     /**
@@ -118,22 +139,19 @@ export class Pair {
         return this.token0.chain
     }
 
-    /** @internal Returns the chain of the pair's tokens. Errors when it is undefined. */
-    public get requiredChain(): Chain {
-        const { chain } = this
-        invariant(chain, 'CHAIN')
-        return chain
-    }
-
     /** True if either reserve is empty. False otherwise. */
     public get isEmpty(): boolean {
         return JSBI.equal(this.reserve0.raw, ZERO) || JSBI.equal(this.reserve1.raw, ZERO)
     }
 
+    /** True if the pair holds the token and neither reserve is empty. False otherwise. */
+    public canSwap(token: Token): boolean {
+        return this.involvesToken(token) && !this.isEmpty
+    }
+
     /** Returns the pair's token that is not `token`. Errors when the pair does not hold `token`. */
     public otherToken(token: Token): Token {
-        invariant(this.involvesToken(token), 'TOKEN')
-        return token.equals(this.token0) ? this.token1 : this.token0
+        return this.tokenAmounts[1 - this.sideOf(token)].token
     }
 
     public get token0(): Token {
@@ -153,14 +171,19 @@ export class Pair {
     }
 
     public reserveOf(token: Token): TokenAmount {
+        return this.tokenAmounts[this.sideOf(token)]
+    }
+
+    /** Returns 0 for token0 and 1 for token1. Errors when the pair does not hold the given token. */
+    private sideOf(token: Token): 0 | 1 {
         invariant(this.involvesToken(token), 'TOKEN')
-        return token.equals(this.token0) ? this.reserve0 : this.reserve1
+        return token.equals(this.token0) ? 0 : 1
     }
 
     /**
-     * Returns the amount that swapping `inputAmount` into the pair gives out, and the pair after the swap.
-     * @throws InsufficientReservesError when a reserve is empty
-     * @throws InsufficientInputAmountError when the input is too small to give anything out
+     * Returns the amount that swapping `inputAmount` into the pair gives out, and the pair after the swap. Errors with
+     * InsufficientReservesError when a reserve is empty, and with InsufficientInputAmountError when the input is too
+     * small to give anything out. Errors when the pair does not hold the input's token.
      */
     public getOutputAmount(inputAmount: TokenAmount): PairSwap {
         const outputToken = this.otherToken(inputAmount.token)
@@ -183,8 +206,9 @@ export class Pair {
     }
 
     /**
-     * Returns the amount that has to go in to get `outputAmount` out, rounded up, and the pair after the swap.
-     * @throws InsufficientReservesError when a reserve is empty or holds no more than `outputAmount`
+     * Returns the amount that has to go in to get `outputAmount` out, rounded up, and the pair after the swap. Errors
+     * with InsufficientReservesError when a reserve is empty or holds no more than `outputAmount`. Errors when the pair
+     * does not hold the output's token.
      */
     public getInputAmount(outputAmount: TokenAmount): PairSwap {
         const inputToken = this.otherToken(outputAmount.token)

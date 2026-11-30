@@ -1,4 +1,3 @@
-// Lints only what the compiler cannot check (README, "Addresses").
 import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
@@ -11,9 +10,6 @@ export default defineConfig(
     {
         files: ['src/**/*.ts', 'scripts/**/*.ts'],
         languageOptions: { parser: tseslint.parser },
-        // Registered so that the code's eslint-disable comments name known rules; none of them is turned on.
-        plugins: { '@typescript-eslint': tseslint.plugin },
-        linterOptions: { reportUnusedDisableDirectives: 'off' },
         rules: {
             'no-restricted-syntax': [
                 'error',
@@ -24,6 +20,5 @@ export default defineConfig(
             ],
         },
     },
-    // The parsers are the only place that makes an address type.
     { files: ['src/addresses.ts'], rules: { 'no-restricted-syntax': 'off' } }
 )

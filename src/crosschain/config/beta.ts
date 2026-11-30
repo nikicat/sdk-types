@@ -1,6 +1,4 @@
-import { parseEvmAddress } from '../../addresses'
 import { ChainId } from '../../constants'
-import { requireChainById } from '../../entities/chainList'
 import { CHANGELLY_NATIVE_CHAINS, THORCHAIN_L1_DEST_CHAIN_IDS } from '../constants'
 import { chainData } from '../chainData'
 import type { ConfigInput } from '../types'
@@ -83,9 +81,7 @@ export const config: ConfigInput = {
     fallbackReceiver: '0x67f9b3E561383493B3f874fEAE0c53c2cD23851D',
     btcConfigs: [
         {
-            btc: requireChainById(ChainId.BTC_MAINNET).token(
-                parseEvmAddress('0xCa6d9dBE7B03CebdFBA6ae596b5280FF77C7F291')
-            ),
+            btc: { chainId: ChainId.BTC_MAINNET, address: '0xCa6d9dBE7B03CebdFBA6ae596b5280FF77C7F291', symbol: 'BTC' },
             symBtcHelper: {
                 address: '0x839dA7208CB8a551e47172CbFAE9D685C8F37121',
                 chainId: ChainId.ETH_MAINNET,
@@ -1373,6 +1369,8 @@ export const config: ConfigInput = {
             id: ChainId.CITREA_MAINNET,
             chain: chainData(ChainId.CITREA_MAINNET),
             multicallRouterV2: '0xf85FC807D05d3Ab2309364226970aAc57b4e1ea4',
+            // Citrea has no fee-charging router or FeeCollector yet, so onchainSwapRouter and legacyFeeCollector hold
+            // the zero-fee ones. TODO: replace them when Citrea gets its own.
             onchainSwapRouter: {
                 gateway: '0x17efC1d70eA32eb04c6979c6500d12eEE9e3Dcbd',
                 executor: '0x04A1F3030A2fc5ECe3227567e98b20ef2241820c',
@@ -1381,7 +1379,6 @@ export const config: ConfigInput = {
                 gateway: '0x17efC1d70eA32eb04c6979c6500d12eEE9e3Dcbd',
                 executor: '0x04A1F3030A2fc5ECe3227567e98b20ef2241820c',
             },
-            // TODO: a zero-fee collector until Citrea has one with a fee.
             legacyFeeCollector: '0x45CFd6FB7999328F189aaD2739Fba4Be6C45E5bf',
             legacyZeroFeeCollector: '0x45CFd6FB7999328F189aaD2739Fba4Be6C45E5bf',
             approvableMetaRouter: {

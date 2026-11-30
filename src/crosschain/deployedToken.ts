@@ -1,10 +1,8 @@
-import { getAddress } from '@ethersproject/address'
-
 import type { ChainId } from '../constants'
 import { Token } from '../entities'
 import type { DeployedChain } from './deployment'
 import { NoTransitTokenError, SdkError } from '../errors'
-import type { OmniPoolInfo, OmniPoolTokenIndex, TokenInfo } from './config/cache/types'
+import type { OmniPoolId, OmniPoolInfo, OmniPoolTokenIndex, TokenInfo } from './config/cache/types'
 import type { EvmAddress, OmniPoolCoinGeckoId, OmniPoolConfig } from './types'
 
 let addSynthetic: (original: DeployedToken, synthetic: SyntheticToken) => void
@@ -28,7 +26,7 @@ export class DeployedToken extends Token<DeployedChain> {
         this.#info = info
     }
 
-    /** @internal The token's entry in its deployment's data. */
+    /** The token as its Deployment built it, with its id. */
     public get info(): TokenInfo {
         return this.#info
     }
@@ -46,10 +44,7 @@ export class DeployedToken extends Token<DeployedChain> {
         return this.#synthetics.find((synth) => synth.chainId === chainId)
     }
 
-    /**
-     * The token this one stands for where it is minted from: a synthetic's original, one step back; any other token,
-     * itself.
-     */
+    /** For a synthetic, returns its original, one step back. For any other token, returns the token itself. */
     public get underlying(): DeployedToken {
         return this
     }
@@ -65,7 +60,7 @@ export class SyntheticToken extends DeployedToken {
     readonly #original: DeployedToken
 
     /**
-     * @internal Built by its Deployment, after its original, to whose synthetics it adds itself. Errors when the
+     * @internal Built by its Deployment after its original. Adds itself to the original's synthetics. Errors when the
      * original is not on its chainFromId.
      */
     public constructor(chain: DeployedChain, info: TokenInfo, original: DeployedToken) {
@@ -104,17 +99,21 @@ export class OmniPool implements OmniPoolConfig {
     readonly #indexes = new Map<DeployedToken, OmniPoolTokenIndex>()
 
     /** @internal Built by its Deployment. */
-    public constructor(info: OmniPoolInfo, tokens: { index: OmniPoolTokenIndex; token: DeployedToken }[]) {
-        this.chainId = info.chainId
-        this.address = info.address
-        this.oracle = info.oracle
-        this.generalPurpose = info.generalPurpose
-        this.coinGeckoId = info.coinGeckoId
-        this.#info = info
+    public constructor(
+        config: OmniPoolConfig,
+        id: OmniPoolId,
+        tokens: { index: OmniPoolTokenIndex; token: DeployedToken }[]
+    ) {
+        this.chainId = config.chainId
+        this.address = config.address
+        this.oracle = config.oracle
+        this.generalPurpose = config.generalPurpose
+        this.coinGeckoId = config.coinGeckoId
+        this.#info = { ...config, id, tokens: tokens.map(({ index, token }) => ({ index, tokenId: token.info.id })) }
         for (const { index, token } of [...tokens].sort((a, b) => a.index - b.index)) this.#indexes.set(token, index)
     }
 
-    /** @internal The pool's entry in its deployment's data. */
+    /** The pool as its Deployment built it, with its id and its tokens' ids. */
     public get info(): OmniPoolInfo {
         return this.#info
     }
@@ -137,9 +136,9 @@ export class OmniPool implements OmniPoolConfig {
         return this.has(token) || (!token.isSynthetic && token.synthetics.some((synthetic) => this.has(synthetic)))
     }
 
-    /** Checks whether the given config is this pool's. The config's address can be in any case. */
+    /** Checks whether the given config is this pool's. */
     public is(config: OmniPoolConfig): boolean {
-        return config.chainId === this.chainId && getAddress(config.address) === this.address
+        return config.chainId === this.chainId && config.address === this.address
     }
 
     /** Returns the token's index in the pool. Errors with NoTransitTokenError when the pool does not hold the token. */

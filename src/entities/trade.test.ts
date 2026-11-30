@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { EvmAddressText } from '../addresses'
 import { ChainId } from '../constants'
 import { computeTradePriceBreakdown } from '../crosschain/tradeUtils'
 import { basisPointsToPercent, TokenAmount } from './fractions'
@@ -8,9 +9,9 @@ import { Token } from './token'
 import { Trade } from './trade'
 import { getChainById } from './chainList'
 
-// Pins the deprecated search over the global chain list: the same pairs give the same top trades.
+// The snapshots pin the trades that the deprecated Trade.bestTradeExactIn and bestTradeExactOut find for these pairs.
 const eth = getChainById(ChainId.ETH_MAINNET)!
-const token = (address: `0x${string}`, decimals: number, symbol: string) =>
+const token = (address: EvmAddressText, decimals: number, symbol: string) =>
     new Token({ chainId: ChainId.ETH_MAINNET, address, decimals, symbol })
 const weth = eth.wrappedGasToken!
 const usdc = token('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', 6, 'USDC')

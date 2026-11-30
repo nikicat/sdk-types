@@ -1,9 +1,9 @@
 import invariant from 'tiny-invariant'
 
-import { eip1191ChainIdOf, type EvmAddress, formatEip1191, parseEvmAddress } from '../addresses'
+import { type EvmAddress, formatEip1191, parseEvmAddress } from '../addresses'
 import { ChainId, type Icons } from '../constants'
 import { SdkError } from '../errors'
-import { type ChainData, type ChainKind, knownTokenData } from '../crosschain/types'
+import { type ChainData, type ChainKind, eip1191ChainIdOf, knownTokenData } from '../crosschain/types'
 import { type PairAddressOf, pairAddressesOf } from './pairAddresses'
 import { Token } from './token'
 
@@ -14,7 +14,7 @@ import { Token } from './token'
 export class Chain {
     public readonly id: ChainId
     public readonly name: string
-    /** The base URL of the chain's block explorer, such as `https://etherscan.io`. */
+    /** The URL of the chain's block explorer (`ChainData.explorer`). */
     public readonly explorer: string
     public readonly icons: Icons
     public readonly kind: ChainKind
@@ -29,10 +29,7 @@ export class Chain {
      */
     public readonly swappable: boolean = true
 
-    /**
-     * The token that pays for gas, such as ETH or BNB. Its address is empty unless the gas token is also a contract,
-     * such as Metis's.
-     */
+    /** The token that pays for gas, such as ETH or BNB. */
     public readonly gasToken: Token<this>
     /** The wrapped gas token, such as WETH, WBNB or WTRX. */
     public readonly wrappedGasToken?: Token<this>
@@ -55,9 +52,9 @@ export class Chain {
     }
 
     /**
-     * Returns the EIP-55 form of an address given all in lowercase or all in uppercase, in EIP-55, or in the chain's
-     * own checksum (`EvmChainData.addressChecksum`; README, "Deployments and chains"). Errors when the address is empty
-     * or in none of these forms.
+     * Returns the address in EIP-55 form. It takes what `parseEvmAddress` takes, and also the chain's own checksum
+     * (`EvmChainData.addressChecksum`, README "Addresses"). Errors with InputError when the address is in none of
+     * these forms.
      */
     public parseAddress(address: string): EvmAddress {
         return parseEvmAddress(address, eip1191ChainIdOf(this.data))
@@ -72,7 +69,7 @@ export class Chain {
         return eip1191ChainId === undefined ? address : formatEip1191(address, eip1191ChainId)
     }
 
-    /** The chain's tokens that sdk-types knows: its wrapped gas token, then `ChainData.tokens` in their order. */
+    /** Returns the chain's tokens that its data lists, in the order of knownTokenData. */
     public knownTokens(): Token<this>[] {
         return [...this.#tokens.values()]
     }
@@ -91,18 +88,16 @@ export class Chain {
 
     /**
      * Returns the address of this chain's Uniswap V2 pair of the two tokens, in either order. Errors when either token
-     * is on another chain, or when the two have the same address. On a chain whose data lists its pairs, it also errors
-     * when the list has no pair of these two.
+     * is on another chain, and as PairAddressOf does.
      */
     public pairAddress(tokenA: Token, tokenB: Token): EvmAddress {
-        invariant(tokenA.chainId === this.id, 'CHAIN_ID')
-        const [token0, token1] = Token.sorted(tokenA, tokenB)
-        return this.pairAddressOf(token0.address, token1.address)
+        invariant(tokenA.chainId === this.id && tokenB.chainId === this.id, 'CHAIN_ID')
+        return this.pairAddressOf(tokenA.address, tokenB.address)
     }
 }
 
 /**
- * The type of an app's plain copy of a chain, such as `{ ...chain, disabled: true }`, which is no longer a Chain
+ * The type of an app's plain copy of a chain, such as `{ ...chain, disabled: true }`. Such a copy is not a Chain
  * (README.md, "Upgrading from 0.0.x").
  */
 export type ChainMetadata = Pick<Chain, 'id' | 'name' | 'explorer' | 'icons' | 'kind' | 'disabled' | 'swappable'>

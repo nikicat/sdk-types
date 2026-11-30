@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import { ChainId } from '../constants'
 import type { Address } from '../crosschain/types'
 import { Deployment, type DeployedChain } from '../crosschain/deployment'
+import { InputError } from '../errors'
 import type { DeployedToken } from '../crosschain/deployedToken'
 import { TokenAmount } from './fractions'
 import { getChainById } from './chainList'
@@ -14,18 +15,17 @@ const USDC = {
     address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
     decimals: 6,
 } as const
+const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
 
 // The types are checked by tsc; each test also checks the value they describe.
 describe('a token knows its chain', () => {
     it('as a deployed chain, when built on one', () => {
-        const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
         const usdc = new Token(ethereum, USDC)
         expectTypeOf(usdc.chain).toEqualTypeOf<DeployedChain>()
         expect(usdc.chain).toBe(ethereum)
     })
 
     it("as a chain's own gas tokens, wrapped or not, and their amounts", () => {
-        const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
         expectTypeOf(ethereum.gasToken).toEqualTypeOf<Token<DeployedChain>>()
         expectTypeOf(ethereum.gasToken.wrapped.chain).toEqualTypeOf<DeployedChain>()
         const weth = new TokenAmount(ethereum.gasToken, '1').wrapped
@@ -37,16 +37,16 @@ describe('a token knows its chain', () => {
     })
 
     it("as a deployment's token", () => {
-        const [token] = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET).tokens()
+        const [token] = ethereum.tokens()
         expectTypeOf(token).toExtend<Token<DeployedChain>>()
         expectTypeOf(token.chain).toEqualTypeOf<DeployedChain>()
     })
 
     it('as a plain chain, when built on one', () => {
-        const ethereum = getChainById(ChainId.ETH_MAINNET)!
-        const usdc = new Token(ethereum, USDC)
+        const plain = getChainById(ChainId.ETH_MAINNET)!
+        const usdc = new Token(plain, USDC)
         expectTypeOf(usdc.chain).toEqualTypeOf<Chain>()
-        expect(usdc.chain).toBe(ethereum)
+        expect(usdc.chain).toBe(plain)
     })
 
     it('maybe not, when built without one (deprecated)', () => {
@@ -57,7 +57,6 @@ describe('a token knows its chain', () => {
     })
 
     it('and goes wherever a plain Token is taken', () => {
-        const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
         expectTypeOf<Token<DeployedChain>>().toExtend<Token>()
         expectTypeOf<DeployedToken>().toExtend<Token>()
         expectTypeOf<TokenAmount<Token<DeployedChain>>>().toExtend<TokenAmount>()
@@ -79,6 +78,6 @@ describe('a token of a chain sdk-types does not know', () => {
 
     it('errors on an address that is not 0x', () => {
         // Raw input that no address type admits.
-        expect(() => new Token({ ...unknown, address: 'not an address' as Address })).toThrow()
+        expect(() => new Token({ ...unknown, address: 'not an address' as Address })).toThrow(InputError)
     })
 })

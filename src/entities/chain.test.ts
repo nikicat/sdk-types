@@ -5,6 +5,7 @@ import { parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { chainData } from '../crosschain/chainData'
 import type { ChainData, EvmAddressText } from '../crosschain/types'
+import { SdkError } from '../errors'
 import { hardhatAddresses, LOCAL, localChainData } from '../testing/localChain.fixture'
 import { Chain } from './chain'
 import { TokenAmount } from './fractions'
@@ -21,6 +22,10 @@ const local = localChainData(wethAddress, {
 })
 const chain = new Chain(local)
 const usd = new Token({ chainId: LOCAL, address: usdAddress, decimals: 6, symbol: 'USD' })
+const ethereum = new Chain(chainData(ChainId.ETH_MAINNET))
+const btc = new Chain(chainData(ChainId.BTC_MAINNET))
+const tokensOn = (chainId: ChainId) =>
+    [usdAddress, wethAddress].map((address) => new Token({ chainId, address, decimals: 18 }))
 
 describe('Chain', () => {
     it('gives the tokens of its data by address, and errors for an address its data does not list', () => {
@@ -39,7 +44,6 @@ describe('Chain', () => {
     })
 
     it('leaves the gas token as it is on a chain without a wrapped one', () => {
-        const btc = new Chain(chainData(ChainId.BTC_MAINNET))
         expect(btc.wrappedGasToken).toBeUndefined()
         expect(btc.gasToken.wrapped).toBe(btc.gasToken)
     })
@@ -52,18 +56,23 @@ describe('Chain', () => {
     })
 
     it('derives a pair from the factory, the same for either order and another on another chain', () => {
-        const eth = new Chain(chainData(ChainId.ETH_MAINNET))
-        const [a, b] = [usdAddress, wethAddress].map(
-            (address) => new Token({ chainId: ChainId.ETH_MAINNET, address, decimals: 18 })
-        )
-        const address = eth.pairAddress(a, b)
+        const [a, b] = tokensOn(ChainId.ETH_MAINNET)
+        const address = ethereum.pairAddress(a, b)
         expect(address).toMatch(/^0x[0-9a-fA-F]{40}$/)
-        expect(eth.pairAddress(b, a)).toBe(address)
+        expect(ethereum.pairAddress(b, a)).toBe(address)
         const bsc = new Chain(chainData(ChainId.BSC_MAINNET))
-        const onBsc = [usdAddress, wethAddress].map(
-            (address) => new Token({ chainId: ChainId.BSC_MAINNET, address, decimals: 18 })
-        )
+        const onBsc = tokensOn(ChainId.BSC_MAINNET)
         expect(bsc.pairAddress(onBsc[0], onBsc[1])).not.toBe(address)
+    })
+
+    it('errors for a pair of one address, or of a token on another chain', () => {
+        const eth = new Chain(chainData(ChainId.ETH_MAINNET))
+        const a = new Token({ chainId: ChainId.ETH_MAINNET, address: usdAddress, decimals: 18 })
+        const onBsc = new Token({ chainId: ChainId.BSC_MAINNET, address: wethAddress, decimals: 18 })
+        expect(() => eth.pairAddress(a, a)).toThrow(/ADDRESSES/)
+        expect(() => eth.pairAddress(a, onBsc)).toThrow(/CHAIN_ID/)
+        expect(() => eth.pairAddress(onBsc, a)).toThrow(/CHAIN_ID/)
+        expect(() => chain.pairAddress(usd, usd)).toThrow(/ADDRESSES/)
     })
 
     it('finds the best trade from its gas token through its own WETH', () => {
@@ -92,8 +101,8 @@ describe('Chain', () => {
     })
 
     it('is of the kind its data gives, whatever its id', () => {
-        expect(new Chain(chainData(ChainId.BTC_MAINNET)).kind).toBe('btc')
-        expect(new Chain(chainData(ChainId.ETH_MAINNET)).kind).not.toBe('btc')
+        expect(btc.kind).toBe('btc')
+        expect(ethereum.kind).not.toBe('btc')
         expect(new Chain(chainData(ChainId.TRON_MAINNET)).kind).toBe('tron')
         expect(chain.kind).toBe('evm')
         const btcLike: ChainData = {
@@ -114,7 +123,7 @@ describe('Chain', () => {
         expect(own.equals(usd)).toBe(true)
         expect(JSON.stringify(own)).not.toContain('Hardhat')
         expect(() => new Token(chain, { chainId: ChainId.ETH_MAINNET, address: usdAddress, decimals: 6 })).toThrow(
-            /given chain/
+            SdkError
         )
         const pair = new Pair(
             new TokenAmount(chain.wrappedGasToken!, '1000'),
@@ -136,7 +145,6 @@ const eip55 = (address: string) => getAddress(address.toLowerCase())
 
 describe('Chain.parseAddress and formatAddress', () => {
     const rootstock = new Chain(chainData(ChainId.RSK_MAINNET))
-    const ethereum = new Chain(chainData(ChainId.ETH_MAINNET))
 
     it("takes the chain's own checksum (EIP-1191 on Rootstock), EIP-55 or lowercase, and returns EIP-55", () => {
         for (const address of RSK_VECTORS) {

@@ -11,8 +11,8 @@ export function getMinAmount(slippage: number, amount: BigintIsh): JSBI {
 }
 
 /**
- * Returns 0.0.x's breakdown: nothing without a trade, and `dexFee` basis points per hop, or 0.3% when `dexFee` is 0 or
- * missing.
+ * Returns the breakdown as 0.0.x computed it (task daz9z). It charges `dexFee` basis points per hop, or 0.3% when
+ * `dexFee` is 0 or missing. Without a trade, it returns an empty object.
  * @deprecated Use `trade.priceBreakdown()` (Trade) instead, which takes the fee that the trade's pairs charge.
  */
 export function computeTradePriceBreakdown(trade?: Trade, dexFee?: number): Partial<PriceBreakdown> {

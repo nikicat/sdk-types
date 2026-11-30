@@ -18,8 +18,6 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
 - **No Uniswap V2 has three spellings** (b5-14, b6-4, cross-27). 53 entries give a zero factory and a zero init code
   hash, and tests give `{ pairs: [] }`, while the type requires `uniswapV2`. Make it optional (absent means none), drop
   the 53 sentinels, and have `pairAddressesOf` error for a chain without it.
-- **The CREATE2 formula is decided in code** (b4-32, b6-11, cross-24). `pairAddressesOf` picks zkSync's formula by one
-  chain id. The factory variant could carry it (`create2: 'zksync'`), set on Cronos zkEVM's data.
 - **"None" spelled as a value** (b6-5, b6-7, cross-30). HECO, OKEX and Solana give `multicall` as the zero address, and
   Tempo's `coinGecko.gasTokenId` is `''`. Leave the field out instead; the deprecated tables must keep their values.
 - **Placeholder wrapped gas tokens** (b6-8, b6-9). Symbiosis testnet's WTVT is at the zero address, and on Stable and
@@ -30,8 +28,8 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
 
 - **Beta copies mainnet's contracts** (b7-3, b7-4). On the 49 shared chains, beta repeats mainnet's periphery and core
   contracts. Options: beta derives them from mainnet (`...peripheryOf(mainnet, id)`), or a shared module holds them.
-- **A config with no contracts is built three ways** (b7-8, cross-31). The Changelly/THORChain maps in mainnet.ts and
-  beta.ts, and `configOf` in deployment.ts. One `contractlessChainConfig(id)` beside `chainData`.
+- **A config with no contracts is written out twice** (b7-8, cross-31): the Changelly/THORChain maps in mainnet.ts and
+  beta.ts. One `contractlessChainConfig(id)` beside `chainData`.
 - **A missing contract has two spellings** (b7-21). Old fields hold the zero address 148 times; new ones are
   optional. Make the old ones optional too, with a type-check of the consumers.
 - **The metaRouter setup allows impossible states** (b7-7, b7-17). On the new-metaRouter-only chains,
@@ -56,7 +54,6 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
 ## Docs and comments on lines the commit did not change
 
 - `src/entities/token.ts:30-33`: Token's class doc says "any fungible financial instrument on Ethereum" (b3-28).
-- `src/constants.ts:69-70`: `TON_TESTNET = 85919, // correct is 85918` contradicts its value (b5-29).
 - `src/crosschain/config/testnet.ts:146`: `dexFee: 30, // 0.03%` is false; 30 basis points is 0.3%. The unit belongs on
   `ChainConfig.dexFee`'s doc (b7-14, cross-7).
 - `src/crosschain/config/testnet.ts:33`: "host chain is better to be first" states a rule nothing reads (b7-15).
@@ -69,7 +66,6 @@ Each of these changes the shape of `ChainData` and its 88 entries, so they are b
 
 ## Dead code and dependencies
 
-- `NATIVE_TOKEN_ADDRESS` in src/constants.ts has no reader, and two section comments around it are stale (b5-30).
 - `package.json`: the devDependency `ethers` is unused, and `@ethersproject/units`, which a script imports, is not
   declared (b8-22).
 

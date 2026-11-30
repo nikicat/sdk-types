@@ -48,8 +48,9 @@ export function isValidRecipientAddress(chainId: ChainId, address: string): bool
 }
 
 /**
- * @deprecated Parse the address where it is sent onward instead (svc-symbiosis-api task rdyrn, State). Returns
- * the address without its `bitcoincash:` prefix on Bitcoin Cash, and unchanged on other chains.
+ * Returns the address without its `bitcoincash:` prefix on Bitcoin Cash, and unchanged on other chains.
+ *
+ * @deprecated Nothing called it, and it has no replacement (svc-symbiosis-api task rdyrn, State).
  */
 export function normalizeRecipientAddress(chainId: ChainId, address: string): string {
     return chainId === ChainId.BCH_MAINNET ? address.replace(/^bitcoincash:/i, '') : address

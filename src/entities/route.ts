@@ -2,17 +2,14 @@ import invariant from 'tiny-invariant'
 
 import type { ChainId } from '../constants'
 import { Price } from './fractions'
-import type { Pair } from './pair'
+import { Pair } from './pair'
 import type { Token } from './token'
 import type { Chain } from './chain'
 
-/**
- * A path through Uniswap V2 pairs on one chain, from `input` to `output`. Either end can be the gas token. The path
- * holds its wrapped form, as the pairs do (Token.wrapped).
- */
+/** A path through Uniswap V2 pairs on one chain, from `input` to `output`. Either end can be the gas token. */
 export class Route {
     public readonly pairs: Pair[]
-    /** The tokens the route passes through, the gas token wrapped. */
+    /** The tokens the route passes through. The gas token is in it as its wrapped token (Token.wrapped). */
     public readonly path: Token[]
     public readonly input: Token
     public readonly output: Token
@@ -32,16 +29,10 @@ export class Route {
             ? [undefined, ...(args as [Pair[], Token, Token])]
             : (args as [Chain, Pair[], Token, Token])
         invariant(pairs.length > 0, 'PAIRS')
-        const routeChain = chain ?? pairs[0].requiredChain
-        invariant(
-            pairs.every((pair) => pair.chainId === routeChain.id),
-            'CHAIN_IDS'
-        )
+        const routeChain = chain ?? Pair.chainOf(pairs)
+        Pair.assertAllOn(routeChain, pairs)
         this.chain = routeChain
-        const first = pairs[0]
-        const last = pairs[pairs.length - 1]
-        invariant(first.involvesToken(input.wrapped), 'INPUT')
-        invariant(last.involvesToken(output.wrapped), 'OUTPUT')
+        invariant(pairs[0].involvesToken(input.wrapped), 'INPUT')
 
         const path: Token[] = [input.wrapped]
         for (const [i, pair] of pairs.entries()) {
@@ -49,6 +40,7 @@ export class Route {
             invariant(pair.involvesToken(currentInput), 'PATH')
             path.push(pair.otherToken(currentInput))
         }
+        invariant(path[path.length - 1].equals(output.wrapped), 'OUTPUT')
 
         this.pairs = pairs
         this.path = path
@@ -58,6 +50,6 @@ export class Route {
     }
 
     public get chainId(): ChainId {
-        return this.pairs[0].chainId
+        return this.chain.id
     }
 }

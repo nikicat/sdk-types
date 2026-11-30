@@ -1,10 +1,9 @@
 import { ChainId } from './constants'
-import { shippedChainConfigs } from './crosschain/config'
+import { shippedChainTable } from './crosschain/deployment'
 import type { GatewayRouter } from './crosschain/types'
-import { chainEntries } from './utils'
 
-const APPROVABLE_METAROUTERS: Partial<Record<ChainId, GatewayRouter>> = Object.fromEntries(
-    chainEntries(shippedChainConfigs, (chainConfig) => chainConfig.approvableMetaRouter)
+const APPROVABLE_METAROUTERS: Partial<Record<ChainId, GatewayRouter>> = shippedChainTable(
+    (chainConfig) => chainConfig.approvableMetaRouter
 )
 
 /** @deprecated Read `approvableMetaRouter` from the deployment's chain config (`deployment.chain(id).config`) instead. */

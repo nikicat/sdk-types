@@ -5,7 +5,7 @@ import { InsufficientInputAmountError, InsufficientReservesError } from '../erro
 import { bestOf } from '../utils'
 import type { Chain } from './chain'
 import type { TokenAmount } from './fractions'
-import type { Pair } from './pair'
+import { Pair } from './pair'
 import { Route } from './route'
 import type { Token } from './token'
 import { Trade, tradeComparator } from './trade'
@@ -17,7 +17,20 @@ export interface BestTradeOptions {
     maxHops?: number
 }
 
-export type SwapError = InsufficientInputAmountError | InsufficientReservesError
+const swapErrors = [InsufficientInputAmountError, InsufficientReservesError] as const
+
+export type SwapError = InstanceType<(typeof swapErrors)[number]>
+
+function isSwapError(error: unknown): error is SwapError {
+    return swapErrors.some((swapError) => error instanceof swapError)
+}
+
+interface TradeSearch {
+    input: Token
+    output: Token
+    exact: TokenAmount
+    type: TradeType
+}
 
 /** The best trades a search found, and why the amount could not start through some pairs. */
 export interface BestTrades {
@@ -40,56 +53,54 @@ export class PairGraph {
         public readonly chain: Chain,
         public readonly pairs: readonly Pair[]
     ) {
-        invariant(
-            pairs.every((pair) => pair.chainId === chain.id),
-            'CHAIN_IDS'
-        )
+        Pair.assertAllOn(chain, pairs)
     }
 
     /** Returns the best trades from the exact `amountIn` to `tokenOut`. */
     public bestTradesExactIn(amountIn: TokenAmount, tokenOut: Token, options: BestTradeOptions = {}): BestTrades {
-        return this.bestTrades(amountIn.token, tokenOut, amountIn, TradeType.EXACT_INPUT, options)
+        return this.bestTrades(
+            { input: amountIn.token, output: tokenOut, exact: amountIn, type: TradeType.EXACT_INPUT },
+            options
+        )
     }
 
     /** Returns the best trades from `tokenIn` to the exact `amountOut`. */
     public bestTradesExactOut(tokenIn: Token, amountOut: TokenAmount, options: BestTradeOptions = {}): BestTrades {
-        return this.bestTrades(tokenIn, amountOut.token, amountOut, TradeType.EXACT_OUTPUT, options)
+        return this.bestTrades(
+            { input: tokenIn, output: amountOut.token, exact: amountOut, type: TradeType.EXACT_OUTPUT },
+            options
+        )
     }
 
-    private bestTrades(
-        input: Token,
-        output: Token,
-        amount: TokenAmount,
-        type: TradeType,
-        { maxNumResults = 3, maxHops = 3 }: BestTradeOptions
-    ): BestTrades {
+    private bestTrades(search: TradeSearch, { maxNumResults = 3, maxHops = 3 }: BestTradeOptions): BestTrades {
         invariant(maxHops > 0, 'MAX_HOPS')
         invariant(maxNumResults > 0, 'MAX_NUM_RESULTS')
-        const trade = (route: Route) => tryTrade(route, amount, type)
+        const { input, output } = search
+        const trade = (route: Route) => tryTrade(route, search)
         const routes = Array.from(
             paths(this.pairs, input.wrapped, output.wrapped, maxHops),
             (path) => new Route(this.chain, path, input, output)
         )
         return {
             trades: bestOf(routes.map(trade).filter(isTrade), maxNumResults, tradeComparator),
-            errors: this.firstHops(input, output, amount, type).map(trade).filter(isError),
+            errors: this.firstHops(search).map(trade).filter(isSwapError),
         }
     }
 
-    private firstHops(input: Token, output: Token, amount: TokenAmount, type: TradeType): Route[] {
-        const exact = amount.token.wrapped
+    private firstHops({ input, output, exact, type }: TradeSearch): Route[] {
+        const token = exact.token.wrapped
         return this.pairs
-            .filter((pair) => holds(pair, exact))
+            .filter((pair) => pair.canSwap(token))
             .map((pair) => {
-                const other = pair.otherToken(exact)
+                const other = pair.otherToken(token)
                 const [from, to] = type === TradeType.EXACT_INPUT ? [input, other] : [other, output]
                 return new Route(this.chain, [pair], from, to)
             })
     }
 }
 
-// Each path from `from` to `to` through `pairs`, each pair at most once, of at most `hops` pairs, in the order of
-// the search, which ranks equal trades.
+// Yields each path from `from` to `to` through `pairs` that uses each pair at most once and has at most `hops` pairs.
+// Equal trades rank in the order this yields them.
 function* paths(pairs: readonly Pair[], from: Token, to: Token, hops: number): Generator<Pair[]> {
     for (const [i, pair] of pairs.entries()) {
         if (!pair.involvesToken(from)) continue
@@ -103,25 +114,16 @@ function* paths(pairs: readonly Pair[], from: Token, to: Token, hops: number): G
     }
 }
 
-// Whether a swap can start through `pair` from `token`: it holds the token, and neither reserve is empty.
-function holds(pair: Pair, token: Token): boolean {
-    return pair.involvesToken(token) && !pair.isEmpty
-}
-
 // The trade along `route`, or the error when a pair on it cannot take the amount.
-function tryTrade(route: Route, amount: TokenAmount, type: TradeType): Trade | SwapError {
+function tryTrade(route: Route, { exact, type }: TradeSearch): Trade | SwapError {
     try {
-        return new Trade(route, amount, type)
+        return new Trade(route, exact, type)
     } catch (error) {
-        if (error instanceof InsufficientInputAmountError || error instanceof InsufficientReservesError) return error
+        if (isSwapError(error)) return error
         throw error
     }
 }
 
 function isTrade(tried: Trade | SwapError): tried is Trade {
     return tried instanceof Trade
-}
-
-function isError(tried: Trade | SwapError): tried is SwapError {
-    return !(tried instanceof Trade)
 }

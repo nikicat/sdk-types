@@ -6,10 +6,11 @@ export { ChainId, MINIMUM_LIQUIDITY, Rounding, TradeType, ZERO } from './constan
 export type { BigintIsh, Icons } from './constants'
 
 export * from './errors'
-export { parseBigintIsh, sortedInsert, sqrt, validateAndParseAddress, validateSolidityTypeInstance } from './utils'
+export { validateAndParseAddress } from './addresses'
+export { parseBigintIsh, sortedInsert, sqrt, validateSolidityTypeInstance } from './utils'
 export * from './entities'
 export * from './crosschain/types'
-export type { ConfigName } from './crosschain/deployment'
+export type { ConfigName } from './crosschain/config'
 export { Cache } from './crosschain/cache'
 export * from './crosschain/tradeType'
 export * from './crosschain/tronTypes'

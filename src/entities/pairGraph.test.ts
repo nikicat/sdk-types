@@ -55,6 +55,12 @@ describe('PairGraph', () => {
         expect(exactOut.trades).toEqual([])
         expect(exactOut.errors[0]).toBeInstanceOf(InsufficientReservesError)
     })
+
+    it('lists no error for a pair with an empty reserve', () => {
+        const empty = new PairGraph(chain, [pair(amount(dai, '0'), amount(usd, '1000000'), 8)])
+        expect(empty.bestTradesExactIn(amount(dai, '1'), usd)).toEqual({ trades: [], errors: [] })
+        expect(empty.bestTradesExactOut(dai, amount(usd, '1'))).toEqual({ trades: [], errors: [] })
+    })
 })
 
 // several routes between each two tokens, through pairs of different depth and price

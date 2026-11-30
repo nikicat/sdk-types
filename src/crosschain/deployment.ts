@@ -1,12 +1,11 @@
-import { AddressZero } from '@ethersproject/constants'
 import { ZodError } from 'zod'
 
-import { type EvmAddress, parseEvmAddress } from '../addresses'
 import type { ChainId } from '../constants'
 import { Chain, Token } from '../entities'
+import { chainAddressOf } from '../addresses'
 import { SdkError } from '../errors'
-import { config as beta } from './config/beta'
-import { chainData } from './chainData'
+import { buildInDependencyOrder, chainEntries } from '../utils'
+import { type ConfigName, parseConfigName, shippedConfigs } from './config'
 import betaCache from './config/cache/beta.json' with { type: 'json' }
 import devCache from './config/cache/dev.json' with { type: 'json' }
 import mainnetCache from './config/cache/mainnet.json' with { type: 'json' }
@@ -17,24 +16,26 @@ import {
     omniPoolIdSchema,
     type OmniPoolInfo,
     parseConfigCacheData,
+    type RealTokenReference,
+    realTokenReferences,
     type SyntheticTokenEntry,
     type TokenId,
     tokenIdSchema,
     type TokenInfo,
 } from './config/cache/types'
-import { config as dev } from './config/dev'
-import { config as mainnet } from './config/mainnet'
-import { config as testnet } from './config/testnet'
 import { DeployedToken, OmniPool, SyntheticToken } from './deployedToken'
 import {
     type ChainConfig,
-    type ChainConfigInput,
     type Config,
     type ConfigCacheData,
+    type ConfigCacheDataInput,
     type ConfigInput,
     configSchema,
-    knownTokenData,
+    type EvmAddress,
+    parseEvmAddress,
+    knownTokenDataAt,
     type OmniPoolConfig,
+    type OmniPoolConfigInput,
     type TokenAddress,
 } from './types'
 
@@ -46,27 +47,20 @@ let setTokens: (chain: DeployedChain, tokens: DeployedToken[]) => void
  */
 export class DeployedChain extends Chain {
     /**
-     * Errors when the config holds another chain's data, or refers to a token that the chain's data does not list or
-     * names by another symbol.
+     * @internal Built by its Deployment, which gives the chain its tokens. Errors when the config holds another chain's
+     * data, or refers to a token that the chain's data does not list or names by another symbol.
      */
     public constructor(public readonly config: ChainConfig) {
         if (config.id !== config.chain.id) {
             throw new SdkError(`chain config ${config.id} holds the data of chain ${config.chain.id}`)
         }
         super(config.chain)
-        for (const { address, symbol } of config.stables) {
-            const listed = this.token(address).symbol
-            if (listed !== symbol) {
-                throw new SdkError(
-                    `chain ${config.id}: stables name ${address} ${symbol}, but its data names it ${listed}`
-                )
-            }
-        }
+        for (const reference of config.stables) checkSymbol(this, 'stables', reference)
     }
 
     #tokens: DeployedToken[] = []
-    // By address. Some addresses have several tokens, one per chainFromId, and the data lists a few tokens twice. A
-    // lookup gives the first (svc-symbiosis-api task rdyrn, State).
+    // By address. Some addresses have several tokens, one per chainFromId, and the config cache lists a few tokens
+    // twice. A lookup gives the first (svc-symbiosis-api task rdyrn, State).
     #tokensByAddress = new Map<TokenAddress, DeployedToken[]>()
 
     static {
@@ -76,14 +70,14 @@ export class DeployedChain extends Chain {
         }
     }
 
-    /** The deployment's tokens on this chain, in the order of its data. */
+    /** Returns the deployment's tokens on this chain, in the order of their ids. */
     public tokens(): DeployedToken[] {
         return [...this.#tokens]
     }
 
     /**
-     * @internal Returns the chain's token with the address and chainFromId of the given token. Deployment.token also
-     * falls back to the wrapped gas token.
+     * Returns the chain's token with the address and chainFromId of the given token. Deployment.token also falls back to
+     * the wrapped gas token.
      */
     public deployedToken(token: Token): DeployedToken | undefined {
         return this.#tokensByAddress.get(token.address)?.find((other) => other.chainFromId === token.chainFromId)
@@ -91,37 +85,109 @@ export class DeployedChain extends Chain {
 }
 
 /**
- * One Symbiosis deployment's objects, built from its plain data, which stays as it is (svc-symbiosis-api task rdyrn,
- * Decisions; README, Deployments and chains).
+ * One Symbiosis deployment's chains, tokens and omni pools as objects. The deployment's data stays plain, and the
+ * objects are built from it (svc-symbiosis-api task rdyrn, Decisions; README, "Deployments and chains").
  */
 export class Deployment {
     private readonly chainsById: Map<ChainId, DeployedChain>
     readonly #tokens: DeployedToken[]
-    // In the order of the data.
     readonly #pools: OmniPool[]
 
     /** The config, parsed (README, "Addresses"). */
     public readonly config: Config
+    /** The config cache data, parsed (README, "Addresses"). */
+    public readonly cacheData: ConfigCacheData
 
     /**
-     * Errors when the config does not fit `configSchema` or its chains (DeployedChain), a token or pool is on a chain
-     * the config lacks, a real token is not its chain's, the data names a token the deployment lacks (a ZodError with
-     * its path), originals form a loop, a pool is listed twice, a token trades in two pools, or pools differ.
+     * Errors with a ZodError, with the issue's path, when the config or the cache data does not parse, or the cache
+     * data names a token that the deployment does not have. Errors with an SdkError on the other checks, such as a
+     * token on a chain that the config lacks or a token that trades in two pools (README, "Upgrading from 0.0.x").
      */
-    public constructor(
-        config: ConfigInput,
-        public readonly cacheData: ConfigCacheData
-    ) {
+    public constructor(config: ConfigInput, cacheData: ConfigCacheDataInput) {
         this.config = configSchema.parse(config)
+        this.cacheData = parseConfigCacheData(cacheData)
         this.chainsById = new Map(
             this.config.chains.map((chainConfig) => [chainConfig.id, new DeployedChain(chainConfig)])
         )
-        this.#tokens = buildTokens(this.config, cacheData, this.chainsById)
-        const tokensOfChain = Map.groupBy(this.#tokens, (token) => token.chainId)
-        for (const chain of this.chainsById.values()) setTokens(chain, tokensOfChain.get(chain.id) ?? [])
-        this.#pools = buildPools(cacheData.omniPools, this.#tokens, this.chainsById)
+        this.#tokens = this.buildTokens(this.cacheData)
+        for (const { btc } of this.config.btcConfigs) checkSymbol(this.chain(btc.chainId), 'btcConfigs', btc)
+        this.setChainTokens()
+        this.#pools = this.buildPools(this.cacheData.omniPools)
         this.checkConfigPools()
         this.checkOnePoolPerToken()
+    }
+
+    // Returns the deployment's tokens in the order of their ids (README, "Deployments and chains").
+    private buildTokens(data: ConfigCacheData): DeployedToken[] {
+        const reals = realTokenReferences(this.config).map((reference, id): RealTokenSource => {
+            const chain = this.configuredChain(`Token ${reference.address}`, reference.chainId)
+            return { chain, info: realTokenInfo(chain, reference, tokenIdSchema.parse(id)) }
+        })
+        const keys = [...reals.map((real) => real.info), ...data.tokens]
+        const synthetics = data.tokens.map((entry, i): SyntheticTokenSource => {
+            const { address, chainFromId } = entry.original
+            const originalId = keys.findIndex(
+                (key) => key.chainId === entry.chainFromId && key.address === address && key.chainFromId === chainFromId
+            )
+            if (originalId === -1) {
+                referenceError(
+                    ['tokens', i, 'original'],
+                    `Synthetic ${entry.address} names an original the deployment does not have`
+                )
+            }
+            return {
+                chain: this.configuredChain(`Token ${entry.address}`, entry.chainId),
+                entry,
+                id: tokenIdSchema.parse(reals.length + i),
+                originalId: tokenIdSchema.parse(originalId),
+            }
+        })
+        const sources: TokenSource[] = [...reals, ...synthetics]
+        return buildInDependencyOrder(
+            sources,
+            (source, valueOf) => {
+                if ('info' in source) return new DeployedToken(source.chain, source.info)
+                const original = valueOf(sources[source.originalId])
+                const info = syntheticTokenInfo(source.chain, source.entry, source.id, original.info)
+                return new SyntheticToken(source.chain, info, original)
+            },
+            (source) => {
+                const { address } = 'info' in source ? source.info : source.entry
+                throw new SdkError(`The originals of token ${address} on chain ${source.chain.id} form a loop`)
+            }
+        )
+    }
+
+    private setChainTokens(): void {
+        const tokensOfChain = Map.groupBy(this.#tokens, (token) => token.chainId)
+        for (const chain of this.chainsById.values()) setTokens(chain, tokensOfChain.get(chain.id) ?? [])
+    }
+
+    // Returns the deployment's omni pools. A pool's token is the first of the deployment's tokens at its address on
+    // the pool's chain, as DeployedChain finds a token.
+    private buildPools(entries: OmniPoolEntry[]): OmniPool[] {
+        return entries.map(({ tokens: poolTokens, ...poolConfig }, i) => {
+            this.configuredChain(`Omni pool ${poolConfig.address}`, poolConfig.chainId)
+            const members = poolTokens.map(({ index, address }, j) => {
+                const token = this.#tokens.find(
+                    (candidate) => candidate.chainId === poolConfig.chainId && candidate.address === address
+                )
+                if (!token) {
+                    referenceError(
+                        ['omniPools', i, 'tokens', j, 'address'],
+                        `Omni pool ${poolConfig.address} lists a token the deployment does not have`
+                    )
+                }
+                return { index, token }
+            })
+            return new OmniPool(poolConfig, omniPoolIdSchema.parse(i), members)
+        })
+    }
+
+    private configuredChain(what: string, chainId: ChainId): DeployedChain {
+        const chain = this.findChain(chainId)
+        if (!chain) throw new SdkError(`${what} is on chain ${chainId}, which the deployment has no config for`)
+        return chain
     }
 
     // A config that lists pools lists the data's, in their order. Otherwise the data is stale (svc-symbiosis-api task
@@ -132,7 +198,7 @@ export class Deployment {
         const same =
             configured.length === this.#pools.length && configured.every((config, i) => this.#pools[i].is(config))
         if (!same) {
-            const list = (pools: OmniPoolConfig[]) => pools.map((pool) => `${pool.chainId}:${pool.address}`).join(', ')
+            const list = (pools: OmniPoolConfig[]) => pools.map(chainAddressOf).join(', ')
             throw new SdkError(
                 `The config's omni pools (${list(configured)}) are not the data's (${list(this.#pools)})`
             )
@@ -152,8 +218,7 @@ export class Deployment {
 
     /** Returns the shipped deployment with the given name. Errors when the name is not a shipped deployment's. */
     public static named(name: ConfigName): Deployment {
-        if (!Object.hasOwn(shipped, name)) throw new SdkError('Unknown config name')
-        return shipped[name]
+        return shipped[parseConfigName(name)]
     }
 
     /** Errors when the deployment has no such chain. */
@@ -171,6 +236,7 @@ export class Deployment {
         return [...this.chainsById.values()]
     }
 
+    /** Returns the deployment's tokens, in the order of their ids (README, "Deployments and chains"). */
     public tokens(): DeployedToken[] {
         return [...this.#tokens]
     }
@@ -193,99 +259,63 @@ export class Deployment {
     public omniPoolOf(token: DeployedToken): OmniPool | undefined {
         return this.#pools.find((pool) => pool.trades(token))
     }
-}
 
-const shipped = {
-    mainnet: new Deployment(mainnet, parseConfigCacheData(mainnetCache)),
-    beta: new Deployment(beta, parseConfigCacheData(betaCache)),
-    testnet: new Deployment(testnet, parseConfigCacheData(testnetCache)),
-    dev: new Deployment(dev, parseConfigCacheData(devCache)),
-}
-
-export type ConfigName = keyof typeof shipped
-
-// Returns the deployment's tokens: the config's real tokens (ChainConfig.stables, then the BTC configs' tokens) in
-// their order, then the data's synthetics in theirs. Their ids are their positions, as the config cache builder gave
-// them. Each token is built after its original, so that a synthetic gets its original in its constructor.
-function buildTokens(
-    config: Config,
-    data: ConfigCacheData,
-    chains: ReadonlyMap<ChainId, DeployedChain>
-): DeployedToken[] {
-    const reals = [
-        ...config.chains.flatMap((chainConfig) =>
-            chainConfig.stables.map(({ address }) => ({ chainId: chainConfig.id, address }))
-        ),
-        ...config.btcConfigs.map(({ btc }) => ({ chainId: btc.chainId, address: parseEvmAddress(btc.address) })),
-    ].map(({ chainId, address }, id) =>
-        realTokenInfo(configuredChain(chains, `Token ${address}`, chainId), address, id)
-    )
-    const synthetics = data.tokens.map((entry, i) => ({ entry, id: tokenIdSchema.parse(reals.length + i) }))
-    const keys = [
-        ...reals.map(({ id, chainId, address }) => ({ id, chainId, address, chainFromId: undefined })),
-        ...synthetics.map(({ entry, id }) => ({
-            id,
-            chainId: entry.chainId,
-            address: entry.address,
-            chainFromId: entry.chainFromId,
-        })),
-    ]
-    const originalIds = synthetics.map(({ entry }, i) => {
-        const { address, chainFromId } = entry.original
-        const found = keys.find(
-            (key) => key.chainId === entry.chainFromId && key.address === address && key.chainFromId === chainFromId
-        )
-        if (!found)
-            referenceError(
-                ['tokens', i, 'original'],
-                `Synthetic ${entry.address} names an original the deployment does not have`
-            )
-        return found.id
-    })
-
-    const built = new Map<TokenId, DeployedToken>()
-    const building = new Set<TokenId>()
-    const build = (id: TokenId): DeployedToken => {
-        const done = built.get(id)
-        if (done) return done
-        const real = reals[id]
-        if (real) {
-            const token = new DeployedToken(configuredChain(chains, `Token ${real.address}`, real.chainId), real)
-            built.set(id, token)
-            return token
-        }
-        const { entry } = synthetics[id - reals.length]
-        if (building.has(id)) {
-            throw new SdkError(`The originals of token ${entry.address} on chain ${entry.chainId} form a loop`)
-        }
-        building.add(id)
-        const original = build(originalIds[id - reals.length])
-        const chain = configuredChain(chains, `Token ${entry.address}`, entry.chainId)
-        const token = new SyntheticToken(chain, syntheticTokenInfo(chain, entry, id, original.info), original)
-        built.set(id, token)
-        return token
+    /** Returns the pool with the chain and address of the given config. Errors when the deployment has no such pool. */
+    public omniPool(config: OmniPoolConfig): OmniPool {
+        const pool = this.findOmniPool(config)
+        if (!pool) throw new SdkError(`The deployment has no omni pool ${chainAddressOf(config)}`)
+        return pool
     }
-    return [...reals.map(({ id }) => build(id)), ...synthetics.map(({ id }) => build(id))]
+
+    public findOmniPool(config: OmniPoolConfig): OmniPool | undefined {
+        return this.#pools.find((pool) => pool.is(config))
+    }
 }
 
-// Returns a real token's info: its chain's metadata, and whether the deployment deprecates it (ChainConfig.stables).
-function realTokenInfo(chain: DeployedChain, address: EvmAddress, id: number): TokenInfo {
-    const data = knownTokenData(chain.data).find((token) => token.address === address)
-    if (!data) throw new SdkError(`Token ${address} on chain ${chain.id} is not one of the chain's tokens`)
-    const deprecated = chain.config.stables.find((token) => token.address === address)?.deprecated ?? false
-    return { ...data, chainId: chain.id, id: tokenIdSchema.parse(id), deprecated }
+// A JSON import types its addresses as plain strings, which the Deployment parses.
+const shipped: Record<ConfigName, Deployment> = {
+    mainnet: new Deployment(shippedConfigs.mainnet, mainnetCache as ConfigCacheDataInput),
+    beta: new Deployment(shippedConfigs.beta, betaCache as ConfigCacheDataInput),
+    testnet: new Deployment(shippedConfigs.testnet, testnetCache as ConfigCacheDataInput),
+    dev: new Deployment(shippedConfigs.dev, devCache as ConfigCacheDataInput),
 }
 
-// Returns a synthetic's info: its own name and symbol, and its original's deprecation and other metadata, which a
-// synthetic that its chain's data also lists (symBTC on Ethereum) takes from there.
+/**
+ * Returns a table by chain id of the values that `pick` gives for the shipped deployments' chain configs. Where several
+ * deployments give a value for a chain, the table holds mainnet's.
+ */
+export function shippedChainTable<V>(pick: (chainConfig: ChainConfig) => V | undefined): Partial<Record<ChainId, V>> {
+    // A later deployment's value replaces an earlier one's, so mainnet's wins.
+    const precedence: ConfigName[] = ['dev', 'testnet', 'beta', 'mainnet']
+    return Object.fromEntries(
+        chainEntries(
+            precedence.flatMap((name) => shipped[name].config.chains),
+            pick
+        )
+    )
+}
+
+// A deployment's token before it is built: a real token with its info, or a synthetic with its original's id.
+type TokenSource = RealTokenSource | SyntheticTokenSource
+type RealTokenSource = { chain: DeployedChain; info: TokenInfo }
+type SyntheticTokenSource = { chain: DeployedChain; entry: SyntheticTokenEntry; id: TokenId; originalId: TokenId }
+
+// Returns a real token's info: its chain's metadata, and whether the deployment deprecates it.
+function realTokenInfo(chain: DeployedChain, reference: RealTokenReference, id: TokenId): TokenInfo {
+    const data = knownTokenDataAt(chain.data, reference.address)
+    if (!data) throw new SdkError(`Token ${reference.address} on chain ${chain.id} is not one of the chain's tokens`)
+    return { ...data, chainId: chain.id, id, deprecated: reference.deprecated }
+}
+
+// Returns a synthetic's info. Its name and symbol are its own, and its deprecation is its original's. Its decimals,
+// icons and attributes come from its chain's data when that lists it (symBTC on Ethereum), else from its original.
 function syntheticTokenInfo(
     chain: DeployedChain,
     entry: SyntheticTokenEntry,
     id: TokenId,
     original: TokenInfo
 ): TokenInfo {
-    const { decimals, icons, attributes } =
-        knownTokenData(chain.data).find((token) => token.address === entry.address) ?? original
+    const { decimals, icons, attributes } = knownTokenDataAt(chain.data, entry.address) ?? original
     return {
         chainId: entry.chainId,
         address: entry.address,
@@ -301,89 +331,25 @@ function syntheticTokenInfo(
     }
 }
 
-// Returns the deployment's omni pools in the order of the data. A pool's token is the first of the deployment's tokens
-// at its address on the pool's chain, as DeployedChain finds a token.
-function buildPools(
-    entries: OmniPoolEntry[],
-    tokens: DeployedToken[],
-    chains: ReadonlyMap<ChainId, DeployedChain>
-): OmniPool[] {
-    const pools: OmniPool[] = []
-    entries.forEach(({ tokens: poolTokens, ...config }, i) => {
-        configuredChain(chains, `Omni pool ${config.address}`, config.chainId)
-        if (pools.some((pool) => pool.is(config))) {
-            throw new SdkError(`The data lists omni pool ${config.address} on chain ${config.chainId} twice`)
-        }
-        const entries = poolTokens.map(({ index, address }, j) => {
-            const token = tokens.find(
-                (candidate) => candidate.chainId === config.chainId && candidate.address === address
-            )
-            if (!token) {
-                referenceError(
-                    ['omniPools', i, 'tokens', j, 'address'],
-                    `Omni pool ${config.address} lists a token the deployment does not have`
-                )
-            }
-            return { index, token }
-        })
-        const info: OmniPoolInfo = {
-            ...config,
-            id: omniPoolIdSchema.parse(i),
-            tokens: entries.map(({ index, token }) => ({ index, tokenId: token.info.id })),
-        }
-        pools.push(new OmniPool(info, entries))
-    })
-    return pools
-}
-
 // Errors as the parse of the config cache data does, with the path of the reference that names nothing.
 function referenceError(path: (string | number)[], message: string): never {
     throw new ZodError([{ code: 'custom', path, message, input: undefined }])
 }
 
-function configuredChain(chains: ReadonlyMap<ChainId, DeployedChain>, what: string, chainId: ChainId): DeployedChain {
-    const chain = chains.get(chainId)
-    if (!chain) throw new SdkError(`${what} is on chain ${chainId}, which the deployment has no config for`)
-    return chain
+// Errors when the chain's data names the referenced token by another symbol than the config does.
+function checkSymbol(chain: Chain, field: string, { address, symbol }: { address: EvmAddress; symbol: string }): void {
+    const listed = chain.token(address).symbol
+    if (listed !== symbol) {
+        throw new SdkError(`chain ${chain.id}: ${field} name ${address} ${symbol}, but its data names it ${listed}`)
+    }
 }
 
-// Returns a config for the given data. Each chain gets its shipped config, or a minimal one with no contracts.
-function configOf(data: ConfigCacheData): ConfigInput {
-    const chainIds = [
-        ...new Set([
-            ...data.tokens.flatMap((token) => [token.chainId, token.chainFromId]),
-            ...data.omniPools.map((pool) => pool.chainId),
-        ]),
-    ]
-    return {
-        advisor: { url: '' },
-        omniPools: data.omniPools,
-        revertableAddress: { default: AddressZero },
-        limits: [],
-        fallbackReceiver: AddressZero,
-        btcConfigs: [],
-        chains: chainIds.map(
-            (chainId): ChainConfigInput =>
-                [mainnet, beta, testnet, dev]
-                    .flatMap((config) => config.chains)
-                    .find((config) => config.id === chainId) ?? {
-                    id: chainId,
-                    chain: chainData(chainId),
-                    rpc: '',
-                    dexFee: 0,
-                    filterBlockOffset: 0,
-                    stables: [],
-                    metaRouter: AddressZero,
-                    metaRouterGateway: AddressZero,
-                    multicallRouter: AddressZero,
-                    router: AddressZero,
-                    bridge: AddressZero,
-                    synthesis: AddressZero,
-                    portal: AddressZero,
-                    fabric: AddressZero,
-                }
-        ),
-    }
+/**
+ * @internal Returns the pool config with its address parsed, for the deprecated ConfigCache and Symbiosis, which find a
+ * pool by its address in any case (README, "Upgrading from 0.0.x").
+ */
+export function parsedPoolConfig(config: OmniPoolConfigInput): OmniPoolConfig {
+    return { ...config, address: parseEvmAddress(config.address), oracle: parseEvmAddress(config.oracle) }
 }
 
 /**
@@ -393,14 +359,15 @@ function configOf(data: ConfigCacheData): ConfigInput {
 export class ConfigCache {
     private readonly deployment: Deployment
 
-    /** Errors when the data has a chain that sdk-types has no data of. */
-    public constructor(source: ConfigName | ConfigCacheData | Deployment) {
-        this.deployment =
-            source instanceof Deployment
-                ? source
-                : typeof source === 'string'
-                  ? Deployment.named(source)
-                  : new Deployment(configOf(source), source)
+    public constructor(name: ConfigName)
+    public constructor(deployment: Deployment)
+    /** Builds `new Deployment(config, data)`, and errors as it does. */
+    public constructor(data: ConfigCacheData, config: ConfigInput)
+    public constructor(source: ConfigName | Deployment | ConfigCacheData, config?: ConfigInput) {
+        if (source instanceof Deployment) this.deployment = source
+        else if (typeof source === 'string') this.deployment = Deployment.named(source)
+        else if (config) this.deployment = new Deployment(config, source)
+        else throw new SdkError('ConfigCache needs the config of its data: new ConfigCache(data, config)')
     }
 
     public tokens(): Token[] {
@@ -419,8 +386,8 @@ export class ConfigCache {
         return deployed.syntheticOn(chainId)
     }
 
-    public getOmniPoolByConfig(omniPoolConfig: OmniPoolConfig): OmniPoolInfo | undefined {
-        return this.omniPool(omniPoolConfig)?.info
+    public getOmniPoolByConfig(omniPoolConfig: OmniPoolConfigInput): OmniPoolInfo | undefined {
+        return this.deployment.findOmniPool(parsedPoolConfig(omniPoolConfig))?.info
     }
 
     public getOmniPoolById(id: Id): OmniPoolInfo | undefined {
@@ -435,12 +402,12 @@ export class ConfigCache {
         return this.deployment.omniPoolOf(this.requireToken(token.wrapped))?.info
     }
 
-    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfig, token: Token): number {
-        return this.requirePool(omniPoolConfig).indexOf(this.requireToken(token))
+    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfigInput, token: Token): number {
+        return this.deployment.omniPool(parsedPoolConfig(omniPoolConfig)).indexOf(this.requireToken(token))
     }
 
-    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfig): Token[] {
-        return this.requirePool(omniPoolConfig).tokens
+    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfigInput): Token[] {
+        return this.deployment.omniPool(parsedPoolConfig(omniPoolConfig)).tokens
     }
 
     public getTokenInfoById(id: Id): TokenInfo {
@@ -455,15 +422,5 @@ export class ConfigCache {
         const found = this.deployment.findChain(token.chainId)?.deployedToken(token)
         if (!found) throw new SdkError(`Can't get tokenInfo by token ${token.address} ${token.chainId}`)
         return found
-    }
-
-    private omniPool(config: OmniPoolConfig): OmniPool | undefined {
-        return this.deployment.omniPools().find((pool) => pool.is(config))
-    }
-
-    private requirePool(config: OmniPoolConfig): OmniPool {
-        const pool = this.omniPool(config)
-        if (!pool) throw new SdkError(`The deployment has no omni pool ${config.chainId}:${config.address}`)
-        return pool
     }
 }

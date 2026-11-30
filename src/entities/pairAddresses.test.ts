@@ -4,17 +4,17 @@ import { parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { chainData } from '../crosschain/chainData'
 import { chainDataSchema } from '../crosschain/types'
+import { SdkError } from '../errors'
 import { getZkCreate2Address, pairAddressesOf } from './pairAddresses'
 
 describe('pairAddressesOf', () => {
-    it('derives the Uniswap V2 pair of USDC and WETH on Ethereum', () => {
+    it('derives the Uniswap V2 pair of USDC and WETH on Ethereum, from its tokens in either order', () => {
         const pairAddressOf = pairAddressesOf(chainData(ChainId.ETH_MAINNET))
-        expect(
-            pairAddressOf(
-                parseEvmAddress('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'),
-                parseEvmAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2')
-            )
-        ).toBe('0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc')
+        const usdc = parseEvmAddress('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48')
+        const weth = parseEvmAddress('0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2')
+        expect(pairAddressOf(usdc, weth)).toBe('0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc')
+        expect(pairAddressOf(weth, usdc)).toBe('0xB4e16d0168e52d35CaCD2c6185b44281Ec28C9Dc')
+        expect(() => pairAddressOf(usdc, usdc)).toThrow(/ADDRESSES/)
     })
 
     it('derives a pair on Tron', () => {
@@ -25,6 +25,17 @@ describe('pairAddressesOf', () => {
                 parseEvmAddress('0xa614f803B6FD780986A42c78Ec9c7f77e6DeD13C')
             )
         ).toBe('0x3A10321A4E97a64D9376aF42Ec07D5fa50294b35')
+    })
+
+    it('derives a pair on Cronos zkEVM as zkSync Era does, and on zkSync Era as Ethereum does', () => {
+        const usdc = parseEvmAddress('0xaa5b845F8C9c047779bEDf64829601d8B264076c')
+        const wzkcro = parseEvmAddress('0xC1bF55EE54E16229d9b369a5502Bfe5fC9F20b6d')
+        expect(pairAddressesOf(chainData(ChainId.CRONOS_ZK_MAINNET))(usdc, wzkcro)).toBe(
+            '0x20eDB5049461c9a6F490671742824c9F9aD05eD8'
+        )
+        expect(pairAddressesOf(chainData(ChainId.ZKSYNC_MAINNET))(usdc, wzkcro)).toBe(
+            '0x5A2A3D133a6dbF3e5fb69B2aC1AEf435BA3cf887'
+        )
     })
 
     it('returns a listed pair for its tokens in either order, and errors for an unlisted pair', () => {
@@ -38,7 +49,9 @@ describe('pairAddressesOf', () => {
         const pairAddressOf = pairAddressesOf(data)
         expect(pairAddressOf(token0, token1)).toBe(pair)
         expect(pairAddressOf(token1, token0)).toBe(pair)
-        expect(() => pairAddressOf(token0, parseEvmAddress('0x3333333333333333333333333333333333333333'))).toThrow()
+        expect(() => pairAddressOf(token0, parseEvmAddress('0x3333333333333333333333333333333333333333'))).toThrow(
+            SdkError
+        )
     })
 })
 

@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import { ZodError } from 'zod'
 
 import { type EvmAddress, evmAddressSchema, parseEvmAddress, ZeroEvmAddress } from './addresses'
+import { InputError } from './errors'
 
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'
 
@@ -43,6 +44,11 @@ describe('parseEvmAddress', () => {
         for (const text of [WETH, WETH.toLowerCase(), `0x${WETH.slice(2).toUpperCase()}`]) {
             expect(parseEvmAddress(text)).toBe(WETH)
         }
+    })
+
+    it('errors with InputError on text that is not an address', () => {
+        expect(() => parseEvmAddress('0x1234')).toThrow(InputError)
+        expect(() => parseEvmAddress('0x1234')).toThrow('0x1234 is not a valid address.')
     })
 })
 

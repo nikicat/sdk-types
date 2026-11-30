@@ -1,6 +1,5 @@
 import JSBI from 'jsbi'
 
-// exports for external consumption
 export type BigintIsh = JSBI | bigint | string
 
 export type Icons = {
@@ -60,8 +59,8 @@ export enum ChainId {
     MODE_MAINNET = 34443,
     RSK_MAINNET = 30,
     MERLIN_MAINNET = 4200,
-    TON_MAINNET = 85918, // correct is 85918
-    TON_TESTNET = 85919, // correct is 85918
+    TON_MAINNET = 85918,
+    TON_TESTNET = 85919,
     TAIKO_MAINNET = 167000,
     SEI_EVM_MAINNET = 1329,
     CRONOS_MAINNET = 25,
@@ -117,7 +116,6 @@ export enum Rounding {
 }
 export const MINIMUM_LIQUIDITY = JSBI.BigInt(1000)
 
-// exports for internal consumption
 export const ZERO = JSBI.BigInt(0)
 export const ONE = JSBI.BigInt(1)
 export const TWO = JSBI.BigInt(2)
@@ -137,5 +135,3 @@ export const SOLIDITY_TYPE_MAXIMA = {
     [SolidityType.uint8]: JSBI.BigInt('0xff'),
     [SolidityType.uint256]: JSBI.BigInt('0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'),
 }
-
-export const NATIVE_TOKEN_ADDRESS = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' as const

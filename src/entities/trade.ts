@@ -262,8 +262,7 @@ export class Trade {
         tokenOut: Token,
         options: BestTradeOptions = {}
     ): BestTrades {
-        invariant(pairs.length > 0, 'PAIRS')
-        return new PairGraph(pairs[0].requiredChain, pairs).bestTradesExactIn(tokenAmountIn, tokenOut, options)
+        return new PairGraph(Pair.chainOf(pairs), pairs).bestTradesExactIn(tokenAmountIn, tokenOut, options)
     }
 
     /** @deprecated Use a PairGraph of the pairs' chain (`new PairGraph(chain, pairs).bestTradesExactOut(…)`) instead. */
@@ -273,7 +272,6 @@ export class Trade {
         tokenAmountOut: TokenAmount,
         options: BestTradeOptions = {}
     ): Trade[] {
-        invariant(pairs.length > 0, 'PAIRS')
-        return new PairGraph(pairs[0].requiredChain, pairs).bestTradesExactOut(tokenIn, tokenAmountOut, options).trades
+        return new PairGraph(Pair.chainOf(pairs), pairs).bestTradesExactOut(tokenIn, tokenAmountOut, options).trades
     }
 }

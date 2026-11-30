@@ -6,10 +6,12 @@ import { parseEvmAddress } from '../addresses'
 import type { Icons } from '../constants'
 import { ChainId, SolidityType } from '../constants'
 import { tronAddressToEvm } from '../crypto/tronAddress'
+import { SdkError } from '../errors'
 import { validateSolidityTypeInstance } from '../utils'
 import type { Chain } from './chain'
 import { getChainById } from './chainList'
 import { chainTable } from './chainTable'
+import { addressSortsBefore } from './pairAddresses'
 
 export type TokenConstructor = {
     name?: string
@@ -29,9 +31,9 @@ export type TokenConstructor = {
 }
 
 /**
- * A fungible token on its chain. `C` is what is known of the chain: a token built on a chain (`new Token(chain, params)`)
- * is a `Token<Chain>` or a `Token<DeployedChain>`, whose `chain` is always there; a plain `Token` is any token, and its
- * chain may be unknown (svc-symbiosis-api task rdyrn, step 2d).
+ * A fungible token on its chain. `C` says what is known of the chain. A token built on a chain
+ * (`new Token(chain, params)`) is a `Token<Chain>` or a `Token<DeployedChain>`, and its `chain` is always set. A plain
+ * `Token` is any token (svc-symbiosis-api task rdyrn, step 2d).
  */
 export class Token<C extends Chain | undefined = Chain | undefined> {
     public readonly decimals: number
@@ -52,7 +54,11 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     // this cycle out.
     readonly #chain: C
 
-    /** A token of `chain`. Errors when `params.chainId` is not `chain.id`. */
+    /**
+     * Errors with SdkError when `params.chainId` is not `chain.id`, and with InputError when `params.address` is not an
+     * EVM address. Also errors when `params.address` is a Tron address that does not decode, or when `params.decimals`
+     * is not a uint8.
+     */
     constructor(chain: C, params: TokenConstructor)
     /**
      * @deprecated Pass the token's chain (`new Token(chain, params)`). Without it, the token takes its chain from the
@@ -92,9 +98,8 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
      * contract.
      */
     public get wrapped(): Token<C> {
-        // A chain builds its wrapped gas token on itself, so it is a Token<C>. TypeScript keeps that (Chain's
-        // `Token<this>`) only through a chain type without undefined; the cast goes with `new Token(params)` (rdyrn,
-        // step 5).
+        // The chain builds its wrapped gas token on itself, so it is a Token<C>. TypeScript cannot see that while C may
+        // be undefined. The cast goes away with the deprecated `new Token(params)` (rdyrn, step 5).
         return ((this.isNative && this.#chain?.wrappedGasToken) || this) as Token<C>
     }
 
@@ -113,7 +118,7 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     public sortsBefore(other: Token): boolean {
         invariant(this.chainId === other.chainId, 'CHAIN_IDS')
         invariant(this.address !== other.address, 'ADDRESSES')
-        return this.address.toLowerCase() < other.address.toLowerCase()
+        return addressSortsBefore(this.address, other.address)
     }
 
     /**
@@ -129,7 +134,7 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
         return !!this.chainFromId
     }
 
-    /** The token's chain; undefined only for a token built without one (deprecated) on a chain sdk-types does not know. */
+    /** Undefined only for a token built without its chain (deprecated) on a chain that sdk-types does not know. */
     get chain(): C {
         return this.#chain
     }
@@ -159,13 +164,15 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
 
 function tokenChain(chain: Chain | undefined, params: TokenConstructor): Chain | undefined {
     if (!chain) return getChainById(params.chainId)
-    if (chain.id !== params.chainId) throw new Error(`a token of chain ${params.chainId} given chain ${chain.id}`)
+    if (chain.id !== params.chainId) {
+        throw new SdkError(`A token of chain ${params.chainId} cannot be built on chain ${chain.id}`)
+    }
     return chain
 }
 
 /**
- * Returns a token's address parsed by `chain.parseAddress`, or by EIP-55 alone when sdk-types does not know the chain,
- * and keeps a gas token's empty address (README, "Deployments and chains"). Errors when that parse refuses the address.
+ * Returns the given address as a TokenAddress. Errors with InputError when it is not an EVM address, and errors when it
+ * is a Tron address that does not decode.
  */
 function tokenAddress(chain: Chain | undefined, address: Address): TokenAddress {
     if (address === '') return address

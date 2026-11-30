@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import type { EvmAddressText } from '../addresses'
 import { ChainId } from '../constants'
-import type { Token } from '../entities'
+import { NoTransitTokenError } from '../errors'
 import { Symbiosis } from './symbiosis'
-import type { OmniPoolConfig } from './types'
 
 describe('Symbiosis chain override', () => {
     it('replaces the spare RPCs when the override lists them', () => {
@@ -53,24 +53,45 @@ describe('Symbiosis transit tokens', () => {
         const wbnbBsc = symbiosis.transitToken(ChainId.BSC_MAINNET, bnbPool)
         const ethereum = symbiosis.chains().find((chain) => chain.id === ChainId.ETH_MAINNET)
         if (!ethereum) throw new Error('no Ethereum')
-        const cases: [OmniPoolConfig, Token, Token, boolean, boolean, string[]][] = [
-            [stablePool, usdcEth, usdcBsc, false, false, ['USDC@1 > USDC@56']],
-            [stablePool, usdcEth, usdcBsc, true, true, ['USDC@1 > USDC@56']],
-            [stablePool, usdcEth, usdcEth, false, false, []],
-            [stablePool, wethEth, usdcBsc, false, false, ['USDC@1 > USDC@56']],
-            [stablePool, wethEth, usdcBsc, true, false, []],
-            [stablePool, usdcEth, wbnbBsc, false, false, ['USDC@1 > USDC@56']],
-            [stablePool, usdcEth, wbnbBsc, false, true, []],
-            [wethPool, ethereum.gasToken, wethArbitrum, true, true, ['WETH@1 > WETH@42161']],
+        const cases = [
+            { poolConfig: stablePool, tokenIn: usdcEth, tokenOut: usdcBsc, expected: ['USDC@1 > USDC@56'] },
+            {
+                poolConfig: stablePool,
+                tokenIn: usdcEth,
+                tokenOut: usdcBsc,
+                disableSrcChainRouting: true,
+                disableDstChainRouting: true,
+                expected: ['USDC@1 > USDC@56'],
+            },
+            { poolConfig: stablePool, tokenIn: usdcEth, tokenOut: usdcEth, expected: [] },
+            { poolConfig: stablePool, tokenIn: wethEth, tokenOut: usdcBsc, expected: ['USDC@1 > USDC@56'] },
+            {
+                poolConfig: stablePool,
+                tokenIn: wethEth,
+                tokenOut: usdcBsc,
+                disableSrcChainRouting: true,
+                expected: [],
+            },
+            { poolConfig: stablePool, tokenIn: usdcEth, tokenOut: wbnbBsc, expected: ['USDC@1 > USDC@56'] },
+            {
+                poolConfig: stablePool,
+                tokenIn: usdcEth,
+                tokenOut: wbnbBsc,
+                disableDstChainRouting: true,
+                expected: [],
+            },
+            {
+                poolConfig: wethPool,
+                tokenIn: ethereum.gasToken,
+                tokenOut: wethArbitrum,
+                disableSrcChainRouting: true,
+                disableDstChainRouting: true,
+                expected: ['WETH@1 > WETH@42161'],
+            },
         ]
-        for (const [poolConfig, tokenIn, tokenOut, disableSrcChainRouting, disableDstChainRouting, expected] of cases) {
-            const combinations = symbiosis.getTransitCombinations({
-                poolConfig,
-                tokenIn,
-                tokenOut,
-                disableSrcChainRouting,
-                disableDstChainRouting,
-            })
+        for (const { expected, ...params } of cases) {
+            const { tokenIn, tokenOut, disableSrcChainRouting = false, disableDstChainRouting = false } = params
+            const combinations = symbiosis.getTransitCombinations(params)
             expect(
                 combinations.map(({ transitTokenIn, transitTokenOut }) => `${transitTokenIn} > ${transitTokenOut}`),
                 `${tokenIn} to ${tokenOut}, routing off: ${disableSrcChainRouting}, ${disableDstChainRouting}`
@@ -91,5 +112,36 @@ describe('Symbiosis transit tokens', () => {
                 }
             }
         }
+    })
+
+    it('gives the transit tokens in the order of the chain’s tokens', () => {
+        const deployment = symbiosis.deployment
+        for (const pool of deployment.omniPools()) {
+            for (const chain of deployment.chains()) {
+                const inPool = chain
+                    .tokens()
+                    .filter((token) => token.canTransit && deployment.omniPoolOf(token) === pool)
+                expect(symbiosis.transitTokens(chain.id, pool)).toEqual(inPool)
+            }
+        }
+    })
+
+    it('finds a pool by its address in any case, as 0.0.x did', () => {
+        const [poolConfig] = symbiosis.config.omniPools
+        const address: EvmAddressText = `0x${poolConfig.address.slice(2).toLowerCase()}`
+        const lower = { ...poolConfig, address }
+        expect(symbiosis.transitTokens(ChainId.BSC_MAINNET, lower)).toEqual(
+            symbiosis.transitTokens(ChainId.BSC_MAINNET, poolConfig)
+        )
+        expect(symbiosis.transitToken(ChainId.BSC_MAINNET, lower)).toBe(
+            symbiosis.transitToken(ChainId.BSC_MAINNET, poolConfig)
+        )
+    })
+
+    it('errors with NoTransitTokenError for a pool the deployment does not have', () => {
+        const [poolConfig] = symbiosis.config.omniPools
+        const missing = { ...poolConfig, chainId: ChainId.BSC_MAINNET }
+        expect(() => symbiosis.transitTokens(ChainId.ETH_MAINNET, missing)).toThrow(NoTransitTokenError)
+        expect(() => symbiosis.transitToken(ChainId.ETH_MAINNET, missing)).toThrow(NoTransitTokenError)
     })
 })

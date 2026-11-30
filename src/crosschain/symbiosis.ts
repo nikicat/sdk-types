@@ -1,13 +1,14 @@
 import type { ChainId } from '../constants'
-import type { Chain } from '../entities'
-import { Token } from '../entities'
+import type { Chain, Token } from '../entities'
 import { NoTransitTokenError, SdkError } from '../errors'
 import { formatBytes32String } from '@ethersproject/strings'
 import { Cache } from './cache'
 import { CHAIN_DATA } from './chainData'
-import { ConfigCache, type ConfigName, Deployment } from './deployment'
+import type { ConfigName } from './config'
+import { ConfigCache, Deployment, parsedPoolConfig } from './deployment'
+import type { OmniPool } from './deployedToken'
 import type { Id, OmniPoolInfo, TokenInfo } from './config/cache/types'
-import type { ChainConfig, Config, ConfigInput, EvmAddress, OmniPoolConfig, OverrideConfig } from './types'
+import type { ChainConfig, Config, ConfigInput, EvmAddress, OmniPoolConfigInput, OverrideConfig } from './types'
 
 export type TransitCombination = { transitTokenIn: Token; transitTokenOut: Token }
 
@@ -29,11 +30,6 @@ export class Symbiosis {
             config = overrideConfig.config
         } else {
             config = structuredClone(Deployment.named(configName).config)
-
-            // restore Token objects after structuredClone
-            config.btcConfigs = config.btcConfigs.map((btcConfig) => {
-                return { ...btcConfig, btc: new Token(btcConfig.btc) }
-            })
 
             if (overrideConfig?.chains) {
                 const { chains: overrideChains } = overrideConfig
@@ -67,7 +63,9 @@ export class Symbiosis {
     }
 
     public getBtcConfig(btc: Token) {
-        const config = this.config.btcConfigs.find((btcConfig) => btcConfig.btc.equals(btc))
+        const config = this.config.btcConfigs.find(
+            (btcConfig) => btcConfig.btc.chainId === btc.chainId && btcConfig.btc.address === btc.address
+        )
         if (!config) {
             throw new SdkError('BTC config not found')
         }
@@ -112,7 +110,7 @@ export class Symbiosis {
         return this.configCache.getRepresentation(token, chainId)
     }
 
-    public getOmniPoolByConfig(config: OmniPoolConfig): OmniPoolInfo | undefined {
+    public getOmniPoolByConfig(config: OmniPoolConfigInput): OmniPoolInfo | undefined {
         return this.configCache.getOmniPoolByConfig(config)
     }
 
@@ -120,11 +118,11 @@ export class Symbiosis {
         return this.configCache.getOmniPoolByToken(token)
     }
 
-    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfig): Token[] {
+    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfigInput): Token[] {
         return this.configCache.getOmniPoolTokens(omniPoolConfig)
     }
 
-    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfig, token: Token): number {
+    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfigInput, token: Token): number {
         return this.configCache.getOmniPoolTokenIndex(omniPoolConfig, token)
     }
 
@@ -132,37 +130,27 @@ export class Symbiosis {
         return this.configCache.getTokenInfoById(tokenId)
     }
 
-    /** The chain's tokens, neither deprecated nor synthetic, that trade in the pool, in the order of the data. */
-    public transitTokens(chainId: ChainId, omniPoolConfig: OmniPoolConfig): Token[] {
-        const pool = this.configCache.getOmniPoolByConfig(omniPoolConfig)
-        if (!pool) {
-            throw new SdkError(`Cannot find omniPool for chainId ${omniPoolConfig.chainId}`)
-        }
-        return this.inPool(chainId, pool)
+    /**
+     * Returns the tokens that can transit into the pool from the given chain, as `OmniPool.transitTokens` does, in the
+     * order of the chain's tokens. Errors with NoTransitTokenError when the deployment has no such pool.
+     */
+    public transitTokens(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token[] {
+        const transit = new Set<Token>(this.omniPool(omniPoolConfig).transitTokens(chainId))
+        return this.ownTokens(chainId).filter((token) => transit.has(token))
     }
 
     /**
-     * Returns the chain's first token on the pool's own chain, whatever pool that token trades in, as 0.0.69 did. On
-     * another chain, it returns the first of the chain's tokens that trade in the pool. `pool.transitToken(chainId)`
-     * has no such exception. Errors with NoTransitTokenError when there is no such token.
+     * Returns the first of `transitTokens`, except on the pool's own chain. There it returns the chain's first token
+     * that can transit, whatever pool that token trades in, as 0.0.69 did and `OmniPool.transitToken(chainId)` does
+     * not. Errors with NoTransitTokenError when the deployment has no such pool or no such token.
      */
-    public transitToken(chainId: ChainId, omniPoolConfig: OmniPoolConfig): Token {
-        const pool = this.configCache.getOmniPoolByConfig(omniPoolConfig)
-        if (!pool) {
-            throw new NoTransitTokenError(
-                `Cannot find omniPool ${omniPoolConfig.address} on chain ${omniPoolConfig.chainId}`
-            )
-        }
-        const tokens = this.ownTokens(chainId)
+    public transitToken(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token {
+        const pool = this.omniPool(omniPoolConfig)
+        const tokens = chainId === pool.chainId ? this.ownTokens(chainId) : this.transitTokens(chainId, pool)
         if (tokens.length === 0) {
-            throw new NoTransitTokenError(`Cannot find token for chain ${chainId}`)
+            throw new NoTransitTokenError(`Cannot find transitToken for chain ${chainId}. Pool: ${pool.address}`)
         }
-        if (chainId === pool.chainId) return tokens[0]
-        const transitToken = this.inPool(chainId, pool)[0]
-        if (!transitToken) {
-            throw new NoTransitTokenError(`Cannot find transitToken for chain ${chainId}. Pool: ${pool.id}`)
-        }
-        return transitToken
+        return tokens[0]
     }
 
     public getTransitCombinations({
@@ -172,7 +160,7 @@ export class Symbiosis {
         disableSrcChainRouting,
         disableDstChainRouting,
     }: {
-        poolConfig: OmniPoolConfig
+        poolConfig: OmniPoolConfigInput
         tokenIn: Token
         tokenOut: Token
         disableSrcChainRouting?: boolean
@@ -196,8 +184,10 @@ export class Symbiosis {
         return this.config.revertableAddress[chainId] ?? this.config.revertableAddress.default
     }
 
-    private inPool(chainId: ChainId, pool: OmniPoolInfo): Token[] {
-        return this.ownTokens(chainId).filter((token) => this.configCache.getOmniPoolByToken(token) === pool)
+    private omniPool(config: OmniPoolConfigInput): OmniPool {
+        const pool = this.deployment.findOmniPool(parsedPoolConfig(config))
+        if (!pool) throw new NoTransitTokenError(`Cannot find omniPool ${config.address} on chain ${config.chainId}`)
+        return pool
     }
 
     private ownTokens(chainId: ChainId): Token[] {

@@ -1,9 +1,15 @@
 import type { ChainId } from '../constants'
 import { getChainById } from '../entities/chainList'
 
-/** @deprecated Use the chain's kind instead (`chain.kind === 'evm'`). */
+/**
+ * Checks whether the chain is an EVM chain. Unlike the chain's kind, it says true for a chain id that sdk-types does not
+ * know, as 0.0.x did.
+ *
+ * @deprecated Use the chain's kind instead (`chain.kind === 'evm'`).
+ */
 export function isEvmChainId(chainId: ChainId | undefined): boolean {
-    return getChainById(chainId)?.kind === 'evm'
+    if (!chainId) return false
+    return (getChainById(chainId)?.kind ?? 'evm') === 'evm'
 }
 
 /** @deprecated Use the chain's kind instead (`chain.kind === 'tron'`). */

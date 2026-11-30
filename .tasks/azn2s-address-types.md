@@ -38,7 +38,7 @@ are banned outside the parsers, and svc-symbiosis-api builds on them.
 ## State
 
 The EVM type is done in e9f6c49 (2026-11-27): `src/addresses.ts` (the brand, `EvmAddressText`, the parsers,
-`evmAddressSchema`, `onChain` for a chain's own checksum in data), zod schemas in src/crosschain/types.ts giving
+`evmAddressSchema`, `withChainChecksum` for a chain's own checksum in data), zod schemas in src/crosschain/types.ts giving
 `…Input` (written) and the parsed types, `CHAIN_DATA` and `new Deployment` parsing once, `Chain.formatAddress`, and
 ESLint banning casts outside src/addresses.ts. Shipped data is the same, except 76 ChainData multicall/factory values
 that are now EIP-55. svc-symbiosis-api has 46 new type errors against it (literals typed EvmAddress in tests,
