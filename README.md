@@ -176,6 +176,10 @@ replacement. These are deprecated:
   `router` on Unichain and Cronos zkEVM, and the stables on about 15 other chains, such as Ethereum, BSC, Polygon,
   Arbitrum and Base. Compare such addresses as parsed `EvmAddress`es, or case-insensitively.
 - A chain's `explorer` is a base URL with no trailing slash. Soneium's had one.
+- Some error messages changed. For instance, `Could not config by given chainId: …` is now
+  `The deployment has no chain …`. Do not match on an error's text: tell errors apart by their class (`InputError`,
+  `RoutingError`, `AmountTooLowError` and the other `SdkError`s), and where a lookup may find nothing, use the one that
+  returns `undefined` (`deployment.findChain(id)`, `chain.findToken(address)`) instead of catching its error.
 - `Pair.getAddress` gives the pair of the tokens' own chain. 0.0.x cached pair addresses by the tokens' addresses
   alone, so a chain whose tokens have the same addresses as another chain's, such as WETH at `0x4200…0006` on OP,
   Base and Unichain, could get the other chain's pair: it gave wrong addresses on Unichain and Boba Rinkeby.
