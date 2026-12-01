@@ -1,8 +1,9 @@
 import { type EvmAddressText, parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
-import { CHAIN_DATA } from './chainData'
+import { CHAIN_DATA, chainData } from './chainData'
 import type { EvmAddress } from './types'
-import { GAS_TOKEN, Token, WETH } from '../entities'
+import { Token, WETH } from '../entities'
+import type { Chain } from '../entities/chain'
 import { ChainCatalogue } from '../entities/chainCatalogue'
 import { chainEntries } from '../utils'
 
@@ -64,11 +65,16 @@ const CHANGELLY_TRADE_CHAIN_IDS = new Set<ChainId>([
     ChainId.SOLANA_MAINNET,
 ])
 
-// Changelly-exclusive native chains — no token registry exists, so metadata is defined here.
-export const CHANGELLY_NATIVE_CHAINS = [
-    { chainId: ChainId.XMR_MAINNET, ticker: 'xmr', symbol: 'XMR', name: 'Monero', decimals: 12 },
-    { chainId: ChainId.ZCASH_MAINNET, ticker: 'zec', symbol: 'ZEC', name: 'Zcash', decimals: 8 },
-] as const
+// Changelly-exclusive native chains.
+export const CHANGELLY_NATIVE_CHAINS = (
+    [
+        { chainId: ChainId.XMR_MAINNET, ticker: 'xmr' },
+        { chainId: ChainId.ZCASH_MAINNET, ticker: 'zec' },
+    ] as const
+).map(({ chainId, ticker }) => {
+    const { symbol, name, decimals } = chainData(chainId).gasToken
+    return { chainId, ticker, symbol, name, decimals }
+})
 
 const CHANGELLY_NATIVE_CHAIN_IDS = new Set<ChainId>(CHANGELLY_NATIVE_CHAINS.map(({ chainId }) => chainId))
 
@@ -150,6 +156,9 @@ export enum ChainFlipChainId {
     Tron = 7,
 }
 
+/** ChainFlip's name of a chain, such as `Ethereum`. */
+export type ChainFlipChainName = keyof typeof ChainFlipChainId
+
 export enum ChainFlipAssetId {
     ETH = 1,
     FLIP = 2,
@@ -168,11 +177,14 @@ export enum ChainFlipAssetId {
 export interface ChainFlipToken {
     chainId: ChainFlipChainId
     assetId: ChainFlipAssetId
-    /** ChainFlip's name of the chain, such as `Ethereum`, as plain text rather than an @chainflip/sdk type. */
-    chain: string
+    chain: ChainFlipChainName
     /** ChainFlip's name of the asset, such as `USDC`, as plain text rather than an @chainflip/sdk type. */
     asset: string
     token: Token
+}
+
+function chainFlipToken(token: Omit<ChainFlipToken, 'chainId'>): ChainFlipToken {
+    return { ...token, chainId: ChainFlipChainId[token.chain] }
 }
 
 export interface ChainFlipConfig {
@@ -180,13 +192,17 @@ export interface ChainFlipConfig {
     dst: ChainFlipToken
 }
 
-// Solana's USDC is not in the chain's data. The address is a placeholder; the token's Solana address is
-// attributes.solana.
+/**
+ * The EVM-shaped address that stands in for Solana's USDC, whose real address is in the token's attributes.solana.
+ * Symbiosis's API returns Solana's USDC at this address.
+ */
+export const SOLANA_USDC_PLACEHOLDER_ADDRESS = parseEvmAddress('0x0000000000000000000000000000000000000003')
+
+// Solana's USDC is not in the chain's data.
 const CF_SOL_USDC_TOKEN = new Token(ChainCatalogue.shipped().chain(ChainId.SOLANA_MAINNET), {
     name: 'USDC',
     symbol: 'USDC',
-    address: '0x0000000000000000000000000000000000000003',
-    chainId: ChainId.SOLANA_MAINNET,
+    address: SOLANA_USDC_PLACEHOLDER_ADDRESS,
     decimals: 6,
     icons: {
         large: `https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png`,
@@ -197,8 +213,13 @@ const CF_SOL_USDC_TOKEN = new Token(ChainCatalogue.shipped().chain(ChainId.SOLAN
     },
 })
 
+/** Returns the chain's gas token from the chain's data. */
+function gasToken(chainId: ChainId): Token<Chain> {
+    return ChainCatalogue.shipped().chain(chainId).gasToken
+}
+
 /** Returns the chain's token at `address` from the chain's data. */
-function chainToken(chainId: ChainId, address: EvmAddressText): Token {
+function chainToken(chainId: ChainId, address: EvmAddressText): Token<Chain> {
     return ChainCatalogue.shipped().chain(chainId).token(parseEvmAddress(address))
 }
 
@@ -214,77 +235,68 @@ const CF_ETH_USDC_TOKEN = chainUsdc(ChainId.ETH_MAINNET, '0xA0b86991c6218b36c1d1
 
 export const TRON_USDT = chainToken(ChainId.TRON_MAINNET, '0xa614f803B6FD780986A42c78Ec9c7f77e6DeD13C')
 
-export const CF_BTC_BTC: ChainFlipToken = {
-    chainId: ChainFlipChainId.Bitcoin,
-    assetId: ChainFlipAssetId.BTC,
+export const CF_BTC_BTC = chainFlipToken({
     chain: 'Bitcoin',
+    assetId: ChainFlipAssetId.BTC,
     asset: 'BTC',
-    token: GAS_TOKEN[ChainId.BTC_MAINNET],
-}
+    token: gasToken(ChainId.BTC_MAINNET),
+})
 
-export const CF_ETH_ETH: ChainFlipToken = {
-    chainId: ChainFlipChainId.Ethereum,
+export const CF_ETH_ETH = chainFlipToken({
+    chain: 'Ethereum',
     assetId: ChainFlipAssetId.ETH,
-    chain: 'Ethereum',
     asset: 'ETH',
-    token: GAS_TOKEN[ChainId.ETH_MAINNET],
-}
+    token: gasToken(ChainId.ETH_MAINNET),
+})
 
-export const CF_ETH_USDC: ChainFlipToken = {
-    chainId: ChainFlipChainId.Ethereum,
-    assetId: ChainFlipAssetId.USDC,
+export const CF_ETH_USDC = chainFlipToken({
     chain: 'Ethereum',
+    assetId: ChainFlipAssetId.USDC,
     asset: 'USDC',
     token: CF_ETH_USDC_TOKEN,
-}
+})
 
-export const CF_ARB_ETH: ChainFlipToken = {
-    chainId: ChainFlipChainId.Arbitrum,
+export const CF_ARB_ETH = chainFlipToken({
+    chain: 'Arbitrum',
     assetId: ChainFlipAssetId.arbETH,
-    chain: 'Arbitrum',
     asset: 'ETH',
-    token: GAS_TOKEN[ChainId.ARBITRUM_MAINNET],
-}
+    token: gasToken(ChainId.ARBITRUM_MAINNET),
+})
 
-export const CF_ARB_USDC: ChainFlipToken = {
-    chainId: ChainFlipChainId.Arbitrum,
-    assetId: ChainFlipAssetId.arbUSDC,
+export const CF_ARB_USDC = chainFlipToken({
     chain: 'Arbitrum',
+    assetId: ChainFlipAssetId.arbUSDC,
     asset: 'USDC',
     token: CF_ARB_USDC_TOKEN,
-}
+})
 
-export const CF_SOL_SOL: ChainFlipToken = {
-    chainId: ChainFlipChainId.Solana,
+export const CF_SOL_SOL = chainFlipToken({
+    chain: 'Solana',
     assetId: ChainFlipAssetId.SOL,
-    chain: 'Solana',
     asset: 'SOL',
-    token: GAS_TOKEN[ChainId.SOLANA_MAINNET],
-}
+    token: gasToken(ChainId.SOLANA_MAINNET),
+})
 
-export const CF_SOL_USDC: ChainFlipToken = {
-    chainId: ChainFlipChainId.Solana,
-    assetId: ChainFlipAssetId.solUSDC,
+export const CF_SOL_USDC = chainFlipToken({
     chain: 'Solana',
+    assetId: ChainFlipAssetId.solUSDC,
     asset: 'USDC',
     token: CF_SOL_USDC_TOKEN,
-}
+})
 
-export const CF_TRON_USDT: ChainFlipToken = {
-    chainId: ChainFlipChainId.Tron,
-    assetId: ChainFlipAssetId.TrxUsdt,
+export const CF_TRON_USDT = chainFlipToken({
     chain: 'Tron',
+    assetId: ChainFlipAssetId.TrxUsdt,
     asset: 'USDT',
     token: TRON_USDT,
-}
+})
 
-export const CF_TRON_TRX: ChainFlipToken = {
-    chainId: ChainFlipChainId.Tron,
-    assetId: ChainFlipAssetId.Trx,
+export const CF_TRON_TRX = chainFlipToken({
     chain: 'Tron',
+    assetId: ChainFlipAssetId.Trx,
     asset: 'TRX',
-    token: GAS_TOKEN[ChainId.TRON_MAINNET],
-}
+    token: gasToken(ChainId.TRON_MAINNET),
+})
 
 export const CHAIN_FLIP_TOKENS: ChainFlipToken[] = [
     CF_BTC_BTC,

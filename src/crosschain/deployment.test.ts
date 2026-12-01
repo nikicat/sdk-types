@@ -287,7 +287,7 @@ describe('Deployment', () => {
         })
         const chain = deployment.chain(LOCAL)
         const [weth] = deployment.tokens()
-        expect(deployment.token(new Token(chain, { chainId: LOCAL, address: lower(WETH), decimals: 18 }))).toBe(weth)
+        expect(deployment.token(new Token(chain, { address: lower(WETH), decimals: 18 }))).toBe(weth)
         const [omniPool] = deployment.omniPools()
         const lowercase = { ...omniPool, address: lower(POOL_B) }
         expect(new ConfigCache(deployment).getOmniPoolByConfig(lowercase)).toBe(omniPool.info)
@@ -384,7 +384,6 @@ describe('Deployment', () => {
     it('finds a Tron token by its base58 address', () => {
         const tron = Deployment.named('mainnet').chain(ChainId.TRON_MAINNET)
         const usdt = new Token(tron, {
-            chainId: ChainId.TRON_MAINNET,
             address: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t',
             decimals: 6,
         })

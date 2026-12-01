@@ -30,6 +30,9 @@ export type TokenConstructor = {
     }
 }
 
+/** The params of a token built on a chain. The token's chain id is the chain's, so `chainId` may be left out. */
+export type TokenOnChainConstructor = Omit<TokenConstructor, 'chainId'> & { chainId?: ChainId }
+
 /**
  * A fungible token on its chain. `C` says what is known of the chain. A token built on a chain
  * (`new Token(chain, params)`) is a `Token<Chain>` or a `Token<DeployedChain>`, and its `chain` is always set. A plain
@@ -55,20 +58,21 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     readonly #chain: C
 
     /**
-     * Errors with SdkError when `params.chainId` is not `chain.id`, and with InputError when `params.address` is not an
-     * EVM address. Also errors when `params.address` is a Tron address that does not decode, or when `params.decimals`
-     * is not a uint8.
+     * Errors with SdkError when `params.chainId` is given and is not `chain.id`, and with InputError when
+     * `params.address` is not an EVM address. Also errors when `params.address` is a Tron address that does not decode,
+     * or when `params.decimals` is not a uint8.
      */
-    constructor(chain: C, params: TokenConstructor)
+    constructor(chain: C & {}, params: TokenOnChainConstructor)
     /**
      * @deprecated Pass the token's chain (`new Token(chain, params)`). Without it, the token takes its chain from the
-     * global chain list (getChainById).
+     * chain catalogue (`ChainCatalogue.shipped().findChain(params.chainId)`).
      */
     constructor(params: TokenConstructor)
-    constructor(...args: [C, TokenConstructor] | [TokenConstructor]) {
-        const [chain, params] = args.length === 2 ? args : [undefined, args[0]]
+    constructor(...args: [Chain, TokenOnChainConstructor] | [TokenConstructor]) {
+        const [chain, params] =
+            args.length === 2 ? [args[0], paramsOnChain(...args)] : [getChainById(args[0].chainId), args[0]]
         // Without a chain, C is the default, which allows undefined.
-        this.#chain = tokenChain(chain, params) as C
+        this.#chain = chain as C
         validateSolidityTypeInstance(JSBI.BigInt(params.decimals), SolidityType.uint8)
 
         this.decimals = params.decimals
@@ -162,12 +166,11 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     }
 }
 
-function tokenChain(chain: Chain | undefined, params: TokenConstructor): Chain | undefined {
-    if (!chain) return getChainById(params.chainId)
-    if (chain.id !== params.chainId) {
+function paramsOnChain(chain: Chain, params: TokenOnChainConstructor): TokenConstructor {
+    if (params.chainId !== undefined && params.chainId !== chain.id) {
         throw new SdkError(`A token of chain ${params.chainId} cannot be built on chain ${chain.id}`)
     }
-    return chain
+    return { ...params, chainId: chain.id }
 }
 
 /**
@@ -193,8 +196,9 @@ export function isTronToken(token: Token): boolean {
 /**
  * Checks whether a chain sdk-types knows has no wrapped gas token (its WETH entry is a placeholder). False for a chain
  * it does not know.
- * @deprecated Use the chain's `wrappedGasToken` (a deployment's chain, or `ChainCatalogue.shipped().findChain(id)`),
- * which is undefined on a chain without one.
+ * @deprecated Use the chain's `wrappedGasToken`, which is undefined on a chain without one. Take the chain from a
+ * deployment (`deployment.findChain(id)`), or from the catalogue of every known chain
+ * (`ChainCatalogue.shipped().findChain(id)`).
  */
 export function isFakeWETH(chainId: ChainId): boolean {
     const chain = getChainById(chainId)
@@ -203,9 +207,8 @@ export function isFakeWETH(chainId: ChainId): boolean {
 
 /**
  * On a chain without a wrapped gas token, the entry is a placeholder token with no address and no decimals.
- * @deprecated Use the chain's `wrappedGasToken`: a deployment's chain's, or for every known chain the catalogue's
- * (`ChainCatalogue.shipped().chains()`).
+ * @deprecated Use the chain's `wrappedGasToken`, which is undefined where this table gives a placeholder. Take the
+ * chain from a deployment (`deployment.chain(id)`), or from the catalogue of every known chain
+ * (`ChainCatalogue.shipped().chain(id)`).
  */
-export const WETH = chainTable(
-    (chain) => chain.wrappedGasToken ?? new Token(chain, { chainId: chain.id, address: '', decimals: 0 })
-)
+export const WETH = chainTable((chain) => chain.wrappedGasToken ?? new Token(chain, { address: '', decimals: 0 }))

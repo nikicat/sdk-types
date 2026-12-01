@@ -29,10 +29,10 @@ A token holds its synthetics, and a synthetic holds its original. A token does n
 finds the pool: `deployment.omniPoolOf(token)`. A pool holds its chain (`pool.chain`, a `DeployedChain`). The class docs in `crosschain/deployedToken.ts` describe their members,
 such as `OmniPool.transitTokens(chainId)` and `transitToken(chainId)`.
 
-Every chain sdk-types knows, partner chains and testnets included, is in the chain catalogue:
-`ChainCatalogue.shipped()` gives `chains()`, `chain(id)` and `findChain(id)`, built from `CHAIN_DATA`. A deployment's
-chains are its own (`deployment.chain(id)`, a `DeployedChain` with its `config`); the catalogue's are plain `Chain`s, for
-code that covers every known chain rather than one deployment.
+The chain catalogue holds every chain that sdk-types has data for, including partner chains and testnets that no
+deployment lists. Its chains are plain `Chain`s, without a deployment's setup. Code that covers every known chain, such
+as a list of all gas tokens, reads the catalogue (`ChainCatalogue.shipped()`). Code that works with one deployment takes
+its chains from that deployment (svc-symbiosis-api task cxhbd, Decisions).
 
 The objects give the data and the relations between them. A rule that only some consumers need stays with those
 consumers. A deployment's chain (`DeployedChain`) carries the deployment's setup as `config` (`chain.config.dexFee`,
@@ -102,16 +102,14 @@ be compared with a literal.
 
 ### Upgrading from 0.0.x
 
-Most of 0.0.x keeps working. What 0.1.0 replaces stays as a deprecated wrapper over the shipped deployments' data.
-It gives what it gave before, except where the sections below say otherwise. Each one's `@deprecated` doc names its
-replacement. These are deprecated:
+Most of 0.0.x keeps working. What 0.1.0 replaces stays as a deprecated wrapper over the shipped data. The global
+tables read the catalogue of every known chain, and the router tables read the shipped deployments. Each wrapper gives
+what it gave before, except where the sections below say otherwise. Each one's `@deprecated` doc names its replacement.
+These are deprecated:
 
 - The global tables: `WETH`, `WETH_ONLY`, `GAS_TOKEN`, `MULTICALL_ADDRESSES`, `FACTORY_ADDRESS`, `INIT_CODE_HASH`,
   `COINGECKO_PLATFORMS`, `COINGECKO_GAS_TOKEN_IDS` and `chains`.
 - The functions that read them: `getChainById`, `isFakeWETH`, `wrappedToken`, `wrappedAmount` and `Pair.getAddress`.
-  Code that covers every chain sdk-types knows, not one deployment's (a list of all gas tokens, say), reads the chain
-  catalogue instead of `chains`, `getChainById`, `GAS_TOKEN` and `WETH`: `ChainCatalogue.shipped().chains()`, each
-  chain's `gasToken` and `wrappedGasToken`.
 - The router and fee collector tables: `ONCHAIN_SWAP_ROUTERS`, `ONCHAIN_ZERO_FEE_SWAP_ROUTERS`, `MULTICALL_ROUTER_V2`,
   `LEGACY_FEE_COLLECTOR_ADDRESSES` and `LEGACY_ZERO_FEE_COLLECTOR_ADDRESSES`. Their getters are deprecated too:
   `getOnchainSwapRouter`, `getOnchainZeroFeeSwapRouter`, `getLegacyFeeCollector` and `getApprovableMetaRouter`.

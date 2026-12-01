@@ -49,6 +49,12 @@ describe('a token knows its chain', () => {
         expect(usdc.chain).toBe(plain)
     })
 
+    it("and takes the chain's id, when built on one without a chain id", () => {
+        const usdc = new Token(ethereum, { address: USDC.address, decimals: 6, symbol: 'USDC' })
+        expect(usdc.chainId).toBe(ethereum.id)
+        expect(usdc.equals(new Token(ethereum, USDC))).toBe(true)
+    })
+
     it('maybe not, when built without one (deprecated)', () => {
         const usdc = new Token(USDC)
         expectTypeOf(usdc).toEqualTypeOf<Token>()

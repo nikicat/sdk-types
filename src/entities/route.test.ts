@@ -10,7 +10,7 @@ import { Route } from './route'
 import { Token } from './token'
 
 const eth = new Chain(chainData(ChainId.ETH_MAINNET))
-const [a, b, c] = hardhatAddresses.map((address) => new Token(eth, { chainId: eth.id, address, decimals: 18 }))
+const [a, b, c] = hardhatAddresses.map((address) => new Token(eth, { address, decimals: 18 }))
 const pairOf = (x: Token, y: Token) =>
     new Pair(new TokenAmount(x, '1000000'), new TokenAmount(y, '1000000'), eth.pairAddress(x, y))
 const [ab, bc] = [pairOf(a, b), pairOf(b, c)]

@@ -1,16 +1,17 @@
 import type { ChainId } from '../constants'
 import { SdkError } from '../errors'
+import { once } from '../utils'
 import type { Chain } from './chain'
 import { ChainCatalogue } from './chainCatalogue'
 
-const all = (): Chain[] => ChainCatalogue.shipped().chains()
+const all = once(() => ChainCatalogue.shipped().chains())
 const readOnly = (): never => {
     throw new SdkError('The deprecated `chains` is read-only')
 }
 
 /**
  * Every chain sdk-types knows, in the order of CHAIN_DATA. Errors when a caller writes to it.
- * @deprecated Take the chain from a Deployment (`deployment.findChain(id)`), or from the catalogue of every known chain
+ * @deprecated Take the chains from a deployment (`deployment.chains()`), or from the catalogue of every known chain
  * (`ChainCatalogue.shipped().chains()`).
  */
 export const chains: Chain[] = new Proxy([] as Chain[], {
@@ -24,7 +25,7 @@ export const chains: Chain[] = new Proxy([] as Chain[], {
 })
 
 /**
- * @deprecated Take the chain from a Deployment (`deployment.findChain(id)`), or from the catalogue of every known chain
+ * @deprecated Take the chain from a deployment (`deployment.findChain(id)`), or from the catalogue of every known chain
  * (`ChainCatalogue.shipped().findChain(id)`).
  */
 export const getChainById = (chainId: ChainId | undefined): Chain | undefined =>

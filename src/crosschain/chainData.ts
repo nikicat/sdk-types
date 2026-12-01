@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { ChainId, type Icons } from '../constants'
+import { SdkError } from '../errors'
 import {
     type ChainData,
     type ChainDataInput,
@@ -2482,6 +2483,6 @@ const byId = new Map(CHAIN_DATA.map((data) => [data.id, data]))
 /** Returns the CHAIN_DATA entry of the given chain. Errors when sdk-types has no data for that chain. */
 export function chainData(chainId: ChainId): ChainData {
     const found = byId.get(chainId)
-    if (!found) throw new Error(`sdk-types has no data of chain ${chainId}`)
+    if (!found) throw new SdkError(`sdk-types has no data of chain ${chainId}`)
     return found
 }

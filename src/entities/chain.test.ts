@@ -118,7 +118,7 @@ describe('Chain', () => {
     it('makes its tokens with itself as their chain', () => {
         expect(chain.gasToken.chain).toBe(chain)
         expect(usd.chain).toBeUndefined() // built without a chain, on a chain the global list does not know
-        const own = new Token(chain, { chainId: LOCAL, address: usdAddress, decimals: 6 })
+        const own = new Token(chain, { address: usdAddress, decimals: 6 })
         expect(own.chain).toBe(chain)
         expect(own.equals(usd)).toBe(true)
         expect(JSON.stringify(own)).not.toContain('Hardhat')

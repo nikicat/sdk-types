@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ChainId } from '../constants'
 import { CHAIN_DATA } from '../crosschain/chainData'
@@ -30,9 +30,16 @@ describe('ChainCatalogue', () => {
     it('finds a chain by id, and errors or gives undefined for an unknown one', () => {
         expect(catalogue.chain(ChainId.ETH_MAINNET).name).toBe('Ethereum')
         expect(catalogue.findChain(ChainId.ETH_MAINNET)).toBe(catalogue.chain(ChainId.ETH_MAINNET))
-        const unknown = 999_999_999 as ChainId
-        expect(catalogue.findChain(unknown)).toBeUndefined()
-        expect(() => catalogue.chain(unknown)).toThrow(SdkError)
+        const own = new ChainCatalogue([localChainData()])
+        expect(own.findChain(ChainId.ETH_MAINNET)).toBeUndefined()
+        expect(() => own.chain(ChainId.ETH_MAINNET)).toThrow(SdkError)
+    })
+
+    it('is read by the deprecated chains as one copy, not a copy per element', () => {
+        const copies = vi.spyOn(ChainCatalogue.prototype, 'chains')
+        for (const chain of chains) expect(chain).toBeDefined()
+        expect(copies.mock.calls.length).toBeLessThanOrEqual(1)
+        copies.mockRestore()
     })
 
     it('is what the deprecated tables read', () => {
@@ -47,6 +54,9 @@ describe('ChainCatalogue', () => {
     it("builds a catalogue of one's own data", () => {
         const own = new ChainCatalogue([localChainData()])
         expect(own.chains().map((chain) => chain.id)).toEqual([localChainData().id])
-        expect(own.findChain(ChainId.ETH_MAINNET)).toBeUndefined()
+    })
+
+    it('errors when two of its chains have one id', () => {
+        expect(() => new ChainCatalogue([localChainData(), localChainData()])).toThrow(SdkError)
     })
 })

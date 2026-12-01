@@ -2,34 +2,39 @@ import type { ChainId } from '../constants'
 import { CHAIN_DATA } from '../crosschain/chainData'
 import type { ChainData } from '../crosschain/types'
 import { SdkError } from '../errors'
+import { once } from '../utils'
 import { Chain } from './chain'
 
 /**
- * Every chain whose data sdk-types has, as `Chain`s: partner chains and testnets included, whether a deployment lists
- * them or not. A deployment's own chains are its `DeployedChain`s (`deployment.chain(id)`); the catalogue is for code
- * that covers every known chain, such as a list of all gas tokens.
+ * Plain chains by id, without a deployment's setup. Code that covers every chain sdk-types knows reads the shipped
+ * catalogue, and code that works with one deployment reads that deployment's chains (README, "Deployments and chains
+ * (0.1.0)"; svc-symbiosis-api task cxhbd, Decisions).
  */
 export class ChainCatalogue {
-    static #shipped: ChainCatalogue | undefined
+    // Built on first use: this module, chain.ts and token.ts import each other, so Chain is not yet defined while
+    // this module loads.
+    static readonly #shipped = once(() => new ChainCatalogue(CHAIN_DATA))
 
     readonly #chains: readonly Chain[]
     readonly #byId: ReadonlyMap<ChainId, Chain>
 
+    /** Errors when two of the chains have one id. */
     public constructor(data: readonly ChainData[]) {
         this.#chains = data.map((chainData) => new Chain(chainData))
-        this.#byId = new Map(this.#chains.map((chain) => [chain.id, chain]))
+        const byId = Map.groupBy(this.#chains, (chain) => chain.id)
+        const repeated = [...byId].filter(([, chains]) => chains.length > 1).map(([id]) => id)
+        if (repeated.length > 0) {
+            throw new SdkError(`The catalogue lists chain ${repeated.join(', ')} more than once`)
+        }
+        this.#byId = new Map([...byId].map(([id, [chain]]) => [id, chain]))
     }
 
-    /**
-     * The catalogue of CHAIN_DATA. Built on first use, not when the module loads, because the modules that read it are in
-     * an import cycle with Chain and Token.
-     */
+    /** Returns the catalogue of every chain in CHAIN_DATA, the same one on every call. */
     public static shipped(): ChainCatalogue {
-        ChainCatalogue.#shipped ??= new ChainCatalogue(CHAIN_DATA)
-        return ChainCatalogue.#shipped
+        return ChainCatalogue.#shipped()
     }
 
-    /** The catalogue's chains, in the order of its data. */
+    /** Returns the catalogue's chains, in the order of its data. */
     public chains(): Chain[] {
         return [...this.#chains]
     }
@@ -37,7 +42,7 @@ export class ChainCatalogue {
     /** Returns the chain of `chainId`. Errors when the catalogue has no such chain. */
     public chain(chainId: ChainId): Chain {
         const chain = this.findChain(chainId)
-        if (!chain) throw new SdkError(`Chain ${chainId} is not known to sdk-types`)
+        if (!chain) throw new SdkError(`The catalogue has no chain ${chainId}`)
         return chain
     }
 

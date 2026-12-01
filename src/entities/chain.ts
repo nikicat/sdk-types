@@ -43,10 +43,8 @@ export class Chain {
         this.explorer = data.explorer
         this.icons = data.icons
         this.kind = data.kind
-        this.gasToken = new Token(this, { ...data.gasToken, chainId: this.id })
-        this.#tokens = new Map(
-            knownTokenData(data).map((token) => [token.address, new Token(this, { ...token, chainId: this.id })])
-        )
+        this.gasToken = new Token(this, data.gasToken)
+        this.#tokens = new Map(knownTokenData(data).map((token) => [token.address, new Token(this, token)]))
         this.wrappedGasToken = data.wrappedGasToken && this.token(data.wrappedGasToken.address)
         this.pairAddressOf = pairAddressesOf(data)
     }

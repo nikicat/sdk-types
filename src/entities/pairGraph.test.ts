@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { parseEvmAddress } from '../addresses'
 import { InsufficientInputAmountError, InsufficientReservesError } from '../errors'
-import { hardhatAddresses, LOCAL, localChainData } from '../testing/localChain.fixture'
+import { hardhatAddresses, localChainData } from '../testing/localChain.fixture'
 import { Chain } from './chain'
 import { TokenAmount } from './fractions'
 import { Pair } from './pair'
@@ -12,9 +12,9 @@ import { Token } from './token'
 const [, usdAddress, daiAddress, btcAddress] = hardhatAddresses
 const chain = new Chain(localChainData())
 const weth = chain.wrappedGasToken!
-const usd = new Token(chain, { chainId: LOCAL, address: usdAddress, decimals: 6, symbol: 'USD' })
-const dai = new Token(chain, { chainId: LOCAL, address: daiAddress, decimals: 18, symbol: 'DAI' })
-const btc = new Token(chain, { chainId: LOCAL, address: btcAddress, decimals: 8, symbol: 'BTC' })
+const usd = new Token(chain, { address: usdAddress, decimals: 6, symbol: 'USD' })
+const dai = new Token(chain, { address: daiAddress, decimals: 18, symbol: 'DAI' })
+const btc = new Token(chain, { address: btcAddress, decimals: 8, symbol: 'BTC' })
 const amount = (token: Token, raw: string) => new TokenAmount(token, raw)
 const pair = (a: TokenAmount, b: TokenAmount, n: number) =>
     new Pair(a, b, parseEvmAddress(`0x${n.toString(16).padStart(40, '0')}`))
