@@ -25,6 +25,7 @@
         "dist"
     ],
     "scripts": {
+        "prepare": "npm run build",
         "build": "rm -rf dist/esm && tsc && fix-esm-import-path dist/esm",
         "prepublishOnly": "npm run lint && npm run build",
         "typecheck": "tsc --noEmit && tsc -p scripts/tsconfig.json",
