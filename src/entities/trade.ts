@@ -91,26 +91,28 @@ export function wrappedToken(token: Token): Token {
     return token.isNative ? WETH[token.chainId] : token
 }
 
-/** A trade's price impact, split into the pools' fee and the rest. */
-export interface PriceBreakdown {
+/** A trade's price impact, split into the pools' fee and the rest. `T` is the type of the trade's tokens (Trade). */
+export interface PriceBreakdown<T extends Token = Token> {
     /**
      * The price impact of the constant product formula alone (x * y = k), without the fee. It is negative for a loss,
      * the opposite sign of Trade.priceImpact.
      */
     priceImpactWithoutFee: Percent
     /** The fee the trade pays the liquidity providers, in the input token. */
-    realizedLPFee: TokenAmount
+    realizedLPFee: TokenAmount<T>
 }
 
 /**
  * Represents a trade executed against a list of pairs.
  * Does not account for slippage, i.e. trades that front run this trade and move the price.
+ * `T` is the type of the caller's input and output tokens, which the trade's amounts keep, even for the gas token that
+ * the pairs hold as its wrapped token.
  */
-export class Trade {
+export class Trade<T extends Token = Token> {
     /**
      * The route of the trade, i.e. which pairs the trade goes through.
      */
-    public readonly route: Route
+    public readonly route: Route<T>
     /**
      * The type of the trade, either exact in or exact out.
      */
@@ -118,11 +120,11 @@ export class Trade {
     /**
      * The input amount for the trade assuming no slippage.
      */
-    public readonly inputAmount: TokenAmount
+    public readonly inputAmount: TokenAmount<T>
     /**
      * The output amount for the trade assuming no slippage.
      */
-    public readonly outputAmount: TokenAmount
+    public readonly outputAmount: TokenAmount<T>
     /**
      * The price expressed in terms of output amount/input amount.
      */
@@ -141,7 +143,7 @@ export class Trade {
      * @param route route of the exact in trade
      * @param amountIn the amount being passed in
      */
-    public static exactIn(route: Route, amountIn: TokenAmount): Trade {
+    public static exactIn<T extends Token>(route: Route<T>, amountIn: TokenAmount<T>): Trade<T> {
         return new Trade(route, amountIn, TradeType.EXACT_INPUT)
     }
 
@@ -150,11 +152,11 @@ export class Trade {
      * @param route route of the exact out trade
      * @param amountOut the amount returned by the trade
      */
-    public static exactOut(route: Route, amountOut: TokenAmount): Trade {
+    public static exactOut<T extends Token>(route: Route<T>, amountOut: TokenAmount<T>): Trade<T> {
         return new Trade(route, amountOut, TradeType.EXACT_OUTPUT)
     }
 
-    public constructor(route: Route, amount: TokenAmount, tradeType: TradeType) {
+    public constructor(route: Route<T>, amount: TokenAmount<T>, tradeType: TradeType) {
         const amounts: TokenAmount[] = new Array(route.path.length)
         const nextPairs: Pair[] = new Array(route.pairs.length)
         if (tradeType === TradeType.EXACT_INPUT) {
@@ -198,7 +200,7 @@ export class Trade {
      * Get the minimum amount that must be received from this trade for the given slippage tolerance
      * @param slippageTolerance tolerance of unfavorable slippage from the execution price of this trade
      */
-    public minimumAmountOut(slippageTolerance: Percent): TokenAmount {
+    public minimumAmountOut(slippageTolerance: Percent): TokenAmount<T> {
         invariant(!slippageTolerance.lessThan(ZERO), 'SLIPPAGE_TOLERANCE')
         if (this.tradeType === TradeType.EXACT_OUTPUT) {
             return this.outputAmount
@@ -215,7 +217,7 @@ export class Trade {
      * Get the maximum amount in that can be spent via this trade for the given slippage tolerance
      * @param slippageTolerance tolerance of unfavorable slippage from the execution price of this trade
      */
-    public maximumAmountIn(slippageTolerance: Percent): TokenAmount {
+    public maximumAmountIn(slippageTolerance: Percent): TokenAmount<T> {
         invariant(!slippageTolerance.lessThan(ZERO), 'SLIPPAGE_TOLERANCE')
         if (this.tradeType === TradeType.EXACT_INPUT) {
             return this.inputAmount
@@ -231,7 +233,7 @@ export class Trade {
      * Returns the trade's price impact split into the fee and the rest. `feePerHop` is the fee of each hop, by default
      * the one the pairs charge (Pair.fee).
      */
-    public priceBreakdown(feePerHop: Percent = Pair.fee): PriceBreakdown {
+    public priceBreakdown(feePerHop: Percent = Pair.fee): PriceBreakdown<T> {
         const oneHundredPercent = basisPointsToPercent(10000)
         const inputFractionAfterFee = oneHundredPercent.subtract(feePerHop)
 

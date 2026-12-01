@@ -1,13 +1,17 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import { parseEvmAddress } from '../addresses'
+import { ChainId } from '../constants'
+import { Deployment, type DeployedChain } from '../crosschain/deployment'
 import { InsufficientInputAmountError, InsufficientReservesError } from '../errors'
 import { hardhatAddresses, localChainData } from '../testing/localChain.fixture'
 import { Chain } from './chain'
-import { TokenAmount } from './fractions'
+import { Percent, TokenAmount } from './fractions'
 import { Pair } from './pair'
-import { PairGraph } from './pairGraph'
+import { type BestTrades, PairGraph } from './pairGraph'
+import { Route } from './route'
 import { Token } from './token'
+import { Trade } from './trade'
 
 const [, usdAddress, daiAddress, btcAddress] = hardhatAddresses
 const chain = new Chain(localChainData())
@@ -60,6 +64,83 @@ describe('PairGraph', () => {
         const empty = new PairGraph(chain, [pair(amount(dai, '0'), amount(usd, '1000000'), 8)])
         expect(empty.bestTradesExactIn(amount(dai, '1'), usd)).toEqual({ trades: [], errors: [] })
         expect(empty.bestTradesExactOut(dai, amount(usd, '1'))).toEqual({ trades: [], errors: [] })
+    })
+})
+
+// The types are checked by tsc; each test also checks the value they describe.
+describe("a PairGraph's trades keep their tokens' type", () => {
+    const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
+    const usdc = new Token(ethereum, { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 })
+    const wethUsdc = pair(
+        new TokenAmount(ethereum.wrappedGasToken!, '1000000000000000000000'),
+        new TokenAmount(usdc, '3000000000000'),
+        9
+    )
+    const deployed = new PairGraph(ethereum, [wethUsdc])
+
+    it('on a deployed chain, from and to its gas token', () => {
+        const [exactIn] = deployed.bestTradesExactIn(
+            new TokenAmount(ethereum.gasToken, '1000000000000000000'),
+            usdc
+        ).trades
+        expectTypeOf(exactIn).toEqualTypeOf<Trade<Token<DeployedChain>>>()
+        expectTypeOf(exactIn.outputAmount).toEqualTypeOf<TokenAmount<Token<DeployedChain>>>()
+        expectTypeOf(exactIn.minimumAmountOut(new Percent('1', '100'))).toEqualTypeOf<
+            TokenAmount<Token<DeployedChain>>
+        >()
+        expectTypeOf(exactIn.route.input).toEqualTypeOf<Token<DeployedChain>>()
+        expect(exactIn.inputAmount.token).toBe(ethereum.gasToken)
+        expect(exactIn.outputAmount.token).toBe(usdc)
+
+        const [exactOut] = deployed.bestTradesExactOut(
+            usdc,
+            new TokenAmount(ethereum.gasToken, '1000000000000000')
+        ).trades
+        expectTypeOf(exactOut.outputAmount).toEqualTypeOf<TokenAmount<Token<DeployedChain>>>()
+        expectTypeOf(exactOut.maximumAmountIn(new Percent('1', '100'))).toEqualTypeOf<
+            TokenAmount<Token<DeployedChain>>
+        >()
+        // the caller's gas token, not the wrapped token that the pair holds
+        expect(exactOut.outputAmount.token).toBe(ethereum.gasToken)
+        expect(exactOut.route.path).toEqual([usdc, ethereum.wrappedGasToken])
+    })
+
+    it("of a deployment's token, as the type that both tokens are", () => {
+        const deployedUsdc = ethereum.tokens().find((token) => token.equals(usdc))!
+        const [trade] = deployed.bestTradesExactIn(new TokenAmount(deployedUsdc, '1000000'), ethereum.gasToken).trades
+        expectTypeOf(trade.inputAmount).toEqualTypeOf<TokenAmount<Token<DeployedChain>>>()
+        expect(trade.inputAmount.token).toBe(deployedUsdc)
+        expect(trade.outputAmount.token).toBe(ethereum.gasToken)
+    })
+
+    it("on a plain chain, as the chain's tokens", () => {
+        const [trade] = graph.bestTradesExactIn(new TokenAmount(chain.gasToken, '1000000000000000000'), usd).trades
+        expectTypeOf(trade.outputAmount).toEqualTypeOf<TokenAmount<Token<Chain>>>()
+        expectTypeOf(trade.minimumAmountOut(new Percent('1', '100'))).toEqualTypeOf<TokenAmount<Token<Chain>>>()
+        expect(trade.outputAmount.token).toBe(usd)
+    })
+
+    it('as plain tokens, through the deprecated Trade.bestTradeExactIn/Out', () => {
+        const exactIn = Trade.bestTradeExactIn(
+            [wethUsdc],
+            new TokenAmount(ethereum.gasToken, '1000000000000000000'),
+            usdc
+        )
+        expectTypeOf(exactIn).toEqualTypeOf<BestTrades>()
+        expectTypeOf(exactIn.trades[0].outputAmount).toEqualTypeOf<TokenAmount>()
+        expect(exactIn.trades[0].outputAmount.token).toBe(usdc)
+        const exactOut = Trade.bestTradeExactOut([wethUsdc], usdc, new TokenAmount(ethereum.gasToken, '1000'))
+        expectTypeOf(exactOut).toEqualTypeOf<Trade[]>()
+        expect(exactOut[0].outputAmount.token).toBe(ethereum.gasToken)
+    })
+
+    it('as plain tokens, for plain tokens, through the deprecated new Route(pairs, input, output)', () => {
+        const route = new Route([wethUsdc], ethereum.gasToken as Token, usdc as Token)
+        expectTypeOf(route).toEqualTypeOf<Route>()
+        expectTypeOf(
+            Trade.exactIn(route, new TokenAmount(ethereum.gasToken, '1000000000000000000'))
+        ).toEqualTypeOf<Trade>()
+        expect(route.chain.id).toBe(ChainId.ETH_MAINNET)
     })
 })
 

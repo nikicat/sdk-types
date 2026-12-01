@@ -21,6 +21,7 @@ cache's tokens and pools. Objects are built from this data. `Deployment.named(na
 test's local chains, or one with a consumer's own RPCs, limits or other overrides. The deployment's chains carry the
 behaviour that used to read global tables, such as `chain.pairAddress(a, b)`. A `PairGraph` finds the best trades
 through Uniswap V2 pairs: `new PairGraph(chain, pairs).bestTradesExactIn(amountIn, tokenOut)`, or `bestTradesExactOut`.
+Its trades keep the type of the tokens they are given, such as `Token<DeployedChain>`, in their amounts and route ends.
 A token carries its chain (`new Token(chain, data)`, `token.chain`), so it finds its own wrapped token without a global
 table: `token.wrapped`, and `amount.wrapped` for an amount.
 A token on a deployment's chain is a `TokenOnDeployedChain`, whose `chain.config` holds the deployment's setup, and

@@ -25,17 +25,20 @@ function isSwapError(error: unknown): error is SwapError {
     return swapErrors.some((swapError) => error instanceof swapError)
 }
 
-interface TradeSearch {
-    input: Token
-    output: Token
-    exact: TokenAmount
+interface TradeSearch<T extends Token> {
+    input: T
+    output: T
+    exact: TokenAmount<T>
     type: TradeType
 }
 
-/** The best trades a search found, and why the amount could not start through some pairs. */
-export interface BestTrades {
+/**
+ * The best trades a search found, and why the amount could not start through some pairs. `T` is the type of the
+ * searched tokens, which the trades keep (Trade).
+ */
+export interface BestTrades<T extends Token = Token> {
     /** Best first, as tradeComparator ranks them. */
-    trades: Trade[]
+    trades: Trade<T>[]
     /**
      * The error of each pair that holds the exact amount's token and has both reserves, but cannot swap the amount.
      * That token is the input of an exact-in search and the output of an exact-out one.
@@ -57,7 +60,11 @@ export class PairGraph {
     }
 
     /** Returns the best trades from the exact `amountIn` to `tokenOut`. */
-    public bestTradesExactIn(amountIn: TokenAmount, tokenOut: Token, options: BestTradeOptions = {}): BestTrades {
+    public bestTradesExactIn<T extends Token>(
+        amountIn: TokenAmount<T>,
+        tokenOut: T,
+        options: BestTradeOptions = {}
+    ): BestTrades<T> {
         return this.bestTrades(
             { input: amountIn.token, output: tokenOut, exact: amountIn, type: TradeType.EXACT_INPUT },
             options
@@ -65,29 +72,42 @@ export class PairGraph {
     }
 
     /** Returns the best trades from `tokenIn` to the exact `amountOut`. */
-    public bestTradesExactOut(tokenIn: Token, amountOut: TokenAmount, options: BestTradeOptions = {}): BestTrades {
+    public bestTradesExactOut<T extends Token>(
+        tokenIn: T,
+        amountOut: TokenAmount<T>,
+        options: BestTradeOptions = {}
+    ): BestTrades<T> {
         return this.bestTrades(
             { input: tokenIn, output: amountOut.token, exact: amountOut, type: TradeType.EXACT_OUTPUT },
             options
         )
     }
 
-    private bestTrades(search: TradeSearch, { maxNumResults = 3, maxHops = 3 }: BestTradeOptions): BestTrades {
+    private bestTrades<T extends Token>(
+        search: TradeSearch<T>,
+        { maxNumResults = 3, maxHops = 3 }: BestTradeOptions
+    ): BestTrades<T> {
         invariant(maxHops > 0, 'MAX_HOPS')
         invariant(maxNumResults > 0, 'MAX_NUM_RESULTS')
         const { input, output } = search
-        const trade = (route: Route) => tryTrade(route, search)
         const routes = Array.from(
             paths(this.pairs, input.wrapped, output.wrapped, maxHops),
             (path) => new Route(this.chain, path, input, output)
         )
         return {
-            trades: bestOf(routes.map(trade).filter(isTrade), maxNumResults, tradeComparator),
-            errors: this.firstHops(search).map(trade).filter(isSwapError),
+            trades: bestOf(
+                routes.map((route) => tryTrade(route, search)).filter(isTrade),
+                maxNumResults,
+                tradeComparator
+            ),
+            errors: this.firstHops(search)
+                .map((route) => tryTrade(route, search))
+                .filter(isSwapError),
         }
     }
 
-    private firstHops({ input, output, exact, type }: TradeSearch): Route[] {
+    // A first hop ends at a pair's token, so its route is of plain tokens.
+    private firstHops({ input, output, exact, type }: TradeSearch<Token>): Route[] {
         const token = exact.token.wrapped
         return this.pairs
             .filter((pair) => pair.canSwap(token))
@@ -115,7 +135,7 @@ function* paths(pairs: readonly Pair[], from: Token, to: Token, hops: number): G
 }
 
 // The trade along `route`, or the error when a pair on it cannot take the amount.
-function tryTrade(route: Route, { exact, type }: TradeSearch): Trade | SwapError {
+function tryTrade<T extends Token>(route: Route<T>, { exact, type }: TradeSearch<T>): Trade<T> | SwapError {
     try {
         return new Trade(route, exact, type)
     } catch (error) {
@@ -124,6 +144,6 @@ function tryTrade(route: Route, { exact, type }: TradeSearch): Trade | SwapError
     }
 }
 
-function isTrade(tried: Trade | SwapError): tried is Trade {
+function isTrade<T extends Token>(tried: Trade<T> | SwapError): tried is Trade<T> {
     return tried instanceof Trade
 }
