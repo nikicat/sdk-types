@@ -23,6 +23,8 @@ behaviour that used to read global tables, such as `chain.pairAddress(a, b)`. A 
 through Uniswap V2 pairs: `new PairGraph(chain, pairs).bestTradesExactIn(amountIn, tokenOut)`, or `bestTradesExactOut`.
 A token carries its chain (`new Token(chain, data)`, `token.chain`), so it finds its own wrapped token without a global
 table: `token.wrapped`, and `amount.wrapped` for an amount.
+A token on a deployment's chain is a `TokenOnDeployedChain`, whose `chain.config` holds the deployment's setup, and
+`AmountOnDeployedChain` is an amount of one.
 
 A deployment's tokens (`DeployedToken`, `SyntheticToken`) and omni pools (`OmniPool`) are objects linked to each other.
 A token holds its synthetics, and a synthetic holds its original. A token does not refer to its pool, so the deployment

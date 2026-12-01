@@ -23,7 +23,13 @@ export { getAddress } from '@ethersproject/address'
 export { formatBytes32String } from '@ethersproject/strings'
 export * from './crypto/tronAddress'
 export { Symbiosis } from './crosschain/symbiosis'
-export { ConfigCache, DeployedChain, Deployment } from './crosschain/deployment'
+export {
+    type AmountOnDeployedChain,
+    ConfigCache,
+    DeployedChain,
+    Deployment,
+    type TokenOnDeployedChain,
+} from './crosschain/deployment'
 export { DeployedToken, OmniPool, SyntheticToken } from './crosschain/deployedToken'
 export { CHAIN_DATA, chainData } from './crosschain/chainData'
 export {

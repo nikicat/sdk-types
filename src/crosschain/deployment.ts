@@ -1,7 +1,7 @@
 import { ZodError } from 'zod'
 
 import type { ChainId } from '../constants'
-import { Chain, Token } from '../entities'
+import { Chain, Token, TokenAmount } from '../entities'
 import { chainAddressOf } from '../addresses'
 import { SdkError } from '../errors'
 import { buildInDependencyOrder, chainEntries } from '../utils'
@@ -83,6 +83,15 @@ export class DeployedChain extends Chain {
         return this.#tokensByAddress.get(token.address)?.find((other) => other.chainFromId === token.chainFromId)
     }
 }
+
+/**
+ * A token on one of a deployment's chains, so `token.chain.config` holds the deployment's setup there. Unlike a
+ * DeployedToken, it need not be one of the deployment's tokens.
+ */
+export type TokenOnDeployedChain = Token<DeployedChain>
+
+/** An amount of a token on one of a deployment's chains. */
+export type AmountOnDeployedChain = TokenAmount<TokenOnDeployedChain>
 
 /**
  * One Symbiosis deployment's chains, tokens and omni pools as objects. The deployment's data stays plain, and the

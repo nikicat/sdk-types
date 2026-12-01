@@ -35,7 +35,7 @@ export type TokenOnChainConstructor = Omit<TokenConstructor, 'chainId'> & { chai
 
 /**
  * A fungible token on its chain. `C` says what is known of the chain. A token built on a chain
- * (`new Token(chain, params)`) is a `Token<Chain>` or a `Token<DeployedChain>`, and its `chain` is always set. A plain
+ * (`new Token(chain, params)`) is a `Token<Chain>` or a `TokenOnDeployedChain`, and its `chain` is always set. A plain
  * `Token` is any token (svc-symbiosis-api task rdyrn, step 2d).
  */
 export class Token<C extends Chain | undefined = Chain | undefined> {
