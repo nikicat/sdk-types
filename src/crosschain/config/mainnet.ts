@@ -302,7 +302,7 @@ export const config: Config = {
                 'https://bsc-mainnet.public.blastapi.io',
             ],
             filterBlockOffset: 900,
-            partnerFeeCollector: '0xc6a2C8D42086B13A577e1c300663451Ae405b767',
+            // partnerFeeCollector: '0xc6a2C8D42086B13A577e1c300663451Ae405b767',
             stables: [
                 {
                     name: 'USD Coin',
@@ -1212,7 +1212,7 @@ export const config: Config = {
             rpc: 'https://rpc.mainnet.rootstock.io/ssy5IlJXJwBpbhr6p5IOaNW2NJFb29-M',
             spareRpcs: ['https://public-node.rsk.co', 'https://rootstock.drpc.org', 'https://mycrypto.rsk.co'],
             filterBlockOffset: 90,
-            partnerFeeCollector: '0xbbA322c98601b707cFfb98092010e0b95d538bB7',
+            // partnerFeeCollector: '0xbbA322c98601b707cFfb98092010e0b95d538bB7',
             stables: [
                 {
                     name: 'USD₮0',
@@ -2094,7 +2094,7 @@ export const config: Config = {
             rpc: 'https://rpc.mainnet.citrea.xyz',
             spareRpcs: [],
             filterBlockOffset: 450,
-            partnerFeeCollector: '0xca506793A420E901BbCa8066be5661E3C52c84c2',
+            // partnerFeeCollector: '0xca506793A420E901BbCa8066be5661E3C52c84c2',
             stables: [],
             router: '0x0000000000000000000000000000000000000000',
             dexFee: 0,
