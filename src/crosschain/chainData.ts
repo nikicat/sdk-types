@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
-import { ChainId, type Icons } from '../constants'
+import { ChainId } from '../constants'
 import { SdkError } from '../errors'
+import { cmcIcon, icon } from '../icons'
 import {
     type ChainData,
     type ChainDataInput,
@@ -11,14 +12,6 @@ import {
 } from './types'
 
 const SIS_ICON = 'https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592'
-
-function icon(url: string): Icons {
-    return { small: url, large: url }
-}
-
-function cmcIcon(coinMarketCapId: number): Icons {
-    return icon(`https://s2.coinmarketcap.com/static/img/coins/128x128/${coinMarketCapId}.png`)
-}
 
 type TokenMetadataInput = Omit<TokenDataInput, 'address'>
 

@@ -4,6 +4,7 @@ export { JSBI }
 
 export { ChainId, MINIMUM_LIQUIDITY, Rounding, TradeType, ZERO } from './constants'
 export type { BigintIsh, Icons } from './constants'
+export { cmcIcon, icon } from './icons'
 
 export * from './errors'
 export { validateAndParseAddress } from './addresses'

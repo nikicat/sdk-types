@@ -5,6 +5,7 @@ import type { EvmAddress } from './types'
 import { Token, WETH } from '../entities'
 import type { Chain } from '../entities/chain'
 import { ChainCatalogue } from '../entities/chainCatalogue'
+import { cmcIcon } from '../icons'
 import { chainEntries } from '../utils'
 
 /**
@@ -204,10 +205,7 @@ const CF_SOL_USDC_TOKEN = new Token(ChainCatalogue.shipped().chain(ChainId.SOLAN
     symbol: 'USDC',
     address: SOLANA_USDC_PLACEHOLDER_ADDRESS,
     decimals: 6,
-    icons: {
-        large: `https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png`,
-        small: `https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png`,
-    },
+    icons: cmcIcon(3408),
     attributes: {
         solana: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
     },
