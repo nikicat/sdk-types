@@ -94,16 +94,20 @@ export class OmniPool implements OmniPoolConfig {
     public readonly oracle: EvmAddress
     public readonly generalPurpose: boolean
     public readonly coinGeckoId: OmniPoolCoinGeckoId
+    /** The chain the pool's contract is on. */
+    public readonly chain: DeployedChain
     readonly #info: OmniPoolInfo
     // Each token's index in the pool contract.
     readonly #indexes = new Map<DeployedToken, OmniPoolTokenIndex>()
 
-    /** @internal Built by its Deployment. */
+    /** @internal Built by its Deployment, on the chain of `config.chainId`. */
     public constructor(
+        chain: DeployedChain,
         config: OmniPoolConfig,
         id: OmniPoolId,
         tokens: { index: OmniPoolTokenIndex; token: DeployedToken }[]
     ) {
+        this.chain = chain
         this.chainId = config.chainId
         this.address = config.address
         this.oracle = config.oracle

@@ -26,7 +26,7 @@ table: `token.wrapped`, and `amount.wrapped` for an amount.
 
 A deployment's tokens (`DeployedToken`, `SyntheticToken`) and omni pools (`OmniPool`) are objects linked to each other.
 A token holds its synthetics, and a synthetic holds its original. A token does not refer to its pool, so the deployment
-finds the pool: `deployment.omniPoolOf(token)`. The class docs in `crosschain/deployedToken.ts` describe their members,
+finds the pool: `deployment.omniPoolOf(token)`. A pool holds its chain (`pool.chain`, a `DeployedChain`). The class docs in `crosschain/deployedToken.ts` describe their members,
 such as `OmniPool.transitTokens(chainId)` and `transitToken(chainId)`.
 
 The objects give the data and the relations between them. A rule that only some consumers need stays with those

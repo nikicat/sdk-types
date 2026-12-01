@@ -200,6 +200,11 @@ describe('Deployment', () => {
         expect(cache.getRepresentation(sUsdc, ChainId.BSC_MAINNET)).toBeUndefined()
     })
 
+    it("gives each pool the deployment's chain of its chainId", () => {
+        const deployment = Deployment.named('mainnet')
+        for (const pool of deployment.omniPools()) expect(pool.chain).toBe(deployment.chain(pool.chainId))
+    })
+
     it('gives each pool its tokens, their indexes and its transit tokens, as the deprecated lookups do', () => {
         const deployment = Deployment.named('mainnet')
         const symbiosis = new Symbiosis('mainnet', 'test')

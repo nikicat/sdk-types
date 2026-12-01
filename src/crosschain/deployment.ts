@@ -167,7 +167,7 @@ export class Deployment {
     // the pool's chain, as DeployedChain finds a token.
     private buildPools(entries: OmniPoolEntry[]): OmniPool[] {
         return entries.map(({ tokens: poolTokens, ...poolConfig }, i) => {
-            this.configuredChain(`Omni pool ${poolConfig.address}`, poolConfig.chainId)
+            const chain = this.configuredChain(`Omni pool ${poolConfig.address}`, poolConfig.chainId)
             const members = poolTokens.map(({ index, address }, j) => {
                 const token = this.#tokens.find(
                     (candidate) => candidate.chainId === poolConfig.chainId && candidate.address === address
@@ -180,7 +180,7 @@ export class Deployment {
                 }
                 return { index, token }
             })
-            return new OmniPool(poolConfig, omniPoolIdSchema.parse(i), members)
+            return new OmniPool(chain, poolConfig, omniPoolIdSchema.parse(i), members)
         })
     }
 
