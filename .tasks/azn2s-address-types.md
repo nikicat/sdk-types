@@ -16,6 +16,9 @@ are banned outside the parsers, and svc-symbiosis-api builds on them.
 
 ## Decisions
 
+- Solana (2026-12-01): svc-symbiosis-api's Changelly keys (its commit for task Trdyrn's step 2e) brand a
+  `SolanaAddress` (`parseSolanaAddress`: a 32-byte key in canonical base58) and parse `token.solAddress` and
+  `token.tonAddress` where it needs them, since both are `string` here. The brand moves here with the other kinds.
 - Branded strings (user, 2026-11-27): `EvmAddress = Brand<`0x${string}`, 'evm'>`, and so on for each kind. They cost
   nothing at runtime and stay strings for JSON, ABI encoding and logs. A check with TypeScript 5.9 showed that the
   compiler rejects comparing two kinds (TS2367), assigning a literal or a template-typed string without parsing, and

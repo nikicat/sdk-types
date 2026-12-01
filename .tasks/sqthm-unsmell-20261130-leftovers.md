@@ -23,6 +23,9 @@ decisions and patches are in `.git/unsmell/20261130-141623/` (local only); the i
   (`SwapLimitOf<A>`) and `min`/`max` raw integer amounts. svc-symbiosis-api builds limits and passes them through
   `overrideConfig.limits`, so it moves with the type. Tgaqz6 holds the string-typed fields in general.
 
+- **`PriceImpactCounterParams.poolConfig` holds an `OmniPool`** (svc-symbiosis-api, 2026-12-01): every pool the API
+  passes is the deployment's, so the field is `pool: OmniPool`, as the API's own fields became in its step 2e.
+
 ## Code
 
 - **`Price.fromRoute` rebuilds each pair's price by hand** (b5-20, src/entities/fractions/price.ts) with the token0
