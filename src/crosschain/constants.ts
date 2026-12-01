@@ -3,7 +3,7 @@ import { ChainId } from '../constants'
 import { CHAIN_DATA } from './chainData'
 import type { EvmAddress } from './types'
 import { GAS_TOKEN, Token, WETH } from '../entities'
-import { requireChainById } from '../entities/chainList'
+import { ChainCatalogue } from '../entities/chainCatalogue'
 import { chainEntries } from '../utils'
 
 /**
@@ -182,7 +182,7 @@ export interface ChainFlipConfig {
 
 // Solana's USDC is not in the chain's data. The address is a placeholder; the token's Solana address is
 // attributes.solana.
-const CF_SOL_USDC_TOKEN = new Token(requireChainById(ChainId.SOLANA_MAINNET), {
+const CF_SOL_USDC_TOKEN = new Token(ChainCatalogue.shipped().chain(ChainId.SOLANA_MAINNET), {
     name: 'USDC',
     symbol: 'USDC',
     address: '0x0000000000000000000000000000000000000003',
@@ -199,7 +199,7 @@ const CF_SOL_USDC_TOKEN = new Token(requireChainById(ChainId.SOLANA_MAINNET), {
 
 /** Returns the chain's token at `address` from the chain's data. */
 function chainToken(chainId: ChainId, address: EvmAddressText): Token {
-    return requireChainById(chainId).token(parseEvmAddress(address))
+    return ChainCatalogue.shipped().chain(chainId).token(parseEvmAddress(address))
 }
 
 /** Returns the chain's USDC from its data, named "USDC" as 0.0.x named it. The data names it "USD Coin". */

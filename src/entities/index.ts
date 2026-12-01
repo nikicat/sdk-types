@@ -1,4 +1,5 @@
 export * from './chain'
+export { ChainCatalogue } from './chainCatalogue'
 export { chains, getChainById } from './chainList'
 export * from './fractions'
 export * from './gasToken'

@@ -193,7 +193,8 @@ export function isTronToken(token: Token): boolean {
 /**
  * Checks whether a chain sdk-types knows has no wrapped gas token (its WETH entry is a placeholder). False for a chain
  * it does not know.
- * @deprecated Use the chain's `wrappedGasToken`, which is undefined on a chain without one.
+ * @deprecated Use the chain's `wrappedGasToken` (a deployment's chain, or `ChainCatalogue.shipped().findChain(id)`),
+ * which is undefined on a chain without one.
  */
 export function isFakeWETH(chainId: ChainId): boolean {
     const chain = getChainById(chainId)
@@ -202,7 +203,8 @@ export function isFakeWETH(chainId: ChainId): boolean {
 
 /**
  * On a chain without a wrapped gas token, the entry is a placeholder token with no address and no decimals.
- * @deprecated Use the chain's `wrappedGasToken` (Chain) instead.
+ * @deprecated Use the chain's `wrappedGasToken`: a deployment's chain's, or for every known chain the catalogue's
+ * (`ChainCatalogue.shipped().chains()`).
  */
 export const WETH = chainTable(
     (chain) => chain.wrappedGasToken ?? new Token(chain, { chainId: chain.id, address: '', decimals: 0 })

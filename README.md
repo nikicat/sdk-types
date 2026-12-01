@@ -4,7 +4,7 @@ Web3-light shared layer for Symbiosis — the **types, configs, and entities** u
 
 ## Layout (`src/`)
 
-- **`entities/`** — core value objects: `Token`, `TokenAmount`, `Chain`, `Pair`, `Route`, `Trade`, plus the `fractions/` math (`Fraction`, `Percent`, `Price`).
+- **`entities/`** — core value objects: `Token`, `TokenAmount`, `Chain`, `ChainCatalogue` (every chain sdk-types knows), `Pair`, `Route`, `Trade`, plus the `fractions/` math (`Fraction`, `Percent`, `Price`).
 - **`crosschain/config/`** — per-environment configs (`mainnet` / `testnet` / `dev` / `beta`) and their cached pool/token data.
 - **`crosschain/chainData.ts`** — each chain's own data, the same in every deployment (`CHAIN_DATA`; `chainData(id)` for one).
 - **`crosschain/deployment.ts`** — `Deployment` and `DeployedChain`.
@@ -28,6 +28,11 @@ A deployment's tokens (`DeployedToken`, `SyntheticToken`) and omni pools (`OmniP
 A token holds its synthetics, and a synthetic holds its original. A token does not refer to its pool, so the deployment
 finds the pool: `deployment.omniPoolOf(token)`. A pool holds its chain (`pool.chain`, a `DeployedChain`). The class docs in `crosschain/deployedToken.ts` describe their members,
 such as `OmniPool.transitTokens(chainId)` and `transitToken(chainId)`.
+
+Every chain sdk-types knows, partner chains and testnets included, is in the chain catalogue:
+`ChainCatalogue.shipped()` gives `chains()`, `chain(id)` and `findChain(id)`, built from `CHAIN_DATA`. A deployment's
+chains are its own (`deployment.chain(id)`, a `DeployedChain` with its `config`); the catalogue's are plain `Chain`s, for
+code that covers every known chain rather than one deployment.
 
 The objects give the data and the relations between them. A rule that only some consumers need stays with those
 consumers. A deployment's chain (`DeployedChain`) carries the deployment's setup as `config` (`chain.config.dexFee`,
@@ -104,6 +109,9 @@ replacement. These are deprecated:
 - The global tables: `WETH`, `WETH_ONLY`, `GAS_TOKEN`, `MULTICALL_ADDRESSES`, `FACTORY_ADDRESS`, `INIT_CODE_HASH`,
   `COINGECKO_PLATFORMS`, `COINGECKO_GAS_TOKEN_IDS` and `chains`.
 - The functions that read them: `getChainById`, `isFakeWETH`, `wrappedToken`, `wrappedAmount` and `Pair.getAddress`.
+  Code that covers every chain sdk-types knows, not one deployment's (a list of all gas tokens, say), reads the chain
+  catalogue instead of `chains`, `getChainById`, `GAS_TOKEN` and `WETH`: `ChainCatalogue.shipped().chains()`, each
+  chain's `gasToken` and `wrappedGasToken`.
 - The router and fee collector tables: `ONCHAIN_SWAP_ROUTERS`, `ONCHAIN_ZERO_FEE_SWAP_ROUTERS`, `MULTICALL_ROUTER_V2`,
   `LEGACY_FEE_COLLECTOR_ADDRESSES` and `LEGACY_ZERO_FEE_COLLECTOR_ADDRESSES`. Their getters are deprecated too:
   `getOnchainSwapRouter`, `getOnchainZeroFeeSwapRouter`, `getLegacyFeeCollector` and `getApprovableMetaRouter`.

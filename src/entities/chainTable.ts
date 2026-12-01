@@ -1,7 +1,7 @@
 import type { ChainId } from '../constants'
 import { CHAIN_DATA } from '../crosschain/chainData'
 import type { Chain } from './chain'
-import { requireChainById } from './chainList'
+import { ChainCatalogue } from './chainCatalogue'
 
 /**
  * Returns a table by chain id of what `read` gives for each chain sdk-types knows. An entry is computed when it is
@@ -12,7 +12,7 @@ export function chainTable<T>(read: (chain: Chain) => T): Record<ChainId, T> {
     for (const { id } of CHAIN_DATA) {
         Object.defineProperty(table, id, {
             get() {
-                const value = read(requireChainById(id))
+                const value = read(ChainCatalogue.shipped().chain(id))
                 Object.defineProperty(table, id, { value, enumerable: true })
                 return value
             },
