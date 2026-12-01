@@ -107,6 +107,16 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
         return ((this.isNative && this.#chain?.wrappedGasToken) || this) as Token<C>
     }
 
+    /**
+     * Returns the chain's gas token when this token is the chain's wrapped gas token (the reverse of `wrapped`).
+     * Otherwise it is the token itself.
+     */
+    public get unwrapped(): Token<C> {
+        const chain = this.#chain
+        // As in `wrapped`: the chain builds its gas token on itself.
+        return (chain?.wrappedGasToken?.equals(this) ? chain.gasToken : this) as Token<C>
+    }
+
     /** Returns true if the two tokens have the same chain id and address. */
     public equals(other: Token): boolean {
         if (this === other) {

@@ -25,6 +25,12 @@ export class TokenAmount<T extends Token = Token> extends Fraction {
         return token === this.token ? this : new TokenAmount(token, this.raw)
     }
 
+    /** Returns this amount in the token's unwrapped form (Token.unwrapped). */
+    public get unwrapped(): TokenAmount<T['unwrapped']> {
+        const token = this.token.unwrapped
+        return token === this.token ? this : new TokenAmount(token, this.raw)
+    }
+
     public toString(): string {
         return `${this.toFixed()} ${this.token}`
     }

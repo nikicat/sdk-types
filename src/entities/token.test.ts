@@ -34,6 +34,12 @@ describe('a token knows its chain', () => {
         expect(ethereum.gasToken.chain).toBe(ethereum)
         expect(ethereum.wrappedGasToken?.chain).toBe(ethereum)
         expect(weth.token).toBe(ethereum.wrappedGasToken)
+        const eth = weth.unwrapped
+        expectTypeOf(eth.token.chain).toEqualTypeOf<DeployedChain>()
+        expect(eth.token).toBe(ethereum.gasToken)
+        expect(eth.raw.toString()).toBe(weth.raw.toString())
+        const other = ethereum.tokens().find((token) => token !== ethereum.wrappedGasToken)
+        expect(other?.unwrapped).toBe(other)
     })
 
     it("as a deployment's token", () => {
