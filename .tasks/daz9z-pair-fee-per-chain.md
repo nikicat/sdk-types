@@ -20,6 +20,8 @@ same fee.
 - Found in the review of 0.1.0 (symbiosis-finance/sdk-types#31, 2026-11-30). 0.1.0 keeps one owner of the fee:
   `Trade.priceBreakdown()` takes `Pair.fee`, and the deprecated `computeTradePriceBreakdown(trade, dexFee)` keeps
   0.0.69's `dexFee || 30`.
+- svc-symbiosis-api's task Th75nt is the same bug seen from the API, and `Pair`'s class doc points to it. Whichever
+  closes first carries the decision of where the fee lives.
 
 ## State
 

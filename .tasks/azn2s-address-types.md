@@ -1,5 +1,6 @@
 ---
-status: todo
+status: blocked
+deps: [T540ny, Tvevwv, Tk5q30, Tggqzt, Tf1fhd]
 tags: [addresses, types]
 ---
 
@@ -8,11 +9,9 @@ tags: [addresses, types]
 ## Goal
 
 Every address kind is a type that holds one canonical form, so that comparing two addresses with `===` is always right
-and an address that was not parsed cannot reach code that needs one. Today `EvmAddress` is only `` `0x${string}` ``: it
-admits lowercase and wrongly checksummed values (ChainData's lowercase multicalls, the casts in sdk-types and the API),
-and `TronAddress`, `TonAddress` and the rest are plain or template strings. Done when each address kind is a branded
-type with one parser as its only constructor, the data and the config cache are parsed into those types, casts to them
-are banned outside the parsers, and svc-symbiosis-api builds on them.
+and an address that was not parsed cannot reach code that needs one. Done when each address kind is a branded type
+with one parser as its only constructor, the data and the config cache are parsed into those types, casts to them are
+banned outside the parsers, and svc-symbiosis-api builds on them.
 
 ## Decisions
 
@@ -33,42 +32,19 @@ are banned outside the parsers, and svc-symbiosis-api builds on them.
 - Data literals stay plain and are branded when parsed (user, 2026-11-27, option 1): a deployment's data is written
   with `` `0x${string}` `` strings, and one zod schema per data type parses it whole when the `Deployment` or `Chain`
   is built, giving the written type (`z.input`) and the branded type code reads (`z.output`). Rejected: an `evm('0x…')`
-  helper at each of the data's literals, which rewrites hundreds of lines. This also does gaqz6's "ChainData is not
-  parsed".
+  helper at each of the data's literals, which rewrites hundreds of lines.
 - The piecemeal fixes that the unsmell run of 2026-11-27 proposed for `string`-typed address helpers are done here
-  instead, in the final shape (user, 2026-11-27).
+  instead, in the final shape (user, 2026-11-27). The run's findings are in
+  `.git/unsmell/20261127-125751/findings/sweep-1.yaml` (local only).
 
 ## State
 
-The EVM type is done in e9f6c49 (2026-11-27): `src/addresses.ts` (the brand, `EvmAddressText`, the parsers,
-`evmAddressSchema`, `withChainChecksum` for a chain's own checksum in data), zod schemas in src/crosschain/types.ts giving
-`…Input` (written) and the parsed types, `CHAIN_DATA` and `new Deployment` parsing once, `Chain.formatAddress`, and
-ESLint banning casts outside src/addresses.ts. Shipped data is the same, except 76 ChainData multicall/factory values
-that are now EIP-55. svc-symbiosis-api has 46 new type errors against it (literals typed EvmAddress in tests,
-comparisons with `AddressZero`, sentinel literals as TokenAddress), listed in the run's notes. Open: zod drops field
-docs from the published `.d.ts`, which grows to about 1,900 lines.
+The EVM kind is done: e9f6c49 brands `EvmAddress` (src/addresses.ts: the brand, `EvmAddressText`, `parseEvmAddress`,
+`evmAddressSchema`, `withChainChecksum`), parses `CHAIN_DATA` and `new Deployment`'s data once, adds
+`Chain.formatAddress`, and has ESLint ban casts outside src/addresses.ts; 0a2217f makes data refuse an EVM address
+without a checksum. The design is in README ("Addresses"). The EVM sweep findings are fixed: pairAddresses.ts has no
+casts, and the EVM check lives once, in src/addresses.ts. The published `.d.ts` keeps its field docs: the data types
+are written by hand and the schemas `satisfies` them (dist/esm/crosschain/types.d.ts, 790 lines at 8d1dba4).
 
-Found by that run's sweep (`.git/unsmell/20261127-125751/findings/sweep-1.yaml`, local only; ids below):
-
-- **Bugs in `tronAddressToEvm`** (src/crypto/tronAddress.ts), both reproduced: it does not check the 0x41 version byte,
-  so a Bitcoin address `1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa` gives `0062e9…8f18`, 42 hex digits without `0x`
-  (sweep1-2); its `0x` check has the `i` flag, so `0X…` comes back unchanged (sweep1-3). Only the API's coingecko code
-  calls sdk-types' copy; the API's other Tron callers use its own TronWeb copy (chainUtils/tron.ts:97).
-- **`string`-typed address helpers**: `tronAddressToEvm` returns `string` (sweep1-1); `Token.tonAddress` and
-  `attributes.ton` hold TON addresses (sweep1-8); `contract_address` and `owner_address` in src/crosschain/tronTypes.ts
-  are Tron addresses (sweep1-9). Their parameters that take raw text stay `string` (sweep1-7).
-- **The EVM-address check written three times**: the regex in src/crypto/tronAddress.ts:21 and
-  src/crosschain/config/cache/types.ts:17, `isHexString(address, 20)` in src/utils.ts (sweep1-3, sweep1-4).
-- **Casts beside `parseEvmAddress`**: `getAddress(x) as EvmAddress` at src/entities/pairAddresses.ts:28 and 52 and
-  src/crosschain/config/cache/types.ts:18; an uncast `getAddress` at pairAddresses.ts:27, so `tokens` is a `string[]`;
-  and a cast of `getEvmCreate2Address` at pairAddresses.ts:41 (sweep1-5).
-- **tronAddress.ts's comments**: a false one ("hexlify … used in pair.ts"), history narration, and a copy of the empty
-  address fact that `TokenAddress` owns (sweep1-6); the file and its test are not formatted by .prettierrc (sweep1-14).
-
-## Next
-
-Write the design into README ("Deployments and chains"): the branded types, their parsers, the conversions between
-kinds, and what is banned. Then the EVM type first: `EvmAddress` branded, `parseEvmAddress`/`chain.parseAddress` its
-constructors, ChainData and the config cache parsed into it, the casts replaced, a lint rule against casts to the
-brands; then Tron (`parseTronAddress`, fixing both bugs), TON, BTC and Solana. Check web-app, explorer-private,
-intent-solver and tron-bridge-app against the build, as for 0.1.0's other breaks.
+Left, one subtask each: Tron (T540ny), TON (Tvevwv), BTC (Tk5q30), Solana (Tggqzt), and checking the other consumers
+against the branded `EvmAddress` (Tf1fhd).
