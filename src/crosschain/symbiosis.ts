@@ -1,55 +1,39 @@
 import type { ChainId } from '../constants'
-import type { Chain } from '../entities'
-import { chains, Token, wrappedToken } from '../entities'
-import { formatBytes32String } from '@ethersproject/strings'
+import type { Chain, Token } from '../entities'
 import { NoTransitTokenError, SdkError } from '../errors'
+import { formatBytes32String } from '@ethersproject/strings'
 import { Cache } from './cache'
-import { ConfigCache } from './config/cache/cache'
+import { CHAIN_DATA } from './chainData'
+import type { ConfigName } from './config'
+import { ConfigCache, Deployment, parsedPoolConfig } from './deployment'
+import type { OmniPool } from './deployedToken'
 import type { Id, OmniPoolInfo, TokenInfo } from './config/cache/types'
-import { config as beta } from './config/beta'
-import { config as dev } from './config/dev'
-import { config as mainnet } from './config/mainnet'
-import { config as testnet } from './config/testnet'
-import type { ChainConfig, Config, ConfigName, EvmAddress, OmniPoolConfig, OverrideConfig } from './types'
+import type { ChainConfig, Config, ConfigInput, EvmAddress, OmniPoolConfigInput, OverrideConfig } from './types'
 
-export type { ConfigName } from './types'
+export type TransitCombination = { transitTokenIn: Token; transitTokenOut: Token }
 
 /**
- * Lightweight Symbiosis client: holds config + cache + clientId and exposes pure lookups only.
- * Routing, swapping, contracts, providers and tracking live in the api, not here.
+ * @deprecated Use a Deployment instead: `Deployment.named(configName)`, or `new Deployment(config, cacheData)` for a
+ * config of one's own (README, "Deployments and chains (0.1.0)").
  */
 export class Symbiosis {
     public readonly configName: ConfigName
-    public readonly config: Config
     public readonly cache: Cache
     public readonly configCache: ConfigCache
     public readonly clientId: string
+    public readonly deployment: Deployment
 
     public constructor(configName: ConfigName, clientId: string, overrideConfig?: OverrideConfig) {
         this.configName = configName
+        let config: ConfigInput
         if (overrideConfig?.config) {
-            this.config = overrideConfig.config
+            config = overrideConfig.config
         } else {
-            if (configName === 'mainnet') {
-                this.config = structuredClone(mainnet)
-            } else if (configName === 'testnet') {
-                this.config = structuredClone(testnet)
-            } else if (configName === 'dev') {
-                this.config = structuredClone(dev)
-            } else if (configName === 'beta') {
-                this.config = structuredClone(beta)
-            } else {
-                throw new SdkError('Unknown config name')
-            }
-
-            // restore Token objects after structuredClone
-            this.config.btcConfigs = this.config.btcConfigs.map((btcConfig) => {
-                return { ...btcConfig, btc: new Token(btcConfig.btc) }
-            })
+            config = structuredClone(Deployment.named(configName).config)
 
             if (overrideConfig?.chains) {
                 const { chains: overrideChains } = overrideConfig
-                this.config.chains = this.config.chains.map((chainConfig) => {
+                config.chains = config.chains.map((chainConfig) => {
                     const found = overrideChains.find((i) => i.id === chainConfig.id)
                     if (found) {
                         chainConfig.rpc = found.rpc
@@ -61,39 +45,44 @@ export class Symbiosis {
                     return chainConfig
                 })
             }
-            if (overrideConfig?.limits) this.config.limits = overrideConfig.limits
-            if (overrideConfig?.advisor) this.config.advisor = overrideConfig.advisor
-            if (overrideConfig?.solver) this.config.solver = overrideConfig.solver
-            if (overrideConfig?.perpbot) this.config.perpbot = overrideConfig.perpbot
-            if (overrideConfig?.btcConfigs) this.config.btcConfigs = overrideConfig.btcConfigs
+            if (overrideConfig?.limits) config.limits = overrideConfig.limits
+            if (overrideConfig?.advisor) config.advisor = overrideConfig.advisor
+            if (overrideConfig?.solver) config.solver = overrideConfig.solver
+            if (overrideConfig?.perpbot) config.perpbot = overrideConfig.perpbot
+            if (overrideConfig?.btcConfigs) config.btcConfigs = overrideConfig.btcConfigs
         }
 
         this.cache = overrideConfig?.cache || new Cache()
-        this.configCache = new ConfigCache(overrideConfig?.configCache || configName)
+        this.deployment = new Deployment(config, overrideConfig?.configCache ?? Deployment.named(configName).cacheData)
+        this.configCache = new ConfigCache(this.deployment)
         this.clientId = formatBytes32String(clientId)
     }
 
+    public get config(): Config {
+        return this.deployment.config
+    }
+
     public getBtcConfig(btc: Token) {
-        const config = this.config.btcConfigs.find((i) => i.btc.equals(btc))
+        const config = this.config.btcConfigs.find(
+            (btcConfig) => btcConfig.btc.chainId === btc.chainId && btcConfig.btc.address === btc.address
+        )
         if (!config) {
             throw new SdkError('BTC config not found')
         }
         return config
     }
 
+    /**
+     * Returns the deployment's chains in the order of CHAIN_DATA, followed by any chain that CHAIN_DATA does not list.
+     */
     public chains(): Chain[] {
-        const ids = this.config.chains.map((i) => i.id)
-        return chains.filter((chain) => ids.includes(chain.id))
+        const listed = CHAIN_DATA.flatMap((data) => this.deployment.findChain(data.id) ?? [])
+        const seen = new Set<Chain>(listed)
+        return [...listed, ...this.deployment.chains().filter((chain) => !seen.has(chain))]
     }
 
     public chainConfig(chainId: ChainId): ChainConfig {
-        const config = this.config.chains.find((item) => {
-            return item.id === chainId
-        })
-        if (!config) {
-            throw new SdkError(`Could not config by given chainId: ${chainId}`)
-        }
-        return config
+        return this.deployment.chain(chainId).config
     }
 
     public dexFee(chainId: ChainId): number {
@@ -109,20 +98,19 @@ export class Symbiosis {
     }
 
     public findToken(address: string, chainId: ChainId, chainFromId?: ChainId): Token | undefined {
-        return this.tokens().find((token) => {
-            const condition = token.address.toLowerCase() === address.toLowerCase() && token.chainId === chainId
-
-            if (chainFromId === undefined) return condition
-
-            return condition && token.chainFromId === chainFromId
-        })
+        return this.tokens().find(
+            (token) =>
+                token.chainId === chainId &&
+                token.address.toLowerCase() === address.toLowerCase() &&
+                (chainFromId === undefined || token.chainFromId === chainFromId)
+        )
     }
 
     public getRepresentation(token: Token, chainId: ChainId): Token | undefined {
         return this.configCache.getRepresentation(token, chainId)
     }
 
-    public getOmniPoolByConfig(config: OmniPoolConfig): OmniPoolInfo | undefined {
+    public getOmniPoolByConfig(config: OmniPoolConfigInput): OmniPoolInfo | undefined {
         return this.configCache.getOmniPoolByConfig(config)
     }
 
@@ -130,11 +118,11 @@ export class Symbiosis {
         return this.configCache.getOmniPoolByToken(token)
     }
 
-    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfig): Token[] {
+    public getOmniPoolTokens(omniPoolConfig: OmniPoolConfigInput): Token[] {
         return this.configCache.getOmniPoolTokens(omniPoolConfig)
     }
 
-    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfig, token: Token): number {
+    public getOmniPoolTokenIndex(omniPoolConfig: OmniPoolConfigInput, token: Token): number {
         return this.configCache.getOmniPoolTokenIndex(omniPoolConfig, token)
     }
 
@@ -142,49 +130,28 @@ export class Symbiosis {
         return this.configCache.getTokenInfoById(tokenId)
     }
 
-    public transitTokens(chainId: ChainId, omniPoolConfig: OmniPoolConfig): Token[] {
-        const pool = this.configCache.getOmniPoolByConfig(omniPoolConfig)
-        if (!pool) {
-            throw new SdkError(`Cannot find omniPool for chainId ${omniPoolConfig.chainId}`)
-        }
-
-        const tokens = this.configCache.tokens().filter((token) => {
-            return token.chainId === chainId && !token.deprecated && !token.isSynthetic
-        })
-
-        return tokens.filter((token) => {
-            const tokenPool = this.getOmniPoolByToken(token)
-            return pool.id === tokenPool?.id
-        })
+    /**
+     * Returns the tokens that can transit into the pool from the given chain, as `OmniPool.transitTokens` does, in the
+     * order of the chain's tokens. Errors with NoTransitTokenError when the deployment has no such pool.
+     */
+    public transitTokens(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token[] {
+        const transit = new Set<Token>(transitPool(this.deployment, omniPoolConfig).transitTokens(chainId))
+        return transitableTokens(this.deployment, chainId).filter((token) => transit.has(token))
     }
 
-    public transitToken(chainId: ChainId, omniPoolConfig: OmniPoolConfig): Token {
-        const pool = this.configCache.getOmniPoolByConfig(omniPoolConfig)
-        if (!pool) {
-            throw new NoTransitTokenError(`Cannot find omniPool ${pool}`)
-        }
-        const tokens = this.configCache.tokens().filter((token) => {
-            return token.chainId === chainId && !token.deprecated && !token.isSynthetic
-        })
+    /**
+     * Returns the first of `transitTokens`, except on the pool's own chain. There it returns the chain's first token
+     * that can transit, whatever pool that token trades in, as 0.0.69 did and `OmniPool.transitToken(chainId)` does
+     * not. Errors with NoTransitTokenError when the deployment has no such pool or no such token.
+     */
+    public transitToken(chainId: ChainId, omniPoolConfig: OmniPoolConfigInput): Token {
+        const pool = transitPool(this.deployment, omniPoolConfig)
+        const tokens =
+            chainId === pool.chainId ? transitableTokens(this.deployment, chainId) : this.transitTokens(chainId, pool)
         if (tokens.length === 0) {
-            throw new NoTransitTokenError(`Cannot find token for chain ${chainId}`)
+            throw new NoTransitTokenError(`Cannot find transitToken for chain ${chainId}. Pool: ${pool.address}`)
         }
-
-        // if the token is from the manager chain (token's chainIs equals to pool chainId)
-        if (chainId === pool.chainId) {
-            return tokens[0]
-        }
-
-        // find the FIRST suitable token from the token list
-        // e.g., the first token has priority
-        const transitToken = tokens.find((token) => {
-            return this.getOmniPoolByToken(token)?.id === pool.id
-        })
-
-        if (!transitToken) {
-            throw new NoTransitTokenError(`Cannot find transitToken for chain ${chainId}. Pool: ${pool.id}`)
-        }
-        return transitToken
+        return tokens[0]
     }
 
     public getTransitCombinations({
@@ -194,46 +161,40 @@ export class Symbiosis {
         disableSrcChainRouting,
         disableDstChainRouting,
     }: {
-        poolConfig: OmniPoolConfig
+        poolConfig: OmniPoolConfigInput
         tokenIn: Token
         tokenOut: Token
         disableSrcChainRouting?: boolean
         disableDstChainRouting?: boolean
-    }) {
-        const transitTokensIn = this.transitTokens(tokenIn.chainId, poolConfig)
-        const transitTokensOut = this.transitTokens(tokenOut.chainId, poolConfig)
-
-        const combinations: { transitTokenIn: Token; transitTokenOut: Token }[] = []
-
-        transitTokensIn.forEach((transitTokenIn) => {
-            transitTokensOut.forEach((transitTokenOut) => {
-                if (transitTokenIn.equals(transitTokenOut)) {
-                    return
-                }
-                if (disableSrcChainRouting) {
-                    if (!transitTokenIn.equals(wrappedToken(tokenIn))) {
-                        return
-                    }
-                }
-                if (disableDstChainRouting) {
-                    if (!transitTokenOut.equals(wrappedToken(tokenOut))) {
-                        return
-                    }
-                }
-                combinations.push({ transitTokenIn, transitTokenOut })
-            })
-        })
-
-        return combinations
+    }): TransitCombination[] {
+        const ins = this.transitTokens(tokenIn.chainId, poolConfig)
+        const outs = this.transitTokens(tokenOut.chainId, poolConfig)
+        return ins.flatMap((transitTokenIn) =>
+            outs
+                .filter(
+                    (transitTokenOut) =>
+                        !transitTokenIn.equals(transitTokenOut) &&
+                        (!disableSrcChainRouting || transitTokenIn.equals(tokenIn.wrapped)) &&
+                        (!disableDstChainRouting || transitTokenOut.equals(tokenOut.wrapped))
+                )
+                .map((transitTokenOut) => ({ transitTokenIn, transitTokenOut }))
+        )
     }
 
     getRevertableAddress(chainId: ChainId): EvmAddress {
-        const address = this.config.revertableAddress[chainId]
-
-        if (address) {
-            return address
-        }
-
-        return this.config.revertableAddress.default
+        return this.config.revertableAddress[chainId] ?? this.config.revertableAddress.default
     }
+}
+
+// The helpers are not members, so that a 0.0.x consumer can extend a Symbiosis with Object.assign under any name.
+
+function transitPool(deployment: Deployment, config: OmniPoolConfigInput): OmniPool {
+    const pool = deployment.findOmniPool(parsedPoolConfig(config))
+    if (!pool) throw new NoTransitTokenError(`Cannot find omniPool ${config.address} on chain ${config.chainId}`)
+    return pool
+}
+
+function transitableTokens(deployment: Deployment, chainId: ChainId): Token[] {
+    const tokens = deployment.findChain(chainId)?.tokens() ?? []
+    return tokens.filter((token) => token.canTransit)
 }

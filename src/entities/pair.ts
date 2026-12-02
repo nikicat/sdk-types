@@ -1,20 +1,16 @@
 import JSBI from 'jsbi'
 import invariant from 'tiny-invariant'
 
-import type { EvmAddress, NonEmptyAddress } from '..'
+import type { EvmAddress } from '..'
 import type { BigintIsh } from '../constants'
-import { _1000, _997, ChainId, FACTORY_ADDRESS, FIVE, INIT_CODE_HASH, MINIMUM_LIQUIDITY, ONE, ZERO } from '../constants'
-import { isTronChainId } from '../constants'
-import { getAddress, getCreate2Address as getEvmCreate2Address } from '@ethersproject/address'
-import { concat, hexDataSlice } from '@ethersproject/bytes'
-import { keccak256 as kekKeccak256 } from '@ethersproject/keccak256'
-import { keccak256, pack } from '@ethersproject/solidity'
-import type { BytesLike } from '../crosschain/types'
+import { _1000, _997, ChainId, FIVE, MINIMUM_LIQUIDITY, ONE, ZERO } from '../constants'
 import { InsufficientInputAmountError, InsufficientReservesError } from '../errors'
 import { parseBigintIsh, sqrt } from '../utils'
-import { Price, TokenAmount } from './fractions'
+import { Percent, Price, TokenAmount } from './fractions'
+import type { Chain } from './chain'
 import { Token } from './token'
 
+/** @deprecated Nothing in the package uses it any more, and it has no replacement. */
 export class MapWithDefault<K, V> extends Map<K, V> {
     #default: () => V
     get(key: K): V {
@@ -30,86 +26,75 @@ export class MapWithDefault<K, V> extends Map<K, V> {
     }
 }
 
-export const PAIR_ADDRESS_CACHE = new MapWithDefault<NonEmptyAddress, Map<NonEmptyAddress, EvmAddress>>(() => new Map())
-
-// TODO replace with onchain call to Factory.getPair method
-export function getZkCreate2Address(from: EvmAddress, salt: BytesLike, initCodeHash: BytesLike): EvmAddress {
-    const MAP: Record<EvmAddress, Record<string, EvmAddress>> = {
-        '0x50704Ac00064be03CEEd817f41E0Aa61F52ef4DC': {
-            '0x10dac1b69a0ef99baf5786f77bf0aab84749fd564007f4fad53a9395afa06d6a':
-                '0x20eDB5049461c9a6F490671742824c9F9aD05eD8', // H2 (USDC,wzkCRO)
-            '0xdaa80bb10d1689abf76a659ce2e4b2c7e859fca2d05933a3d81c3636c0ef62f0':
-                '0x006022eb9de7869e84f021605Ae23bE6C7D2d952', // H2 (USDC,vUSD)
-            '0x91965e804433f989e92a043ea20a588fec7c4ca4ce64a380d6215f3992eadbb6':
-                '0xA61947027caDbe9505d2a40E73EB21CB957e2daD', // H2 (wzkCRO,vUSD)
-        },
-    }
-    try {
-        return MAP[from][salt as string]
-    } catch {
-        throw new Error(`Unknown zk pair with initCodeHash: ${initCodeHash}`)
-    }
+/** Returns the chain of the given token (Token.chain). Errors when it is undefined. */
+function requiredChainOf(token: Token): Chain {
+    const { chain } = token
+    invariant(chain, 'CHAIN')
+    return chain
 }
 
-// TRON CREATE2 — pure @ethersproject (no tronweb): keccak256(0x41 ‖ from ‖ salt ‖ initCodeHash)[12:].
-function getTronCreate2Address(from: EvmAddress, salt: BytesLike, initCodeHash: BytesLike): EvmAddress {
-    return getAddress(
-        hexDataSlice(kekKeccak256(concat(['0x41', getAddress(from), salt, initCodeHash])), 12)
-    ) as EvmAddress
+/** The result of a swap through a pair. */
+export interface PairSwap {
+    /** The amount out for getOutputAmount, or the amount in for getInputAmount. */
+    amount: TokenAmount
+    pairAfter: Pair
 }
 
+/**
+ * A Uniswap V2 pair at fixed reserves. It never changes, and a swap returns the pair after it. Every swap pays Uniswap
+ * V2's 0.3% fee, whatever its DEX charges (svc-symbiosis-api task Th75nt).
+ */
 export class Pair {
+    /** The fee of each swap through a pair (Pair). */
+    public static readonly fee = new Percent(JSBI.subtract(_1000, _997), _1000)
+
+    /** The pair's LP token. Its address is the pair contract's address. */
     public readonly liquidityToken: Token
     private readonly tokenAmounts: [TokenAmount, TokenAmount]
+    private readonly address: EvmAddress
 
+    /** @deprecated Use the chain's `pairAddress(tokenA, tokenB)` (Chain) instead. */
     public static getAddress(tokenA: Token, tokenB: Token): EvmAddress {
-        const tokens = tokenA.sortsBefore(tokenB) ? [tokenA, tokenB] : [tokenB, tokenA] // does safety checks
-
-        const chainId = tokens[0].chainId
-        const address0 = tokens[0].address as NonEmptyAddress
-        const address1 = tokens[1].address as NonEmptyAddress
-
-        const types: string[] = ['address', 'address']
-        const params: (string | boolean)[] = [address0, address1]
-
-        if (PAIR_ADDRESS_CACHE.get(address0).get(address1) === undefined) {
-            let getCreate2Address = getEvmCreate2Address as (
-                from: EvmAddress,
-                salt: BytesLike,
-                initCodeHash: BytesLike
-            ) => EvmAddress
-
-            if (isTronChainId(chainId)) {
-                getCreate2Address = getTronCreate2Address
-            } else if (chainId === ChainId.CRONOS_ZK_MAINNET) {
-                getCreate2Address = getZkCreate2Address
-            }
-
-            PAIR_ADDRESS_CACHE.get(address0).set(
-                address1,
-                getCreate2Address(
-                    FACTORY_ADDRESS[chainId],
-                    keccak256(['bytes'], [pack(types, params)]),
-                    INIT_CODE_HASH[chainId]
-                )
-            )
-        }
-
-        return PAIR_ADDRESS_CACHE.get(address0).get(address1) as EvmAddress
+        return requiredChainOf(tokenA).pairAddress(tokenA, tokenB)
     }
 
-    public constructor(tokenAmountA: TokenAmount, tokenAmountB: TokenAmount) {
-        const tokenAmounts = tokenAmountA.token.sortsBefore(tokenAmountB.token) // does safety checks
-            ? [tokenAmountA, tokenAmountB]
-            : [tokenAmountB, tokenAmountA]
-        this.liquidityToken = new Token({
+    /**
+     * @internal Returns the chain of the given pairs' tokens (Token.chain). Errors when there are no pairs, or when
+     * that chain is undefined.
+     */
+    public static chainOf(pairs: readonly Pair[]): Chain {
+        invariant(pairs.length > 0, 'PAIRS')
+        return requiredChainOf(pairs[0].token0)
+    }
+
+    /** @internal Errors when one of the given pairs is not on the given chain. */
+    public static assertAllOn(chain: Chain, pairs: readonly Pair[]): void {
+        invariant(
+            pairs.every((pair) => pair.chainId === chain.id),
+            'CHAIN_IDS'
+        )
+    }
+
+    /** @param address The pair's address, such as its chain's `pairAddress(tokenA, tokenB)`. */
+    public constructor(tokenAmountA: TokenAmount, tokenAmountB: TokenAmount, address: EvmAddress)
+    /**
+     * @deprecated Pass the pair's address (`chain.pairAddress(tokenA, tokenB)`). Without it, the address comes from the
+     * tokens' chain (Token.chain), and the constructor errors when that chain is undefined.
+     */
+    public constructor(tokenAmountA: TokenAmount, tokenAmountB: TokenAmount)
+    public constructor(tokenAmountA: TokenAmount, tokenAmountB: TokenAmount, address?: EvmAddress) {
+        const tokenAmounts = Token.sorted(tokenAmountA, tokenAmountB)
+        this.address = address ?? Pair.getAddress(tokenAmounts[0].token, tokenAmounts[1].token)
+        const lpToken = {
             chainId: tokenAmounts[0].token.chainId,
-            address: Pair.getAddress(tokenAmounts[0].token, tokenAmounts[1].token),
+            address: this.address,
             decimals: 18,
             symbol: 'UNI-V2',
             name: 'Uniswap V2',
-        })
-        this.tokenAmounts = tokenAmounts as [TokenAmount, TokenAmount]
+        }
+        const chain = tokenAmounts[0].token.chain
+        this.liquidityToken = chain ? new Token(chain, lpToken) : new Token(lpToken)
+        this.tokenAmounts = tokenAmounts
     }
 
     /**
@@ -139,8 +124,7 @@ export class Pair {
      * @param token token to return price of
      */
     public priceOf(token: Token): Price {
-        invariant(this.involvesToken(token), 'TOKEN')
-        return token.equals(this.token0) ? this.token0Price : this.token1Price
+        return this.sideOf(token) === 0 ? this.token0Price : this.token1Price
     }
 
     /**
@@ -148,6 +132,26 @@ export class Pair {
      */
     public get chainId(): ChainId {
         return this.token0.chainId
+    }
+
+    /** The chain of the pair's tokens (Token.chain). */
+    public get chain(): Chain | undefined {
+        return this.token0.chain
+    }
+
+    /** True if either reserve is empty. False otherwise. */
+    public get isEmpty(): boolean {
+        return JSBI.equal(this.reserve0.raw, ZERO) || JSBI.equal(this.reserve1.raw, ZERO)
+    }
+
+    /** True if the pair holds the token and neither reserve is empty. False otherwise. */
+    public canSwap(token: Token): boolean {
+        return this.involvesToken(token) && !this.isEmpty
+    }
+
+    /** Returns the pair's token that is not `token`. Errors when the pair does not hold `token`. */
+    public otherToken(token: Token): Token {
+        return this.tokenAmounts[1 - this.sideOf(token)].token
     }
 
     public get token0(): Token {
@@ -167,49 +171,60 @@ export class Pair {
     }
 
     public reserveOf(token: Token): TokenAmount {
-        invariant(this.involvesToken(token), 'TOKEN')
-        return token.equals(this.token0) ? this.reserve0 : this.reserve1
+        return this.tokenAmounts[this.sideOf(token)]
     }
 
-    public getOutputAmount(inputAmount: TokenAmount): [TokenAmount, Pair] {
-        invariant(this.involvesToken(inputAmount.token), 'TOKEN')
-        if (JSBI.equal(this.reserve0.raw, ZERO) || JSBI.equal(this.reserve1.raw, ZERO)) {
+    /** Returns 0 for token0 and 1 for token1. Errors when the pair does not hold the given token. */
+    private sideOf(token: Token): 0 | 1 {
+        invariant(this.involvesToken(token), 'TOKEN')
+        return token.equals(this.token0) ? 0 : 1
+    }
+
+    /**
+     * Returns the amount that swapping `inputAmount` into the pair gives out, and the pair after the swap. Errors with
+     * InsufficientReservesError when a reserve is empty, and with InsufficientInputAmountError when the input is too
+     * small to give anything out. Errors when the pair does not hold the input's token.
+     */
+    public getOutputAmount(inputAmount: TokenAmount): PairSwap {
+        const outputToken = this.otherToken(inputAmount.token)
+        if (this.isEmpty) {
             throw new InsufficientReservesError()
         }
         const inputReserve = this.reserveOf(inputAmount.token)
-        const outputReserve = this.reserveOf(inputAmount.token.equals(this.token0) ? this.token1 : this.token0)
+        const outputReserve = this.reserveOf(outputToken)
         const inputAmountWithFee = JSBI.multiply(inputAmount.raw, _997)
         const numerator = JSBI.multiply(inputAmountWithFee, outputReserve.raw)
         const denominator = JSBI.add(JSBI.multiply(inputReserve.raw, _1000), inputAmountWithFee)
-        const outputAmount = new TokenAmount(
-            inputAmount.token.equals(this.token0) ? this.token1 : this.token0,
-            JSBI.divide(numerator, denominator)
-        )
+        const outputAmount = new TokenAmount(outputToken, JSBI.divide(numerator, denominator))
         if (JSBI.equal(outputAmount.raw, ZERO)) {
             throw new InsufficientInputAmountError()
         }
-        return [outputAmount, new Pair(inputReserve.add(inputAmount), outputReserve.subtract(outputAmount))]
+        return {
+            amount: outputAmount,
+            pairAfter: new Pair(inputReserve.add(inputAmount), outputReserve.subtract(outputAmount), this.address),
+        }
     }
 
-    public getInputAmount(outputAmount: TokenAmount): [TokenAmount, Pair] {
-        invariant(this.involvesToken(outputAmount.token), 'TOKEN')
-        if (
-            JSBI.equal(this.reserve0.raw, ZERO) ||
-            JSBI.equal(this.reserve1.raw, ZERO) ||
-            JSBI.greaterThanOrEqual(outputAmount.raw, this.reserveOf(outputAmount.token).raw)
-        ) {
+    /**
+     * Returns the amount that has to go in to get `outputAmount` out, rounded up, and the pair after the swap. Errors
+     * with InsufficientReservesError when a reserve is empty or holds no more than `outputAmount`. Errors when the pair
+     * does not hold the output's token.
+     */
+    public getInputAmount(outputAmount: TokenAmount): PairSwap {
+        const inputToken = this.otherToken(outputAmount.token)
+        if (this.isEmpty || JSBI.greaterThanOrEqual(outputAmount.raw, this.reserveOf(outputAmount.token).raw)) {
             throw new InsufficientReservesError()
         }
 
         const outputReserve = this.reserveOf(outputAmount.token)
-        const inputReserve = this.reserveOf(outputAmount.token.equals(this.token0) ? this.token1 : this.token0)
+        const inputReserve = this.reserveOf(inputToken)
         const numerator = JSBI.multiply(JSBI.multiply(inputReserve.raw, outputAmount.raw), _1000)
         const denominator = JSBI.multiply(JSBI.subtract(outputReserve.raw, outputAmount.raw), _997)
-        const inputAmount = new TokenAmount(
-            outputAmount.token.equals(this.token0) ? this.token1 : this.token0,
-            JSBI.add(JSBI.divide(numerator, denominator), ONE)
-        )
-        return [inputAmount, new Pair(inputReserve.add(inputAmount), outputReserve.subtract(outputAmount))]
+        const inputAmount = new TokenAmount(inputToken, JSBI.add(JSBI.divide(numerator, denominator), ONE))
+        return {
+            amount: inputAmount,
+            pairAfter: new Pair(inputReserve.add(inputAmount), outputReserve.subtract(outputAmount), this.address),
+        }
     }
 
     public getLiquidityMinted(
@@ -218,9 +233,7 @@ export class Pair {
         tokenAmountB: TokenAmount
     ): TokenAmount {
         invariant(totalSupply.token.equals(this.liquidityToken), 'LIQUIDITY')
-        const tokenAmounts = tokenAmountA.token.sortsBefore(tokenAmountB.token) // does safety checks
-            ? [tokenAmountA, tokenAmountB]
-            : [tokenAmountB, tokenAmountA]
+        const tokenAmounts = Token.sorted(tokenAmountA, tokenAmountB)
         invariant(tokenAmounts[0].token.equals(this.token0) && tokenAmounts[1].token.equals(this.token1), 'TOKEN')
 
         let liquidity: JSBI

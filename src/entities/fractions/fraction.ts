@@ -31,8 +31,10 @@ const enum RoundingMode {
     RoundUp = 3,
 }
 
-const Decimal = toFormat(_Decimal)
-const Big = toFormat(_Big)
+// Constructors of our own: formatting sets their precision and rounding, which must not change the defaults of the
+// `decimal.js-light` and `big.js` that our consumers import.
+const Decimal = toFormat(_Decimal.clone())
+const Big = toFormat(_Big())
 
 const toSignificantRounding = {
     [Rounding.ROUND_DOWN]: Decimal.ROUND_DOWN,
@@ -167,6 +169,7 @@ export class Fraction {
 
     public toExact(decimalPlaces: number, format: object = { groupSeparator: '' }): string {
         Big.DP = decimalPlaces
+        Big.RM = toFixedRounding[Rounding.ROUND_HALF_UP]
         return new Big(this.numerator.toString()).div(this.denominator.toString()).toFormat(format)
     }
 }

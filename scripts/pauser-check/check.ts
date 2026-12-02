@@ -4,21 +4,17 @@
  *
  * Usage: ENV=mainnet npm run check-pausers
  */
-import { AddressZero } from '@ethersproject/constants'
 import { Contract } from '@ethersproject/contracts'
-import { StaticJsonRpcProvider } from '@ethersproject/providers'
 
-import { ChainId, isTronChainId } from '../../src/constants'
-import { config as beta } from '../../src/crosschain/config/beta'
-import { config as dev } from '../../src/crosschain/config/dev'
-import { config as mainnet } from '../../src/crosschain/config/mainnet'
-import { config as testnet } from '../../src/crosschain/config/testnet'
-import type { ChainConfig, Config, ConfigName } from '../../src/crosschain/types'
+import { type EvmAddress, parseEvmAddress, ZeroEvmAddress } from '../../src/addresses'
+import { parseConfigName } from '../../src/crosschain/config'
+import { Deployment } from '../../src/crosschain/deployment'
+import type { ChainConfig, Config } from '../../src/crosschain/types'
+import { chainName } from '../shared/config'
+import { evmProvider } from '../shared/rpc'
 
-const env = (process.env.ENV ?? 'mainnet') as ConfigName
-const configs: Record<ConfigName, Config> = { mainnet, testnet, dev, beta }
-const config = configs[env]
-if (!config) throw new Error(`Unknown config name: ${env}`)
+const env = parseConfigName(process.env.ENV ?? 'mainnet')
+const config: Config = Deployment.named(env).config
 
 const PAUSER_ABI = ['function pauser() view returns (address)']
 const CONTRACTS = ['bridge', 'portal', 'synthesis'] as const
@@ -26,22 +22,17 @@ const CONTRACTS = ['bridge', 'portal', 'synthesis'] as const
 type Level = 'ok' | 'warn' | 'error'
 type Result = { level: Level; message: string }
 
-function chainName(id: ChainId): string {
-    return ChainId[id] ?? String(id)
-}
-
-async function checkChain(chain: ChainConfig & { pauser: string }): Promise<Result[]> {
-    const rpc = isTronChainId(chain.id) ? `${chain.rpc}/jsonrpc` : chain.rpc
-    const provider = new StaticJsonRpcProvider(rpc, chain.id)
-    const expected = chain.pauser.toLowerCase()
+async function checkChain(chain: ChainConfig & { pauser: EvmAddress }): Promise<Result[]> {
+    const provider = evmProvider(chain)
+    const expected = chain.pauser
 
     return Promise.all(
-        CONTRACTS.filter((name) => chain[name] !== AddressZero).map(async (name): Promise<Result> => {
+        CONTRACTS.filter((name) => chain[name] !== ZeroEvmAddress).map(async (name): Promise<Result> => {
             const address = chain[name]
             const prefix = `[${chainName(chain.id)}] ${name} ${address}`
-            let actual: string
+            let actual: EvmAddress
             try {
-                actual = (await new Contract(address, PAUSER_ABI, provider).pauser()).toLowerCase()
+                actual = parseEvmAddress(await new Contract(address, PAUSER_ABI, provider).pauser())
             } catch (e) {
                 // Revert means the contract has no pauser() yet; anything else is an RPC problem
                 if ((e as { code?: string }).code === 'CALL_EXCEPTION') {
@@ -58,7 +49,7 @@ async function checkChain(chain: ChainConfig & { pauser: string }): Promise<Resu
 }
 
 async function main() {
-    const chains = config.chains.filter((chain): chain is ChainConfig & { pauser: string } => !!chain.pauser)
+    const chains = config.chains.filter((chain): chain is ChainConfig & { pauser: EvmAddress } => !!chain.pauser)
     console.log(`checking pausers for env:${env}, ${chains.length} chains`)
 
     const results = (await Promise.all(chains.map(checkChain))).flat()

@@ -6,33 +6,32 @@
             "oracle": "0xbBFb7cb70f84fb6fE1Cb13e42A0B71EFDe769428",
             "generalPurpose": true,
             "coinGeckoId": "usd-coin",
-            "id": 0,
             "tokens": [
-                { "index": 0, "tokenId": 95 },
-                { "index": 3, "tokenId": 111 },
-                { "index": 4, "tokenId": 114 },
-                { "index": 5, "tokenId": 101 },
-                { "index": 6, "tokenId": 115 },
-                { "index": 8, "tokenId": 125 },
-                { "index": 11, "tokenId": 120 },
-                { "index": 12, "tokenId": 109 },
-                { "index": 13, "tokenId": 130 },
-                { "index": 15, "tokenId": 133 },
-                { "index": 16, "tokenId": 128 },
-                { "index": 17, "tokenId": 113 },
-                { "index": 18, "tokenId": 135 },
-                { "index": 19, "tokenId": 137 },
-                { "index": 20, "tokenId": 140 },
-                { "index": 27, "tokenId": 152 },
-                { "index": 30, "tokenId": 156 },
-                { "index": 31, "tokenId": 158 },
-                { "index": 33, "tokenId": 162 },
-                { "index": 35, "tokenId": 143 },
-                { "index": 36, "tokenId": 174 },
-                { "index": 38, "tokenId": 176 },
-                { "index": 39, "tokenId": 170 },
-                { "index": 40, "tokenId": 177 },
-                { "index": 41, "tokenId": 149 }
+                { "index": 0, "address": "0xFAEb87361cB1925aFdd1967BD896F0c8FeacB890" },
+                { "index": 3, "address": "0xAf11A323741fc0670a6De095794f61eE9c52B622" },
+                { "index": 4, "address": "0xc12670ddC913eC6d551afc8cDf186B9E4eBAa832" },
+                { "index": 5, "address": "0x076Cb7BEee7D1507DE7B964c29cbC849acaD5022" },
+                { "index": 6, "address": "0x1Ac827DBaA75b2Ac5c32b746748B73a0f7B0aF7E" },
+                { "index": 8, "address": "0xf17b21B78C1422afaC2cA88886463b4C28d3D520" },
+                { "index": 11, "address": "0xc317169a336b484f65B0AB4A794bBe66a7491E83" },
+                { "index": 12, "address": "0xD67c69aBAE457729fE2c03649A7F83a2DD8eb885" },
+                { "index": 13, "address": "0xf87516b6665553D700E67a158d68bc627408Dc08" },
+                { "index": 15, "address": "0xFBe80e8C3FbFf0bC314b33d1C6185230aC319309" },
+                { "index": 16, "address": "0x6e8AE8b7735Ff7eb4145Ad881087Dc14fB494d45" },
+                { "index": 17, "address": "0x66281EE570B0E59715eEb198C0921b0728459d09" },
+                { "index": 18, "address": "0x4e7498c4db259065b73d21c81A5b41cadbEc7d4D" },
+                { "index": 19, "address": "0x23A8a10664068012C5046F32925083B5aC25aAc3" },
+                { "index": 20, "address": "0x55519D93513dD0271dd041CEe49389a1A6c7e881" },
+                { "index": 27, "address": "0xB84f68Bfa9Ba0d1Ab8C6Ffe7429951629eC9ed1c" },
+                { "index": 30, "address": "0x8D8Ce7Bf0C7f7a368Bb92087Fc9D474d2DffC072" },
+                { "index": 31, "address": "0x9D3Dbda42C15de4cF60aD3Eec78A0AA239399b1e" },
+                { "index": 33, "address": "0xcfe415238cb13029B9D574BdF635D7d7D6571e63" },
+                { "index": 35, "address": "0x7a4CC805464b69C077daBadD48841E91134B988D" },
+                { "index": 36, "address": "0x95716Ec1002Cd8999169febfCD41D647E5c2FFFf" },
+                { "index": 38, "address": "0xEB24dCb196ac5B93E1600e2dE66d07Eec13Ed243" },
+                { "index": 39, "address": "0x872b42a47519Fb1d39c2a1bf98151B85E7F73bD4" },
+                { "index": 40, "address": "0xCB4d1Cd7b9f8ff6Cf54e15eb5079EdF1587c2857" },
+                { "index": 41, "address": "0x6aa3dE76db338d04c085c4244DB6B77C0bB84C38" }
             ]
         },
         {
@@ -41,32 +40,31 @@
             "oracle": "0x61ab82B6Cfe17E8b242E024DE7Fc936c10e35327",
             "generalPurpose": true,
             "coinGeckoId": "weth",
-            "id": 1,
             "tokens": [
-                { "index": 0, "tokenId": 117 },
-                { "index": 2, "tokenId": 122 },
-                { "index": 3, "tokenId": 112 },
-                { "index": 4, "tokenId": 103 },
-                { "index": 5, "tokenId": 126 },
-                { "index": 7, "tokenId": 97 },
-                { "index": 8, "tokenId": 127 },
-                { "index": 9, "tokenId": 131 },
-                { "index": 10, "tokenId": 132 },
-                { "index": 11, "tokenId": 136 },
-                { "index": 12, "tokenId": 139 },
-                { "index": 13, "tokenId": 141 },
-                { "index": 14, "tokenId": 142 },
-                { "index": 17, "tokenId": 148 },
-                { "index": 18, "tokenId": 153 },
-                { "index": 19, "tokenId": 160 },
-                { "index": 20, "tokenId": 161 },
-                { "index": 21, "tokenId": 163 },
-                { "index": 22, "tokenId": 164 },
-                { "index": 23, "tokenId": 165 },
-                { "index": 24, "tokenId": 166 },
-                { "index": 25, "tokenId": 167 },
-                { "index": 26, "tokenId": 169 },
-                { "index": 28, "tokenId": 173 }
+                { "index": 0, "address": "0xce5CaFcf82fDb326e03378750c272efabAfb1D7f" },
+                { "index": 2, "address": "0xb8d63Ff43B72C481c8cCD77d5c03092B63C81B34" },
+                { "index": 3, "address": "0xb1691B61e8369B79e4d9fd6deC55AC31E34009ba" },
+                { "index": 4, "address": "0x3c4454B723C0144f9E30eF7cc2F419cc88051D45" },
+                { "index": 5, "address": "0x7a74C122831E1221b32162569f95Ff1d01e099dE" },
+                { "index": 7, "address": "0x7477490b64b64d9d014D4003AfB053cBf62689e1" },
+                { "index": 8, "address": "0x840531DA82E31B4Ff535Bc8F3A16f6f0C48B3861" },
+                { "index": 9, "address": "0x0C16952C588f859e797C7c9497304db0F5239c51" },
+                { "index": 10, "address": "0x7B7aD875f336ffD27A3872b243c025E60A028732" },
+                { "index": 11, "address": "0x7792FC1975f324fd3A4Cc4Ca8186087D73ffB9fc" },
+                { "index": 12, "address": "0x4C9edbc90e9006ac909ae7090C51c69ddE1B7C3b" },
+                { "index": 13, "address": "0x7520d0D46D2027745E3837103E9Eb2bb372A869D" },
+                { "index": 14, "address": "0xE7671eC0E57322D254159e0595c2F6b179038203" },
+                { "index": 17, "address": "0xf834AD6385c3CfACee18593BBdE4E65A0f29ea32" },
+                { "index": 18, "address": "0xBe535CC7270864e30851578ca0A24AA15795d35C" },
+                { "index": 19, "address": "0x9F2f60BaDE978BbEA32E4e2f282C86C0c2874fF5" },
+                { "index": 20, "address": "0xE1FF01476d1693881c85a23c65F9522579eB8398" },
+                { "index": 21, "address": "0x97B1c455D59373059f8fa92DEa00e7399FF3F5cC" },
+                { "index": 22, "address": "0x3c210C8b287CFdbc71c1CcF06Ee84c7926276835" },
+                { "index": 23, "address": "0x73Bbd1031ac1265eb1b2Db33372d58444B6F63e3" },
+                { "index": 24, "address": "0x3BbdE4396811f8643A3C1e98fb4CFFC74Ae01FB0" },
+                { "index": 25, "address": "0xCE1b5b011ec7Ae1A410FEf94b0A721CDbE990f8e" },
+                { "index": 26, "address": "0x3D0c6c3F1fC9A8a434f2e9f35Eaf04FEACd959ED" },
+                { "index": 28, "address": "0x3D20098E8Ed873E04f19731d96AaafFA2aC2e760" }
             ]
         },
         {
@@ -75,12 +73,11 @@
             "oracle": "0x597282d7F75Cf34450395D92a087C71F597024f5",
             "generalPurpose": false,
             "coinGeckoId": "bitcoin",
-            "id": 2,
             "tokens": [
-                { "index": 1, "tokenId": 104 },
-                { "index": 3, "tokenId": 146 },
-                { "index": 4, "tokenId": 147 },
-                { "index": 7, "tokenId": 155 }
+                { "index": 1, "address": "0x62107978F7942650e1d78598c32228D1f4885a30" },
+                { "index": 3, "address": "0x4d58c7C43F16D7E562030DC6f7fBebC5C59c3430" },
+                { "index": 4, "address": "0x25BaD96fc7c70d1A22F99bC768db8f2B6fbfDa92" },
+                { "index": 7, "address": "0xae0d8173B888757889Ba125A7f0b43CA30DF98dC" }
             ]
         },
         {
@@ -89,11 +86,10 @@
             "oracle": "0xDC636B062AB02C51b79cFaA6C5De7B7fFeAc2717",
             "generalPurpose": false,
             "coinGeckoId": "g-token",
-            "id": 3,
             "tokens": [
-                { "index": 0, "tokenId": 99 },
-                { "index": 1, "tokenId": 106 },
-                { "index": 3, "tokenId": 134 }
+                { "index": 0, "address": "0x5e92d4082027aCE6202049D3c1C2607DE137F942" },
+                { "index": 1, "address": "0xe83427C242897B98441aCE3DFab8A549039B9cba" },
+                { "index": 3, "address": "0x47FFc26a7A452df343F68Cc1A66353a2e8541AC0" }
             ]
         },
         {
@@ -102,10 +98,9 @@
             "oracle": "0xCCc50a096E3078508FCb14Ac0B4DF3330C32BD96",
             "generalPurpose": false,
             "coinGeckoId": "binancecoin",
-            "id": 4,
             "tokens": [
-                { "index": 0, "tokenId": 107 },
-                { "index": 1, "tokenId": 168 }
+                { "index": 0, "address": "0x1b93c5FFd926F84F48F31d19AB88E6FD0B5acF19" },
+                { "index": 1, "address": "0x59D786c1eC521E522Dbd33753Ef984eF2232F4d2" }
             ]
         },
         {
@@ -114,15 +109,14 @@
             "oracle": "0xf02bBC9de6e443eFDf3FC41851529C2c3B9E5e0C",
             "generalPurpose": false,
             "coinGeckoId": "symbiosis-finance",
-            "id": 5,
             "tokens": [
-                { "index": 0, "tokenId": 96 },
-                { "index": 1, "tokenId": 123 },
-                { "index": 2, "tokenId": 105 },
-                { "index": 3, "tokenId": 119 },
-                { "index": 4, "tokenId": 129 },
-                { "index": 5, "tokenId": 138 },
-                { "index": 6, "tokenId": 23 }
+                { "index": 0, "address": "0xcd7C056b39DdFB568E451923ABEDb9B6a7Aeb885" },
+                { "index": 1, "address": "0xB0424444f1C5Ab2D7A1cbd422cBE1CA0cF425aE4" },
+                { "index": 2, "address": "0xd747F3c877Eb2736c06DD9A852480058A24e01Ce" },
+                { "index": 3, "address": "0x05157cbb1BB7bF1F982F72acCC97DCB22214fA1B" },
+                { "index": 4, "address": "0x923db084ce63aBbc581b5c9b3b0DA1c40B10d387" },
+                { "index": 5, "address": "0xD1E42b4Fdd2559e93B761c51Bb8ce644a688a78b" },
+                { "index": 6, "address": "0xd8db4fb1fEf63045A443202d506Bcf30ef404160" }
             ]
         },
         {
@@ -131,12 +125,11 @@
             "oracle": "0x258EF63a81bade0c31c7C4ae75d2CD5332034bEE",
             "generalPurpose": false,
             "coinGeckoId": "apecoin",
-            "id": 6,
             "tokens": [
-                { "index": 0, "tokenId": 100 },
-                { "index": 1, "tokenId": 124 },
-                { "index": 2, "tokenId": 175 },
-                { "index": 3, "tokenId": 171 }
+                { "index": 0, "address": "0x844E02f164Ac1AB59493867a4e07BbB7b2C78f97" },
+                { "index": 1, "address": "0x3a0aB171629c940797777c9dC9691C09130F7d55" },
+                { "index": 2, "address": "0xcF463CaF51b2e30b2d253b5F10FE533C17B80331" },
+                { "index": 3, "address": "0xd288E185671ac16ad23834e3344760AeF91b3fC2" }
             ]
         },
         {
@@ -145,2584 +138,764 @@
             "oracle": "0x3930C108ae8e85aAdc0d833D2096b8778eaf4432",
             "generalPurpose": false,
             "coinGeckoId": "evaa-protocol",
-            "id": 7,
             "tokens": [
-                { "index": 0, "tokenId": 108 },
-                { "index": 1, "tokenId": 157 }
+                { "index": 0, "address": "0x6259bd4433f5461D4CCAbf3067DF4e7e7914a89d" },
+                { "index": 1, "address": "0x2F67Edc00CA81F4D087a1f2D041428aF6c691630" }
             ]
         }
     ],
     "tokens": [
         {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 1,
-            "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 0
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 1,
-            "address": "0xd38BB40815d2B0c2d2c866e0c72c5728ffC76dd9",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 1
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 1,
-            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 2
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "Tether USD",
-            "chainId": 1,
-            "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": false,
-            "id": 3
-        },
-        {
-            "decimals": 8,
-            "symbol": "WBTC",
-            "name": "Wrapped BTC",
-            "chainId": 1,
-            "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
-            "deprecated": false,
-            "id": 4
-        },
-        {
-            "decimals": 18,
-            "symbol": "pufETH",
-            "name": "pufETH",
-            "chainId": 1,
-            "address": "0xD9A442856C234a39a81a089C06451EBAa4306a72",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/29325.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/29325.png"
-            },
-            "deprecated": false,
-            "id": 5
-        },
-        {
-            "decimals": 18,
-            "symbol": "G",
-            "name": "Gravity",
-            "chainId": 1,
-            "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
-            "deprecated": false,
-            "id": 6
-        },
-        {
-            "decimals": 18,
-            "symbol": "APE",
-            "name": "ApeCoin",
-            "chainId": 1,
-            "address": "0x4d224452801ACEd8B2F0aebE155379bb5D594381",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
-            "deprecated": false,
-            "id": 7
-        },
-        {
-            "decimals": 8,
-            "symbol": "symBTC",
-            "name": "Symbiosis BTC",
-            "chainId": 1,
-            "address": "0x81C3060Ba8E87c06a493A5549e202Ee3741a794C",
-            "icons": {
-                "large": "https://app.symbiosis.finance/images/tokens/symBTC.svg",
-                "small": "https://app.symbiosis.finance/images/tokens/symBTC.svg"
-            },
-            "deprecated": false,
-            "id": 8
-        },
-        {
-            "decimals": 18,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 56,
-            "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 9
-        },
-        {
-            "decimals": 18,
-            "symbol": "BUSD",
-            "name": "BUSD Token",
-            "chainId": 56,
-            "address": "0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png"
-            },
-            "deprecated": true,
-            "id": 10
-        },
-        {
-            "decimals": 18,
-            "symbol": "ETH",
-            "name": "Ethereum Token",
-            "chainId": 56,
-            "address": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 11
-        },
-        {
-            "decimals": 18,
-            "symbol": "BTCB",
-            "name": "Binance-Peg BTCB Token",
-            "chainId": 56,
-            "address": "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png"
-            },
-            "deprecated": false,
-            "id": 12
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 56,
-            "address": "0xF98b660AdF2ed7d9d9D9dAACC2fb0CAce4F21835",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 13
-        },
-        {
-            "decimals": 18,
-            "symbol": "G",
-            "name": "Gravity",
-            "chainId": 56,
-            "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
-            "deprecated": false,
-            "id": 14
-        },
-        {
-            "decimals": 18,
-            "symbol": "WBNB",
-            "name": "Wrapped BNB",
-            "chainId": 56,
-            "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png"
-            },
-            "deprecated": false,
-            "id": 15
-        },
-        {
-            "decimals": 18,
-            "symbol": "EVAA",
-            "name": "EVAA",
-            "chainId": 56,
-            "address": "0xaa036928c9c0Df07d525B55ea8EE690Bb5a628C1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png"
-            },
-            "deprecated": false,
-            "id": 16
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 43114,
-            "address": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 17
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin",
-            "chainId": 43114,
-            "address": "0xA7D7079b0FEaD91F3e65f86E8915Cb59c1a4C664",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": true,
-            "id": 18
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin (PoS) (USDC.e)",
-            "chainId": 137,
-            "address": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 19
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 137,
-            "address": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 20
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "syUSDC",
-            "chainId": 40,
-            "address": "0xe6E5f3d264117E030C21920356641DbD5B3d660c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 21
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 288,
-            "address": "0x66a2A913e447d6b4BF33EFbec43aAeF87890FBbc",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 22
-        },
-        {
-            "decimals": 18,
-            "symbol": "WSIS",
-            "name": "Wrapped SIS",
-            "chainId": 13863860,
-            "address": "0xd8db4fb1fEf63045A443202d506Bcf30ef404160",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 23
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin",
-            "chainId": 324,
-            "address": "0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 24
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 324,
-            "address": "0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": true,
-            "id": 25
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 324,
-            "address": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 26
-        },
-        {
-            "decimals": 8,
-            "symbol": "WBTC",
-            "name": "Wrapped BTC",
-            "chainId": 324,
-            "address": "0xBBeB516fb02a01611cBBE0453Fe3c580D7281011",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
-            "deprecated": true,
-            "id": 27
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 324,
-            "address": "0xdd9f72afED3631a6C85b5369D84875e6c42f1827",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 28
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 42161,
-            "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 29
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin (Arb1)",
-            "chainId": 42161,
-            "address": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": true,
-            "id": 30
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 42161,
-            "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 31
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 42161,
-            "address": "0x9E758B8a98a42d612b3D38B66a22074DC03D7370",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 32
-        },
-        {
-            "decimals": 18,
-            "symbol": "APE",
-            "name": "ApeCoin",
-            "chainId": 42161,
-            "address": "0x7f9FBf9bDd3F4105C478b996B648FE6e828a1e98",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
-            "deprecated": false,
-            "id": 33
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin",
-            "chainId": 10,
-            "address": "0x7F5c764cBc14f9669B88837ca1490cCa17c31607",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 34
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 10,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 35
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 59144,
-            "address": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 36
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 59144,
-            "address": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 37
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 59144,
-            "address": "0x6EF95B6f3b0F39508e3E04054Be96D5eE39eDE0d",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 38
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 5000,
-            "address": "0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 39
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 5000,
-            "address": "0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 40
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 8453,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 41
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDbC",
-            "name": "USD Base Coin",
-            "chainId": 8453,
-            "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 42
-        },
-        {
-            "decimals": 18,
-            "symbol": "G",
-            "name": "Gravity",
-            "chainId": 8453,
-            "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
-            "deprecated": false,
-            "id": 43
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "Tether USDt",
-            "chainId": 728126428,
-            "address": "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": false,
-            "id": 44
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 534352,
-            "address": "0x5300000000000000000000000000000000000004",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 45
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 534352,
-            "address": "0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 46
-        },
-        {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
-            "chainId": 534352,
-            "address": "0x1467b62A6AE5CdcB10A6a8173cfe187DD2C5a136",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
-            "deprecated": false,
-            "id": 47
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 169,
-            "address": "0x0Dc808adcE2099A9F62AA87D9670745AbA741746",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 48
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 169,
-            "address": "0xb73603C5d87fA094B7314C74ACE2e64D165016fb",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 49
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 1088,
-            "address": "0x420000000000000000000000000000000000000A",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 50
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 34443,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 51
-        },
-        {
-            "decimals": 6,
-            "symbol": "USD₮0",
-            "name": "USD₮0",
-            "chainId": 30,
-            "address": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": false,
-            "id": 52
-        },
-        {
-            "decimals": 18,
-            "symbol": "rUSDT",
-            "name": "Tether USD",
-            "chainId": 30,
-            "address": "0xef213441A85dF4d7ACbDaE0Cf78004e1E486bB96",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": true,
-            "id": 53
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "Bridged USDC (Stargate)",
-            "chainId": 30,
-            "address": "0x74c9f2b00581F1B11AA7ff05aa9F608B7389De67",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": true,
-            "id": 54
-        },
-        {
-            "decimals": 18,
-            "symbol": "WRBTC",
-            "name": "Wrapped RBTC",
-            "chainId": 30,
-            "address": "0x542fDA317318eBF1d3DEAf76E0b632741A7e677d",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png"
-            },
-            "deprecated": false,
-            "id": 55
-        },
-        {
-            "decimals": 18,
-            "symbol": "WBTC",
-            "name": "Wrapped BTC",
-            "chainId": 4200,
-            "address": "0xF6D226f9Dc15d9bB51182815b320D3fBE324e1bA",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
-            "deprecated": false,
-            "id": 56
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ether",
-            "chainId": 167000,
-            "address": "0xA51894664A773981C6C112C43ce576f315d5b1B6",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 57
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 1329,
-            "address": "0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 58
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.n",
-            "name": "USD Coin via Noble",
-            "chainId": 1329,
-            "address": "0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 59
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "USDT",
-            "chainId": 1329,
-            "address": "0xB75D0B03c06A926e488e2659DF1A861F860bD3d1",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": true,
-            "id": 60
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 25,
-            "address": "0xc21223249CA28397B4B6541dfFaEcC539BfF0c59",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 61
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 252,
-            "address": "0xA8a59D73388D0c4344a7b0Ba287ddb654227c38a",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 62
-        },
-        {
-            "decimals": 18,
-            "symbol": "frxUSD",
-            "name": "Frax USD",
-            "chainId": 252,
-            "address": "0xFc00000000000000000000000000000000000001",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png"
-            },
-            "deprecated": false,
-            "id": 63
-        },
-        {
-            "decimals": 18,
-            "symbol": "WBTC",
-            "name": "Wrapped BTC",
-            "chainId": 223,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
-            "deprecated": false,
-            "id": 64
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "USDt",
-            "chainId": 85918,
-            "address": "0x9328Eb759596C38a25f59028B146Fecdc3621Dfe",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": false,
-            "attributes": { "ton": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs" },
-            "id": 65
-        },
-        {
-            "decimals": 9,
-            "symbol": "EVAA",
-            "name": "EVAA",
-            "chainId": 85918,
-            "address": "0xB1c95672B453fBFCA2A7cc6BFA274D6419cEf681",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png"
-            },
-            "deprecated": false,
-            "attributes": { "ton": "EQBKMfjX_a_dsOLm-juxyVZytFP7_KKnzGv6J01kGc72gVBp" },
-            "id": 66
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 388,
-            "address": "0xaa5b845F8C9c047779bEDf64829601d8B264076c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 67
-        },
-        {
-            "decimals": 18,
-            "symbol": "WGBTC",
-            "name": "Wrapped Goat BTC",
-            "chainId": 2345,
-            "address": "0xbC10000000000000000000000000000000000000",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "deprecated": false,
-            "id": 68
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ethereum",
-            "chainId": 146,
-            "address": "0x50c42dEAcD8Fc9773493ED674b675bE577f2634b",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 69
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ethereum",
-            "chainId": 2741,
-            "address": "0x3439153EB7AF838Ad19d56E1571FBD09333C2809",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 70
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC.e",
-            "name": "USD Coin",
-            "chainId": 100,
-            "address": "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 71
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped Ethereum",
-            "chainId": 100,
-            "address": "0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 72
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 80094,
-            "address": "0x2F6F07CDcf3588944Bf4C42aC74ff24bF56e7590",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 73
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 130,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 74
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 1868,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 75
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 204,
-            "address": "0xE7798f023fC62146e8Aa1b36Da45fb70855a77Ea",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 76
-        },
-        {
-            "decimals": 18,
-            "symbol": "WBNB",
-            "name": "Wrapped BNB",
-            "chainId": 204,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png"
-            },
-            "deprecated": false,
-            "id": 77
-        },
-        {
-            "decimals": 18,
-            "symbol": "UETH",
-            "name": "Unit ETH",
-            "chainId": 999,
-            "address": "0xBe6727B535545C67d5cAa73dEa54865B92CF7907",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 78
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 999,
-            "address": "0xb88339CB7199b77E23DB6E890353E22632Ba630f",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 79
-        },
-        {
-            "decimals": 18,
-            "symbol": "APE",
-            "name": "ApeCoin",
-            "chainId": 999,
-            "address": "0xab11329560Fa9C9c860Bb21A9342215a1265BBB0",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
-            "deprecated": false,
-            "id": 80
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 747474,
-            "address": "0x4200000000000000000000000000000000000006",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": true,
-            "id": 81
-        },
-        {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "Wrapped ETH",
-            "chainId": 747474,
-            "address": "0xEE7D8BCFb72bC1880D0Cf19822eB0A2e6577aB62",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
-            "deprecated": false,
-            "id": 82
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 747474,
-            "address": "0x203A662b0BD271A6ed5a60EdFbd04bFce608FD36",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 83
-        },
-        {
-            "decimals": 18,
-            "symbol": "WAPE",
-            "name": "Wrapped APE",
-            "chainId": 33139,
-            "address": "0x48b62137EdfA95a428D35C09E44256a739F6B557",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
-            "deprecated": false,
-            "id": 84
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDT0",
-            "name": "Tether USD",
-            "chainId": 9745,
-            "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
-            "deprecated": false,
-            "id": 85
-        },
-        {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "USD Coin",
-            "chainId": 143,
-            "address": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
-            "deprecated": false,
-            "id": 86
-        },
-        {
-            "decimals": 18,
-            "symbol": "WQUAI",
-            "name": "Wrapped QUAI",
-            "chainId": 9,
-            "address": "0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png"
-            },
-            "deprecated": false,
-            "id": 87
-        },
-        {
-            "decimals": 8,
-            "symbol": "BTC",
-            "name": "Bitcoin",
-            "chainId": 3652501241,
-            "address": "0xCa6d9dBE7B03CebdFBA6ae596b5280FF77C7F291",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
-            "deprecated": false,
-            "id": 88
-        },
-        {
-            "decimals": 18,
-            "symbol": "QUAI",
-            "name": "Quai Network",
             "chainId": 1,
             "address": "0x70b7f7044D2ca8E2F1E999B90EF16d7Cb7A0cDA1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png"
-            },
+            "name": "Quai Network",
+            "symbol": "QUAI",
             "chainFromId": 9,
-            "deprecated": false,
-            "id": 89,
-            "originalId": 87
+            "original": { "address": "0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB" }
         },
         {
-            "decimals": 18,
-            "symbol": "SIS",
-            "name": "Symbiosis",
             "chainId": 56,
             "address": "0xF98b660AdF2ed7d9d9D9dAACC2fb0CAce4F21835",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Symbiosis",
+            "symbol": "SIS",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 90,
-            "originalId": 1
+            "original": { "address": "0xd38BB40815d2B0c2d2c866e0c72c5728ffC76dd9" }
         },
         {
-            "decimals": 18,
-            "symbol": "QUAI",
-            "name": "Quai Network",
             "chainId": 56,
             "address": "0x9287f86434412518b99e5Ab908e4AdDD9BaC6651",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png"
-            },
+            "name": "Quai Network",
+            "symbol": "QUAI",
             "chainFromId": 9,
-            "deprecated": false,
-            "id": 91,
-            "originalId": 87
+            "original": { "address": "0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB" }
         },
         {
-            "decimals": 6,
-            "symbol": "USDC",
-            "name": "syUSDC",
             "chainId": 40,
             "address": "0xe6E5f3d264117E030C21920356641DbD5B3d660c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "syUSDC",
+            "symbol": "USDC",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 92,
-            "originalId": 0
+            "original": { "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
         },
         {
-            "decimals": 18,
-            "symbol": "WETH",
-            "name": "syWETH",
             "chainId": 40,
             "address": "0x63d71E79AdF0886c989A23b04a0E86F1489b6BC3",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "syWETH",
+            "symbol": "WETH",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 93,
-            "originalId": 2
+            "original": { "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" }
         },
         {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "syUSDT",
             "chainId": 40,
             "address": "0x7bD3ffe9f0C9CF08FD60e102FEa455A6EA580276",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "syUSDT",
+            "symbol": "USDT",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 94,
-            "originalId": 3
+            "original": { "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin from Ethereum",
             "chainId": 13863860,
             "address": "0xFAEb87361cB1925aFdd1967BD896F0c8FeacB890",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin from Ethereum",
+            "symbol": "sUSDC",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 95,
-            "originalId": 0
+            "original": { "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Ethereum",
             "chainId": 13863860,
             "address": "0xcd7C056b39DdFB568E451923ABEDb9B6a7Aeb885",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Ethereum",
+            "symbol": "sSIS",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 96,
-            "originalId": 1
+            "original": { "address": "0xd38BB40815d2B0c2d2c866e0c72c5728ffC76dd9" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Ethereum)",
             "chainId": 13863860,
             "address": "0x7477490b64b64d9d014D4003AfB053cBf62689e1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Ethereum)",
+            "symbol": "sWETH",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 97,
-            "originalId": 2
+            "original": { "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" }
         },
         {
-            "decimals": 8,
-            "symbol": "sWBTC",
-            "name": "Synthetic WBTC From Ethereum",
             "chainId": 13863860,
             "address": "0xDBe47ce2c0d1Fd3793D29ac6cCb928C306E10a80",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
+            "name": "Synthetic WBTC From Ethereum",
+            "symbol": "sWBTC",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 98,
-            "originalId": 4
+            "original": { "address": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599" }
         },
         {
-            "decimals": 18,
-            "symbol": "sG",
-            "name": "Synthetic G (Ethereum)",
             "chainId": 13863860,
             "address": "0x5e92d4082027aCE6202049D3c1C2607DE137F942",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
+            "name": "Synthetic G (Ethereum)",
+            "symbol": "sG",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 99,
-            "originalId": 6
+            "original": { "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649" }
         },
         {
-            "decimals": 18,
-            "symbol": "sAPE",
-            "name": "Synthetic APE (Ethereum)",
             "chainId": 13863860,
             "address": "0x844E02f164Ac1AB59493867a4e07BbB7b2C78f97",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
+            "name": "Synthetic APE (Ethereum)",
+            "symbol": "sAPE",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 100,
-            "originalId": 7
+            "original": { "address": "0x4d224452801ACEd8B2F0aebE155379bb5D594381" }
         },
         {
-            "decimals": 18,
-            "symbol": "sUSDC",
-            "name": "Synthetic Binance-Peg USD Coin from BSC",
             "chainId": 13863860,
             "address": "0x076Cb7BEee7D1507DE7B964c29cbC849acaD5022",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic Binance-Peg USD Coin from BSC",
+            "symbol": "sUSDC",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 101,
-            "originalId": 9
+            "original": { "address": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d" }
         },
         {
-            "decimals": 18,
-            "symbol": "sBUSD",
-            "name": "Synthetic Binance-Peg BUSD Token from BSC",
             "chainId": 13863860,
             "address": "0x33BB09Ec59AAd4CC7F16892E7dD4892EAB1925F4",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/4687.png"
-            },
+            "name": "Synthetic Binance-Peg BUSD Token from BSC",
+            "symbol": "sBUSD",
             "chainFromId": 56,
-            "deprecated": true,
-            "id": 102,
-            "originalId": 10
+            "original": { "address": "0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Binance)",
             "chainId": 13863860,
             "address": "0x3c4454B723C0144f9E30eF7cc2F419cc88051D45",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Binance)",
+            "symbol": "sWETH",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 103,
-            "originalId": 11
+            "original": { "address": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWBTC",
-            "name": "Synthetic WBTC From BSC",
             "chainId": 13863860,
             "address": "0x62107978F7942650e1d78598c32228D1f4885a30",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/4023.png"
-            },
+            "name": "Synthetic WBTC From BSC",
+            "symbol": "sWBTC",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 104,
-            "originalId": 12
+            "original": { "address": "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Binance",
             "chainId": 13863860,
             "address": "0xd747F3c877Eb2736c06DD9A852480058A24e01Ce",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Binance",
+            "symbol": "sSIS",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 105,
-            "originalId": 13
+            "original": { "address": "0xF98b660AdF2ed7d9d9D9dAACC2fb0CAce4F21835" }
         },
         {
-            "decimals": 18,
-            "symbol": "sG",
-            "name": "Synthetic G (BNB)",
             "chainId": 13863860,
             "address": "0xe83427C242897B98441aCE3DFab8A549039B9cba",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
+            "name": "Synthetic G (BNB)",
+            "symbol": "sG",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 106,
-            "originalId": 14
+            "original": { "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWBNB",
-            "name": "Synthetic WBNB (BNB)",
             "chainId": 13863860,
             "address": "0x1b93c5FFd926F84F48F31d19AB88E6FD0B5acF19",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png"
-            },
+            "name": "Synthetic WBNB (BNB)",
+            "symbol": "sWBNB",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 107,
-            "originalId": 15
+            "original": { "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c" }
         },
         {
-            "decimals": 18,
-            "symbol": "sEVAA",
-            "name": "Synthetic EVAA From BSC",
             "chainId": 13863860,
             "address": "0x6259bd4433f5461D4CCAbf3067DF4e7e7914a89d",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png"
-            },
+            "name": "Synthetic EVAA From BSC",
+            "symbol": "sEVAA",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 108,
-            "originalId": 16
+            "original": { "address": "0xaa036928c9c0Df07d525B55ea8EE690Bb5a628C1" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Avalanche",
             "chainId": 13863860,
             "address": "0xD67c69aBAE457729fE2c03649A7F83a2DD8eb885",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Avalanche",
+            "symbol": "sUSDC",
             "chainFromId": 43114,
-            "deprecated": false,
-            "id": 109,
-            "originalId": 17
+            "original": { "address": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC.e",
-            "name": "Synthetic USD Coin from Avalanche",
             "chainId": 13863860,
             "address": "0x3F63925f40d29AC80302D7D359254f9451D62C52",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin from Avalanche",
+            "symbol": "sUSDC.e",
             "chainFromId": 43114,
-            "deprecated": true,
-            "id": 110,
-            "originalId": 18
+            "original": { "address": "0xA7D7079b0FEaD91F3e65f86E8915Cb59c1a4C664" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin from Polygon",
             "chainId": 13863860,
             "address": "0xAf11A323741fc0670a6De095794f61eE9c52B622",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin from Polygon",
+            "symbol": "sUSDC",
             "chainFromId": 137,
-            "deprecated": false,
-            "id": 111,
-            "originalId": 19
+            "original": { "address": "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Arbitrum Nova)",
             "chainId": 13863860,
             "address": "0xb1691B61e8369B79e4d9fd6deC55AC31E34009ba",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Arbitrum Nova)",
+            "symbol": "sWETH",
             "chainFromId": 137,
-            "deprecated": false,
-            "id": 112,
-            "originalId": 20
+            "original": { "address": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic syUSDC From Telos",
             "chainId": 13863860,
             "address": "0x66281EE570B0E59715eEb198C0921b0728459d09",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic syUSDC From Telos",
+            "symbol": "sUSDC",
             "chainFromId": 40,
-            "deprecated": false,
-            "id": 113,
-            "originalId": 21
+            "original": { "address": "0xe6E5f3d264117E030C21920356641DbD5B3d660c" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin from Boba ETH",
             "chainId": 13863860,
             "address": "0xc12670ddC913eC6d551afc8cDf186B9E4eBAa832",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin from Boba ETH",
+            "symbol": "sUSDC",
             "chainFromId": 288,
-            "deprecated": false,
-            "id": 114,
-            "originalId": 22
+            "original": { "address": "0x66a2A913e447d6b4BF33EFbec43aAeF87890FBbc" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From ZkSync Era Mainnet",
             "chainId": 13863860,
             "address": "0x1Ac827DBaA75b2Ac5c32b746748B73a0f7B0aF7E",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From ZkSync Era Mainnet",
+            "symbol": "sUSDC",
             "chainFromId": 324,
-            "deprecated": false,
-            "id": 115,
-            "originalId": 24
+            "original": { "address": "0x3355df6D4c9C3035724Fd0e3914dE96A5a83aaf4" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC token from zkSync",
             "chainId": 13863860,
             "address": "0x2C4e1C5B08A6d154Bd5F0e9E0De323b5570Fb501",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC token from zkSync",
+            "symbol": "sUSDC",
             "chainFromId": 324,
-            "deprecated": true,
-            "id": 116,
-            "originalId": 25
+            "original": { "address": "0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (zkSync Era)",
             "chainId": 13863860,
             "address": "0xce5CaFcf82fDb326e03378750c272efabAfb1D7f",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (zkSync Era)",
+            "symbol": "sWETH",
             "chainFromId": 324,
-            "deprecated": false,
-            "id": 117,
-            "originalId": 26
+            "original": { "address": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91" }
         },
         {
-            "decimals": 8,
-            "symbol": "sWBTC",
-            "name": "Synthetic WBTC From zkSync",
             "chainId": 13863860,
             "address": "0xfB64E541C7ededc97ed0652405444aa47b91C1C1",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
+            "name": "Synthetic WBTC From zkSync",
+            "symbol": "sWBTC",
             "chainFromId": 324,
-            "deprecated": true,
-            "id": 118,
-            "originalId": 27
+            "original": { "address": "0xBBeB516fb02a01611cBBE0453Fe3c580D7281011" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from zkSync Era",
             "chainId": 13863860,
             "address": "0x05157cbb1BB7bF1F982F72acCC97DCB22214fA1B",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from zkSync Era",
+            "symbol": "sSIS",
             "chainFromId": 324,
-            "deprecated": false,
-            "id": 119,
-            "originalId": 28
+            "original": { "address": "0xdd9f72afED3631a6C85b5369D84875e6c42f1827" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Arbitrum One",
             "chainId": 13863860,
             "address": "0xc317169a336b484f65B0AB4A794bBe66a7491E83",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Arbitrum One",
+            "symbol": "sUSDC",
             "chainFromId": 42161,
-            "deprecated": false,
-            "id": 120,
-            "originalId": 29
+            "original": { "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Arbitrum One",
             "chainId": 13863860,
             "address": "0x1a8a88e24Fa680cC596d233A2c86a88DFE0EB45a",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Arbitrum One",
+            "symbol": "sUSDC",
             "chainFromId": 42161,
-            "deprecated": true,
-            "id": 121,
-            "originalId": 30
+            "original": { "address": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Arbitrum One)",
             "chainId": 13863860,
             "address": "0xb8d63Ff43B72C481c8cCD77d5c03092B63C81B34",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Arbitrum One)",
+            "symbol": "sWETH",
             "chainFromId": 42161,
-            "deprecated": false,
-            "id": 122,
-            "originalId": 31
+            "original": { "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Arbitrum One",
             "chainId": 13863860,
             "address": "0xB0424444f1C5Ab2D7A1cbd422cBE1CA0cF425aE4",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Arbitrum One",
+            "symbol": "sSIS",
             "chainFromId": 42161,
-            "deprecated": false,
-            "id": 123,
-            "originalId": 32
+            "original": { "address": "0x9E758B8a98a42d612b3D38B66a22074DC03D7370" }
         },
         {
-            "decimals": 18,
-            "symbol": "sAPE",
-            "name": "Synthetic APE (Arbitrum)",
             "chainId": 13863860,
             "address": "0x3a0aB171629c940797777c9dC9691C09130F7d55",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
+            "name": "Synthetic APE (Arbitrum)",
+            "symbol": "sAPE",
             "chainFromId": 42161,
-            "deprecated": false,
-            "id": 124,
-            "originalId": 33
+            "original": { "address": "0x7f9FBf9bDd3F4105C478b996B648FE6e828a1e98" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Optimism",
             "chainId": 13863860,
             "address": "0xf17b21B78C1422afaC2cA88886463b4C28d3D520",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Optimism",
+            "symbol": "sUSDC",
             "chainFromId": 10,
-            "deprecated": false,
-            "id": 125,
-            "originalId": 34
+            "original": { "address": "0x7F5c764cBc14f9669B88837ca1490cCa17c31607" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Optimism)",
             "chainId": 13863860,
             "address": "0x7a74C122831E1221b32162569f95Ff1d01e099dE",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Optimism)",
+            "symbol": "sWETH",
             "chainFromId": 10,
-            "deprecated": false,
-            "id": 126,
-            "originalId": 35
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Linea)",
             "chainId": 13863860,
             "address": "0x840531DA82E31B4Ff535Bc8F3A16f6f0C48B3861",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Linea)",
+            "symbol": "sWETH",
             "chainFromId": 59144,
-            "deprecated": false,
-            "id": 127,
-            "originalId": 36
+            "original": { "address": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Linea",
             "chainId": 13863860,
             "address": "0x6e8AE8b7735Ff7eb4145Ad881087Dc14fB494d45",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Linea",
+            "symbol": "sUSDC",
             "chainFromId": 59144,
-            "deprecated": false,
-            "id": 128,
-            "originalId": 37
+            "original": { "address": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Linea",
             "chainId": 13863860,
             "address": "0x923db084ce63aBbc581b5c9b3b0DA1c40B10d387",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Linea",
+            "symbol": "sSIS",
             "chainFromId": 59144,
-            "deprecated": false,
-            "id": 129,
-            "originalId": 38
+            "original": { "address": "0x6EF95B6f3b0F39508e3E04054Be96D5eE39eDE0d" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USD Coin From Mantle",
             "chainId": 13863860,
             "address": "0xf87516b6665553D700E67a158d68bc627408Dc08",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USD Coin From Mantle",
+            "symbol": "sUSDC",
             "chainFromId": 5000,
-            "deprecated": false,
-            "id": 130,
-            "originalId": 39
+            "original": { "address": "0x09Bc4E0D864854c6aFB6eB9A9cdF58aC190D0dF9" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Mantle)",
             "chainId": 13863860,
             "address": "0x0C16952C588f859e797C7c9497304db0F5239c51",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Mantle)",
+            "symbol": "sWETH",
             "chainFromId": 5000,
-            "deprecated": false,
-            "id": 131,
-            "originalId": 40
+            "original": { "address": "0xdEAddEaDdeadDEadDEADDEAddEADDEAddead1111" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Base)",
             "chainId": 13863860,
             "address": "0x7B7aD875f336ffD27A3872b243c025E60A028732",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Base)",
+            "symbol": "sWETH",
             "chainFromId": 8453,
-            "deprecated": false,
-            "id": 132,
-            "originalId": 41
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDbC",
-            "name": "Synthetic USDbC From Base",
             "chainId": 13863860,
             "address": "0xFBe80e8C3FbFf0bC314b33d1C6185230aC319309",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDbC From Base",
+            "symbol": "sUSDbC",
             "chainFromId": 8453,
-            "deprecated": false,
-            "id": 133,
-            "originalId": 42
+            "original": { "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA" }
         },
         {
-            "decimals": 18,
-            "symbol": "sG",
-            "name": "Synthetic G (Base)",
             "chainId": 13863860,
             "address": "0x47FFc26a7A452df343F68Cc1A66353a2e8541AC0",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32120.png"
-            },
+            "name": "Synthetic G (Base)",
+            "symbol": "sG",
             "chainFromId": 8453,
-            "deprecated": false,
-            "id": 134,
-            "originalId": 43
+            "original": { "address": "0x9C7BEBa8F6eF6643aBd725e45a4E8387eF260649" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDT",
-            "name": "Synthetic USDT From Tron",
             "chainId": 13863860,
             "address": "0x4e7498c4db259065b73d21c81A5b41cadbEc7d4D",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic USDT From Tron",
+            "symbol": "sUSDT",
             "chainFromId": 728126428,
-            "deprecated": false,
-            "id": 135,
-            "originalId": 44
+            "original": { "address": "0xa614f803B6FD780986A42c78Ec9c7f77e6DeD13C" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Scroll)",
             "chainId": 13863860,
             "address": "0x7792FC1975f324fd3A4Cc4Ca8186087D73ffB9fc",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Scroll)",
+            "symbol": "sWETH",
             "chainFromId": 534352,
-            "deprecated": false,
-            "id": 136,
-            "originalId": 45
+            "original": { "address": "0x5300000000000000000000000000000000000004" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC From Scroll",
             "chainId": 13863860,
             "address": "0x23A8a10664068012C5046F32925083B5aC25aAc3",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC From Scroll",
+            "symbol": "sUSDC",
             "chainFromId": 534352,
-            "deprecated": false,
-            "id": 137,
-            "originalId": 46
+            "original": { "address": "0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Scroll",
             "chainId": 13863860,
             "address": "0xD1E42b4Fdd2559e93B761c51Bb8ce644a688a78b",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Scroll",
+            "symbol": "sSIS",
             "chainFromId": 534352,
-            "deprecated": false,
-            "id": 138,
-            "originalId": 47
+            "original": { "address": "0x1467b62A6AE5CdcB10A6a8173cfe187DD2C5a136" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Manta)",
             "chainId": 13863860,
             "address": "0x4C9edbc90e9006ac909ae7090C51c69ddE1B7C3b",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Manta)",
+            "symbol": "sWETH",
             "chainFromId": 169,
-            "deprecated": false,
-            "id": 139,
-            "originalId": 48
+            "original": { "address": "0x0Dc808adcE2099A9F62AA87D9670745AbA741746" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC From Manta",
             "chainId": 13863860,
             "address": "0x55519D93513dD0271dd041CEe49389a1A6c7e881",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC From Manta",
+            "symbol": "sUSDC",
             "chainFromId": 169,
-            "deprecated": false,
-            "id": 140,
-            "originalId": 49
+            "original": { "address": "0xb73603C5d87fA094B7314C74ACE2e64D165016fb" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Metis)",
             "chainId": 13863860,
             "address": "0x7520d0D46D2027745E3837103E9Eb2bb372A869D",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Metis)",
+            "symbol": "sWETH",
             "chainFromId": 1088,
-            "deprecated": false,
-            "id": 141,
-            "originalId": 50
+            "original": { "address": "0x420000000000000000000000000000000000000A" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Mode)",
             "chainId": 13863860,
             "address": "0xE7671eC0E57322D254159e0595c2F6b179038203",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Mode)",
+            "symbol": "sWETH",
             "chainFromId": 34443,
-            "deprecated": false,
-            "id": 142,
-            "originalId": 51
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDT",
-            "name": "Synthetic USDT From Rootstock",
             "chainId": 13863860,
             "address": "0x7a4CC805464b69C077daBadD48841E91134B988D",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic USDT From Rootstock",
+            "symbol": "sUSDT",
             "chainFromId": 30,
-            "deprecated": false,
-            "id": 143,
-            "originalId": 52
+            "original": { "address": "0x779Ded0c9e1022225f8E0630b35a9b54bE713736" }
         },
         {
-            "decimals": 18,
-            "symbol": "sUSDT",
-            "name": "Synthetic rUSDT From RSK",
             "chainId": 13863860,
             "address": "0xB30caE10bC040D2Ab365351D35a7Dcbf0e922b54",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic rUSDT From RSK",
+            "symbol": "sUSDT",
             "chainFromId": 30,
-            "deprecated": true,
-            "id": 144,
-            "originalId": 53
+            "original": { "address": "0xef213441A85dF4d7ACbDaE0Cf78004e1E486bB96" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDС.e From Rootstock",
             "chainId": 13863860,
             "address": "0xd5b73579D1f190Ad443f80b6160A49FE5C2Cda69",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDС.e From Rootstock",
+            "symbol": "sUSDC",
             "chainFromId": 30,
-            "deprecated": true,
-            "id": 145,
-            "originalId": 54
+            "original": { "address": "0x74c9f2b00581F1B11AA7ff05aa9F608B7389De67" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWRBTC",
-            "name": "Synthetic Wrapped RBTC (Rootstock)",
             "chainId": 13863860,
             "address": "0x4d58c7C43F16D7E562030DC6f7fBebC5C59c3430",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/32702.png"
-            },
+            "name": "Synthetic Wrapped RBTC (Rootstock)",
+            "symbol": "sWRBTC",
             "chainFromId": 30,
-            "deprecated": false,
-            "id": 146,
-            "originalId": 55
+            "original": { "address": "0x542fDA317318eBF1d3DEAf76E0b632741A7e677d" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWBTC",
-            "name": "Synthetic Wrapped BTC (Merlin)",
             "chainId": 13863860,
             "address": "0x25BaD96fc7c70d1A22F99bC768db8f2B6fbfDa92",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
+            "name": "Synthetic Wrapped BTC (Merlin)",
+            "symbol": "sWBTC",
             "chainFromId": 4200,
-            "deprecated": false,
-            "id": 147,
-            "originalId": 56
+            "original": { "address": "0xF6D226f9Dc15d9bB51182815b320D3fBE324e1bA" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Taiko)",
             "chainId": 13863860,
             "address": "0xf834AD6385c3CfACee18593BBdE4E65A0f29ea32",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Taiko)",
+            "symbol": "sWETH",
             "chainFromId": 167000,
-            "deprecated": false,
-            "id": 148,
-            "originalId": 57
+            "original": { "address": "0xA51894664A773981C6C112C43ce576f315d5b1B6" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "USDC From Sei",
             "chainId": 13863860,
             "address": "0x6aa3dE76db338d04c085c4244DB6B77C0bB84C38",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "USDC From Sei",
+            "symbol": "sUSDC",
             "chainFromId": 1329,
-            "deprecated": false,
-            "id": 149,
-            "originalId": 58
+            "original": { "address": "0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDС From Sei",
             "chainId": 13863860,
             "address": "0x90CaF0F3FE4Ae3282F8F97A2aA691b0CB8d48c13",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDС From Sei",
+            "symbol": "sUSDC",
             "chainFromId": 1329,
-            "deprecated": false,
-            "id": 150,
-            "originalId": 59
+            "original": { "address": "0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDT",
-            "name": "Synthetic USDT From Sei",
             "chainId": 13863860,
             "address": "0x7649EeeA77e9464019392D5Ab40d4862435B3bD2",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic USDT From Sei",
+            "symbol": "sUSDT",
             "chainFromId": 1329,
-            "deprecated": true,
-            "id": 151,
-            "originalId": 60
+            "original": { "address": "0xB75D0B03c06A926e488e2659DF1A861F860bD3d1" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDС From Cronos",
             "chainId": 13863860,
             "address": "0xB84f68Bfa9Ba0d1Ab8C6Ffe7429951629eC9ed1c",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDС From Cronos",
+            "symbol": "sUSDC",
             "chainFromId": 25,
-            "deprecated": false,
-            "id": 152,
-            "originalId": 61
+            "original": { "address": "0xc21223249CA28397B4B6541dfFaEcC539BfF0c59" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Fraxtal)",
             "chainId": 13863860,
             "address": "0xBe535CC7270864e30851578ca0A24AA15795d35C",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Fraxtal)",
+            "symbol": "sWETH",
             "chainFromId": 252,
-            "deprecated": false,
-            "id": 153,
-            "originalId": 62
+            "original": { "address": "0xA8a59D73388D0c4344a7b0Ba287ddb654227c38a" }
         },
         {
-            "decimals": 18,
-            "symbol": "sFRAX",
-            "name": "Synthetic Frax (Fraxtal)",
             "chainId": 13863860,
             "address": "0x4B61bD8180F16124AEc1b875401D4c51a9A7DDbF",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/36039.png"
-            },
+            "name": "Synthetic Frax (Fraxtal)",
+            "symbol": "sFRAX",
             "chainFromId": 252,
-            "deprecated": false,
-            "id": 154,
-            "originalId": 63
+            "original": { "address": "0xFc00000000000000000000000000000000000001" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWBTC",
-            "name": "Synthetic WBTC (bsquared)",
             "chainId": 13863860,
             "address": "0xae0d8173B888757889Ba125A7f0b43CA30DF98dC",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3717.png"
-            },
+            "name": "Synthetic WBTC (bsquared)",
+            "symbol": "sWBTC",
             "chainFromId": 223,
-            "deprecated": false,
-            "id": 155,
-            "originalId": 64
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDT",
-            "name": "Synthetic USDT From TON",
             "chainId": 13863860,
             "address": "0x8D8Ce7Bf0C7f7a368Bb92087Fc9D474d2DffC072",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic USDT From TON",
+            "symbol": "sUSDT",
             "chainFromId": 85918,
-            "deprecated": false,
-            "attributes": { "ton": "EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs" },
-            "id": 156,
-            "originalId": 65
+            "original": { "address": "0x9328Eb759596C38a25f59028B146Fecdc3621Dfe" }
         },
         {
-            "decimals": 9,
-            "symbol": "sEVAA",
-            "name": "Synthetic EVAA From TON",
             "chainId": 13863860,
             "address": "0x2F67Edc00CA81F4D087a1f2D041428aF6c691630",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/38376.png"
-            },
+            "name": "Synthetic EVAA From TON",
+            "symbol": "sEVAA",
             "chainFromId": 85918,
-            "deprecated": false,
-            "attributes": { "ton": "EQBKMfjX_a_dsOLm-juxyVZytFP7_KKnzGv6J01kGc72gVBp" },
-            "id": 157,
-            "originalId": 66
+            "original": { "address": "0xB1c95672B453fBFCA2A7cc6BFA274D6419cEf681" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDС From Cronos zkEVM",
             "chainId": 13863860,
             "address": "0x9D3Dbda42C15de4cF60aD3Eec78A0AA239399b1e",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDС From Cronos zkEVM",
+            "symbol": "sUSDC",
             "chainFromId": 388,
-            "deprecated": false,
-            "id": 158,
-            "originalId": 67
+            "original": { "address": "0xaa5b845F8C9c047779bEDf64829601d8B264076c" }
         },
         {
-            "decimals": 18,
-            "symbol": "sBTC",
-            "name": "Synthetic Wrapped BTC (GOAT)",
             "chainId": 13863860,
             "address": "0xFD638c0965B008A39A36f561a8e69388115F8F9d",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1.png"
-            },
+            "name": "Synthetic Wrapped BTC (GOAT)",
+            "symbol": "sBTC",
             "chainFromId": 2345,
-            "deprecated": false,
-            "id": 159,
-            "originalId": 68
+            "original": { "address": "0xbC10000000000000000000000000000000000000" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Sonic)",
             "chainId": 13863860,
             "address": "0x9F2f60BaDE978BbEA32E4e2f282C86C0c2874fF5",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Sonic)",
+            "symbol": "sWETH",
             "chainFromId": 146,
-            "deprecated": false,
-            "id": 160,
-            "originalId": 69
+            "original": { "address": "0x50c42dEAcD8Fc9773493ED674b675bE577f2634b" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Abstract)",
             "chainId": 13863860,
             "address": "0xE1FF01476d1693881c85a23c65F9522579eB8398",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Abstract)",
+            "symbol": "sWETH",
             "chainFromId": 2741,
-            "deprecated": false,
-            "id": 161,
-            "originalId": 70
+            "original": { "address": "0x3439153EB7AF838Ad19d56E1571FBD09333C2809" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDС From Gnosis",
             "chainId": 13863860,
             "address": "0xcfe415238cb13029B9D574BdF635D7d7D6571e63",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDС From Gnosis",
+            "symbol": "sUSDC",
             "chainFromId": 100,
-            "deprecated": false,
-            "id": 162,
-            "originalId": 71
+            "original": { "address": "0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Gnosis)",
             "chainId": 13863860,
             "address": "0x97B1c455D59373059f8fa92DEa00e7399FF3F5cC",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Gnosis)",
+            "symbol": "sWETH",
             "chainFromId": 100,
-            "deprecated": false,
-            "id": 163,
-            "originalId": 72
+            "original": { "address": "0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Berachain)",
             "chainId": 13863860,
             "address": "0x3c210C8b287CFdbc71c1CcF06Ee84c7926276835",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Berachain)",
+            "symbol": "sWETH",
             "chainFromId": 80094,
-            "deprecated": false,
-            "id": 164,
-            "originalId": 73
+            "original": { "address": "0x2F6F07CDcf3588944Bf4C42aC74ff24bF56e7590" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Unichain)",
             "chainId": 13863860,
             "address": "0x73Bbd1031ac1265eb1b2Db33372d58444B6F63e3",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Unichain)",
+            "symbol": "sWETH",
             "chainFromId": 130,
-            "deprecated": false,
-            "id": 165,
-            "originalId": 74
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (Soneium)",
             "chainId": 13863860,
             "address": "0x3BbdE4396811f8643A3C1e98fb4CFFC74Ae01FB0",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (Soneium)",
+            "symbol": "sWETH",
             "chainFromId": 1868,
-            "deprecated": false,
-            "id": 166,
-            "originalId": 75
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether (opBNB)",
             "chainId": 13863860,
             "address": "0xCE1b5b011ec7Ae1A410FEf94b0A721CDbE990f8e",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether (opBNB)",
+            "symbol": "sWETH",
             "chainFromId": 204,
-            "deprecated": false,
-            "id": 167,
-            "originalId": 76
+            "original": { "address": "0xE7798f023fC62146e8Aa1b36Da45fb70855a77Ea" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWBNB",
-            "name": "Synthetic WBNB (opBNB)",
             "chainId": 13863860,
             "address": "0x59D786c1eC521E522Dbd33753Ef984eF2232F4d2",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/7192.png"
-            },
+            "name": "Synthetic WBNB (opBNB)",
+            "symbol": "sWBNB",
             "chainFromId": 204,
-            "deprecated": false,
-            "id": 168,
-            "originalId": 77
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 18,
-            "symbol": "sETH",
-            "name": "Synthetic Unit Ethereum (Hyperliquid)",
             "chainId": 13863860,
             "address": "0x3D0c6c3F1fC9A8a434f2e9f35Eaf04FEACd959ED",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Unit Ethereum (Hyperliquid)",
+            "symbol": "sETH",
             "chainFromId": 999,
-            "deprecated": false,
-            "id": 169,
-            "originalId": 78
+            "original": { "address": "0xBe6727B535545C67d5cAa73dEa54865B92CF7907" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC From HyperEVM",
             "chainId": 13863860,
             "address": "0x872b42a47519Fb1d39c2a1bf98151B85E7F73bD4",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC From HyperEVM",
+            "symbol": "sUSDC",
             "chainFromId": 999,
-            "deprecated": false,
-            "id": 170,
-            "originalId": 79
+            "original": { "address": "0xb88339CB7199b77E23DB6E890353E22632Ba630f" }
         },
         {
-            "decimals": 18,
-            "symbol": "sAPE",
-            "name": "Synthetic APE From HyperEVM",
             "chainId": 13863860,
             "address": "0xd288E185671ac16ad23834e3344760AeF91b3fC2",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
+            "name": "Synthetic APE From HyperEVM",
+            "symbol": "sAPE",
             "chainFromId": 999,
-            "deprecated": false,
-            "id": 171,
-            "originalId": 80
+            "original": { "address": "0xab11329560Fa9C9c860Bb21A9342215a1265BBB0" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic Wrapped Ether",
             "chainId": 13863860,
             "address": "0x590500bc694654FeF4Ba396f998e48AD4A131171",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic Wrapped Ether",
+            "symbol": "sWETH",
             "chainFromId": 747474,
-            "deprecated": true,
-            "id": 172,
-            "originalId": 81
+            "original": { "address": "0x4200000000000000000000000000000000000006" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWETH",
-            "name": "Synthetic WETH From Katana",
             "chainId": 13863860,
             "address": "0x3D20098E8Ed873E04f19731d96AaafFA2aC2e760",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/1027.png"
-            },
+            "name": "Synthetic WETH From Katana",
+            "symbol": "sWETH",
             "chainFromId": 747474,
-            "deprecated": false,
-            "id": 173,
-            "originalId": 82
+            "original": { "address": "0xEE7D8BCFb72bC1880D0Cf19822eB0A2e6577aB62" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC From Katana",
             "chainId": 13863860,
             "address": "0x95716Ec1002Cd8999169febfCD41D647E5c2FFFf",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC From Katana",
+            "symbol": "sUSDC",
             "chainFromId": 747474,
-            "deprecated": false,
-            "id": 174,
-            "originalId": 83
+            "original": { "address": "0x203A662b0BD271A6ed5a60EdFbd04bFce608FD36" }
         },
         {
-            "decimals": 18,
-            "symbol": "sWAPE",
-            "name": "Synthetic Wrapped APE (ApeChain)",
             "chainId": 13863860,
             "address": "0xcF463CaF51b2e30b2d253b5F10FE533C17B80331",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/18876.png"
-            },
+            "name": "Synthetic Wrapped APE (ApeChain)",
+            "symbol": "sWAPE",
             "chainFromId": 33139,
-            "deprecated": false,
-            "id": 175,
-            "originalId": 84
+            "original": { "address": "0x48b62137EdfA95a428D35C09E44256a739F6B557" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDT0",
-            "name": "Synthetic USDT0 From Plasma",
             "chainId": 13863860,
             "address": "0xEB24dCb196ac5B93E1600e2dE66d07Eec13Ed243",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Synthetic USDT0 From Plasma",
+            "symbol": "sUSDT0",
             "chainFromId": 9745,
-            "deprecated": false,
-            "id": 176,
-            "originalId": 85
+            "original": { "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb" }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic USDC From Monad",
             "chainId": 13863860,
             "address": "0xCB4d1Cd7b9f8ff6Cf54e15eb5079EdF1587c2857",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic USDC From Monad",
+            "symbol": "sUSDC",
             "chainFromId": 143,
-            "deprecated": false,
-            "id": 177,
-            "originalId": 86
+            "original": { "address": "0x754704Bc059F8C67012fEd69BC8A327a5aafb603" }
         },
         {
-            "decimals": 18,
-            "symbol": "sSIS",
-            "name": "Synthetic SIS token from Binance",
             "chainId": 13863860,
             "address": "0xd747F3c877Eb2736c06DD9A852480058A24e01Ce",
-            "icons": {
-                "large": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592",
-                "small": "https://assets.coingecko.com/coins/images/20805/standard/sis_token.png?1788879592"
-            },
+            "name": "Synthetic SIS token from Binance",
+            "symbol": "sSIS",
             "chainFromId": 56,
-            "deprecated": false,
-            "id": 178,
-            "originalId": 90
+            "original": { "address": "0xF98b660AdF2ed7d9d9D9dAACC2fb0CAce4F21835", "chainFromId": 1 }
         },
         {
-            "decimals": 6,
-            "symbol": "sUSDC",
-            "name": "Synthetic syUSDC From Telos",
             "chainId": 13863860,
             "address": "0x66281EE570B0E59715eEb198C0921b0728459d09",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/3408.png"
-            },
+            "name": "Synthetic syUSDC From Telos",
+            "symbol": "sUSDC",
             "chainFromId": 40,
-            "deprecated": false,
-            "id": 179,
-            "originalId": 92
+            "original": { "address": "0xe6E5f3d264117E030C21920356641DbD5B3d660c", "chainFromId": 1 }
         },
         {
-            "decimals": 18,
-            "symbol": "QUAI",
-            "name": "Quai Network",
             "chainId": 8453,
             "address": "0x5c97D726bf5130AE15408cE32bc764e458320D2f",
-            "icons": {
-                "large": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png",
-                "small": "https://s2.coinmarketcap.com/static/img/coins/128x128/22354.png"
-            },
+            "name": "Quai Network",
+            "symbol": "QUAI",
             "chainFromId": 9,
-            "deprecated": false,
-            "id": 180,
-            "originalId": 87
+            "original": { "address": "0x006C3e2AaAE5DB1bCd11A1a097cE572312EADdBB" }
         },
         {
-            "decimals": 6,
-            "symbol": "USDT",
-            "name": "Tether USD",
             "chainId": 9,
             "address": "0x0049F7cbCa3556C2DfaE62Aafa7015F99de1b8f5",
-            "icons": {
-                "large": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg",
-                "small": "https://s3.openocean.finance/token_logos/logos/1642600369413_5107823985163122.jpg"
-            },
+            "name": "Tether USD",
+            "symbol": "USDT",
             "chainFromId": 1,
-            "deprecated": false,
-            "id": 181,
-            "originalId": 3
+            "original": { "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7" }
         },
         {
-            "decimals": 8,
-            "symbol": "symBTC",
-            "name": "symBTC",
             "chainId": 1,
             "address": "0x81C3060Ba8E87c06a493A5549e202Ee3741a794C",
-            "icons": {
-                "large": "https://app.symbiosis.finance/images/tokens/symBTC.svg",
-                "small": "https://app.symbiosis.finance/images/tokens/symBTC.svg"
-            },
+            "name": "symBTC",
+            "symbol": "symBTC",
             "chainFromId": 3652501241,
-            "deprecated": false,
-            "id": 182,
-            "originalId": 88
+            "original": { "address": "0xCa6d9dBE7B03CebdFBA6ae596b5280FF77C7F291" }
         }
     ]
 }
