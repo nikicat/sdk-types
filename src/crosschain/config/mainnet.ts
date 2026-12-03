@@ -418,12 +418,11 @@ export const config: Config = {
                     slippageMax: 0.02,
                     slippageNorm: 0.001,
                 },
-                depository: '0x1fb3b385ad2BfC7B28D65863bAEc04094895B813',
-                btcRefundUnlocker: '0x34cD33622305FF33fF6AA181608FEe8c4B84A3F6',
-                branchedUnlocker: '0x6efE952b894dBaf9d3d4693251bD50d44D55959A',
-                timedUnlocker: '0x1601724898092218020EaA76584b7449216F31C7',
-                timedSwapUnlocker: '0x710b0D30A43338797B0B5E57aB94d16A665c0085',
-                withdrawUnlocker: '0xA7C1C8FBd51cBc1FbBC33af069624f52AA0bB9C8',
+                depository: '0x543D47E96236236bEE0914846A0d3AAe00B27F01',
+                branchedUnlocker: '0xFAe8e46bCdC0254bdfAc92e2af74348a7ABDd69F',
+                timedUnlocker: '0xCAf24365b79e0DBb9a5a129e44a54FBA03C3A97C',
+                timedSwapUnlocker: '0x459826Be2a880A7f44afD829349eAd3E26A8a700',
+                withdrawUnlocker: '0xF7D281f7978588C1b20e644395B8427cBA5fd2B4',
                 minAmountDelay: 300, // 5 mins
                 refundDelay: 600, // 10 mins
                 withdrawDelay: 900, // 15 mins
@@ -790,11 +789,11 @@ export const config: Config = {
                     slippageMax: 0.02,
                     slippageNorm: 0.001,
                 },
-                depository: '0x84b10469dB07446D5fc7156aeFdd6B7117108A73',
-                branchedUnlocker: '0x0b58028dc4fbb8D403ED21Ce57343559FF15daB3',
-                timedUnlocker: '0x859aF64068f5Dd2c6dcFf7F31c93f42Dbb03DD84',
-                timedSwapUnlocker: '0x710b0D30A43338797B0B5E57aB94d16A665c0085',
-                withdrawUnlocker: '0xA7C1C8FBd51cBc1FbBC33af069624f52AA0bB9C8',
+                depository: '0x436ee416105c9bd7a65D2b3Ffbe35B2D2375D567',
+                branchedUnlocker: '0xFAe8e46bCdC0254bdfAc92e2af74348a7ABDd69F',
+                timedUnlocker: '0xCAf24365b79e0DBb9a5a129e44a54FBA03C3A97C',
+                timedSwapUnlocker: '0x459826Be2a880A7f44afD829349eAd3E26A8a700',
+                withdrawUnlocker: '0xF7D281f7978588C1b20e644395B8427cBA5fd2B4',
                 minAmountDelay: 300, // 5 mins
                 refundDelay: 600, // 10 mins
                 withdrawDelay: 900, // 15 mins
@@ -1281,8 +1280,7 @@ export const config: Config = {
                     slippageMax: 0.02,
                     slippageNorm: 0.001,
                 },
-                depository: '0x84DEB7FC54a1F734aEF6DDC0C0F74182BDF941a8',
-                btcRefundUnlocker: '0x6Cc4BBC663bC576af5E95bC85337f895C8ba1D88',
+                depository: '0x8627d27881E87C10fea4A8180E3263a3CF77D2FB',
                 branchedUnlocker: '0x22278Fe9A52a8CCB3A914F3f61bB6c70fe5fd9A1',
                 timedUnlocker: '0xEc148F80d699b0eAF65dd5438CdE4b380DeD8a3b',
                 timedSwapUnlocker: '0x6B6B4573Dc625BE635843aB8800becDEc38D1987',
