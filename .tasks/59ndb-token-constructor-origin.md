@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, tokens]
+tags: [unsmell, tokens]
 ---
 
 # TokenConstructor has no field that Token drops

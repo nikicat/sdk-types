@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, unsmell-20261130-141623, configs]
+tags: [unsmell, configs]
 ---
 
 # Beta is mainnet with overrides

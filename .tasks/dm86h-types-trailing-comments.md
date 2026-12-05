@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, docs]
+tags: [unsmell, docs]
 ---
 
 # The config types' fields have docs, not trailing comments

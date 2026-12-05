@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, configs, types]
+tags: [unsmell, configs, types]
 ---
 
 # The metaRouter setup cannot be in an impossible state

@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, chains]
+tags: [unsmell, chains]
 ---
 
 # Stable and Arc describe their gas token contract once

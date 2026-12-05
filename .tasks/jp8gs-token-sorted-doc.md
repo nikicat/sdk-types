@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261127-125751, docs]
+tags: [unsmell, docs]
 ---
 
 # Token.sorted names its errors by sortsBefore

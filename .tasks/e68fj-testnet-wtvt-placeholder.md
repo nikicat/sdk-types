@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, chains]
+tags: [unsmell, chains]
 ---
 
 # Symbiosis testnet has no placeholder wrapped gas token
