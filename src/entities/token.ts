@@ -3,6 +3,7 @@ import invariant from 'tiny-invariant'
 
 import {
     type Address,
+    type EvmAddress,
     type SolanaAddress,
     type TokenAddress,
     type TonAddress,
@@ -91,8 +92,16 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
         return `${this.symbol || this.name || this.address}@${this.chainId}`
     }
 
+    /**
+     * The token's contract as an EVM address, or undefined when the token has the empty address: a chain's gas token,
+     * and a TON or Solana token whose address is only in its attributes.
+     */
+    public get evmContract(): EvmAddress | undefined {
+        return this.address === '' ? undefined : this.address
+    }
+
     public get isNative(): boolean {
-        return this.address === '' && !this.attributes?.ton && !this.attributes?.solana
+        return !this.evmContract && !this.attributes?.ton && !this.attributes?.solana
     }
 
     /**

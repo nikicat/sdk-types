@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
+import type { EvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { Deployment, type DeployedChain } from '../crosschain/deployment'
 import { InputError } from '../errors'
@@ -89,6 +90,18 @@ describe('a token of a chain sdk-types does not know', () => {
 
     it('errors on an address that is not 0x', () => {
         expect(() => new Token({ ...unknown, address: 'not an address' })).toThrow(InputError)
+    })
+})
+
+describe("a token's EVM contract", () => {
+    it('is its address, typed, when it has one', () => {
+        const usdc = new Token(ethereum, USDC)
+        expectTypeOf(usdc.evmContract).toEqualTypeOf<EvmAddress | undefined>()
+        expect(usdc.evmContract).toBe(USDC.address)
+    })
+
+    it("is undefined for the chain's gas token", () => {
+        expect(ethereum.gasToken.evmContract).toBeUndefined()
     })
 })
 
