@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, tests]
+tags: [unsmell, tests]
 ---
 
 # The tests share one lowercase-address helper

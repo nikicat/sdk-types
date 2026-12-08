@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, style]
+tags: [unsmell, style]
 ---
 
 # addressValidation.ts is prettier-formatted

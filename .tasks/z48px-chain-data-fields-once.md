@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, chains, breaking]
+tags: [unsmell, chains, breaking]
 ---
 
 # Chain holds its data's fields once

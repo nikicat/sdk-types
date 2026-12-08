@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, configs]
+tags: [unsmell, configs]
 ---
 
 # No commented-out data in the configs

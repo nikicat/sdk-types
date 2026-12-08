@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, deprecated]
+tags: [unsmell, deprecated]
 ---
 
 # The deprecated Symbiosis constructor builds its config with one function

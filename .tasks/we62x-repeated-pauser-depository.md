@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, configs]
+tags: [unsmell, configs]
 ---
 
 # The pauser and the depository timings are written once per deployment

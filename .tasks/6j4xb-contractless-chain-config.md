@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, configs]
+tags: [unsmell, configs]
 ---
 
 # One contractless chain config

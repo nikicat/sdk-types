@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, chains]
+tags: [unsmell, chains]
 ---
 
 # ChainData says "none" by leaving multicall and gasTokenId out

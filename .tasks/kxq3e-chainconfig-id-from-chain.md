@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, configs, breaking]
+tags: [unsmell, configs, breaking]
 ---
 
 # ChainConfig reads its id from its chain
