@@ -1,7 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import { ChainId } from '../constants'
-import type { Address } from '../crosschain/types'
 import { Deployment, type DeployedChain } from '../crosschain/deployment'
 import { InputError } from '../errors'
 import type { DeployedToken } from '../crosschain/deployedToken'
@@ -89,7 +88,20 @@ describe('a token of a chain sdk-types does not know', () => {
     })
 
     it('errors on an address that is not 0x', () => {
-        // Raw input that no address type admits.
-        expect(() => new Token({ ...unknown, address: 'not an address' as Address })).toThrow(InputError)
+        expect(() => new Token({ ...unknown, address: 'not an address' })).toThrow(InputError)
+    })
+})
+
+describe("a token's attributes", () => {
+    const tonChain = Deployment.named('mainnet').chain(ChainId.TON_MAINNET)
+
+    it('are parsed when the token is built, and a bad one errors with InputError', () => {
+        const friendly = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
+        const params = { address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe', decimals: 6 } as const
+        const usdt = new Token(tonChain, { ...params, attributes: { ton: friendly } })
+        expect(usdt.tonAddress).toMatch(/^0:[0-9a-f]{64}$/)
+        expect(() => new Token(tonChain, { ...params, attributes: { ton: friendly.slice(1) } })).toThrow(
+            new InputError(`${friendly.slice(1)} is not a valid address.`)
+        )
     })
 })

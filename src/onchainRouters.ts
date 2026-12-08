@@ -1,6 +1,7 @@
 import { ChainId } from './constants'
 import { shippedChainTable } from './crosschain/deployment'
-import type { EvmAddress, GatewayRouter } from './crosschain/types'
+import type { EvmAddress } from './addresses'
+import type { GatewayRouter } from './crosschain/types'
 
 /** @deprecated Read `onchainSwapRouter` from the chain's config (`deployment.chain(id).config`) instead. */
 export const ONCHAIN_SWAP_ROUTERS: Partial<Record<ChainId, GatewayRouter>> = shippedChainTable(

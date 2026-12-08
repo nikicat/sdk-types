@@ -1,6 +1,18 @@
 import invariant from 'tiny-invariant'
 
-import { type EvmAddress, formatEip1191, parseEvmAddress } from '../addresses'
+import {
+    type AccountAddressOf,
+    type EvmAddress,
+    formatEip1191,
+    parseBtcAddress,
+    parseEvmAddress,
+    parseOtherAddress,
+    parseSolanaAddress,
+    parseTonAddress,
+    parseTronAddress,
+    tronAddressToEvm,
+    type TokenAddress,
+} from '../addresses'
 import { ChainId, type Icons } from '../constants'
 import { SdkError } from '../errors'
 import { type ChainData, type ChainKind, eip1191ChainIdOf, knownTokenData } from '../crosschain/types'
@@ -8,16 +20,17 @@ import { type PairAddressOf, pairAddressesOf } from './pairAddresses'
 import { Token } from './token'
 
 /**
- * A chain over its own data (ChainData), which is the same in every deployment. A deployment's setup on the chain is on
- * DeployedChain (README.md, "Deployments and chains").
+ * A chain over its own data, which is the same in every deployment. A deployment's setup on the chain is on
+ * DeployedChain (README, "Deployments and chains"). `K` is the chain's kind, so that `parseAddress` gives the address
+ * type of that kind (README, "Addresses").
  */
-export class Chain {
+export class Chain<K extends ChainKind = ChainKind> {
     public readonly id: ChainId
     public readonly name: string
     /** The URL of the chain's block explorer (`ChainData.explorer`). */
     public readonly explorer: string
     public readonly icons: Icons
-    public readonly kind: ChainKind
+    public readonly kind: K
     /**
      * @deprecated Always false. Whether an app shows a chain as out of service is the app's to keep, in its own chain
      * type (svc-symbiosis-api task rdyrn, State).
@@ -37,7 +50,7 @@ export class Chain {
     // Private, so that a copy or JSON of the chain leaves its tokens out.
     readonly #tokens: Map<EvmAddress, Token<this>>
 
-    public constructor(public readonly data: ChainData) {
+    public constructor(public readonly data: ChainData & { readonly kind: K }) {
         this.id = data.id
         this.name = data.name
         this.explorer = data.explorer
@@ -49,13 +62,36 @@ export class Chain {
         this.pairAddressOf = pairAddressesOf(data)
     }
 
+    public isKind<Kinds extends ChainKind>(...kinds: Kinds[]): this is this & Chain<Kinds> {
+        return (kinds as readonly ChainKind[]).includes(this.kind)
+    }
+
     /**
-     * Returns the address in EIP-55 form. It takes what `parseEvmAddress` takes, and also the chain's own checksum
-     * (`EvmChainData.addressChecksum`, README "Addresses"). Errors with InputError when the address is in none of
-     * these forms.
+     * Returns the address of an account on the chain, in the canonical form of the chain's kind. A contract's address
+     * is parsed by `chain.parseEvmAddress` instead, and a token's address by `chain.parseTokenAddress` (README,
+     * "Addresses"). Errors with InputError when `address` is not an address of the chain's kind.
      */
-    public parseAddress(address: string): EvmAddress {
+    public parseAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
+        return accountAddressParsers[this.kind](this, address)
+    }
+
+    /**
+     * Returns the given EVM address in EIP-55 form, on a chain of any kind. It takes what the free `parseEvmAddress`
+     * takes, and also the chain's own checksum (`EvmChainData.addressChecksum`, README "Addresses"). Errors with
+     * InputError when the address is in none of these forms.
+     */
+    public parseEvmAddress(address: string): EvmAddress {
         return parseEvmAddress(address, eip1191ChainIdOf(this.data))
+    }
+
+    /**
+     * Returns a token's address on the chain in EVM form, or the empty address of a gas token unchanged. On a Tron
+     * chain, it takes a Tron address (README, "Addresses"). Errors with InputError when `address` is neither empty nor
+     * a token's address of the chain's kind.
+     */
+    public parseTokenAddress(address: string): TokenAddress {
+        if (address === '') return address
+        return this.kind === 'tron' ? tronAddressToEvm(parseTronAddress(address)) : this.parseEvmAddress(address)
     }
 
     /**
@@ -93,6 +129,19 @@ export class Chain {
         return this.pairAddressOf(tokenA.address, tokenB.address)
     }
 }
+
+// The parser of each kind's account addresses. Its type checks each parser's result against AccountAddressOf.
+const accountAddressParsers: { [Kind in ChainKind]: (chain: Chain<Kind>, address: string) => AccountAddressOf[Kind] } =
+    {
+        evm: (chain, address) => chain.parseEvmAddress(address),
+        quai: (chain, address) => chain.parseEvmAddress(address),
+        perp: (chain, address) => chain.parseEvmAddress(address),
+        tron: (_chain, address) => parseTronAddress(address),
+        ton: (_chain, address) => parseTonAddress(address),
+        btc: (chain, address) => parseBtcAddress(address, chain.data.btcNetwork),
+        solana: (_chain, address) => parseSolanaAddress(address),
+        other: (chain, address) => parseOtherAddress(address, chain.id),
+    }
 
 /**
  * The type of an app's plain copy of a chain, such as `{ ...chain, disabled: true }`. Such a copy is not a Chain

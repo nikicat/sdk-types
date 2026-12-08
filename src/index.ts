@@ -7,7 +7,34 @@ export type { BigintIsh, Icons } from './constants'
 export { cmcIcon, icon } from './icons'
 
 export * from './errors'
-export { validateAndParseAddress } from './addresses'
+export {
+    type AccountAddressOf,
+    type Address,
+    BTC_NETWORKS,
+    type BtcAddress,
+    type BtcNetwork,
+    type ChainAccountAddress,
+    type EmptyAddress,
+    type EvmAccountKind,
+    type EvmAddress,
+    evmAddressSchema,
+    type EvmAddressText,
+    formatTonAddress,
+    type OtherAddress,
+    parseBtcAddress,
+    parseEvmAddress,
+    parseOtherAddress,
+    parseSolanaAddress,
+    parseTonAddress,
+    parseTronAddress,
+    type SolanaAddress,
+    type TokenAddress,
+    type TonAddress,
+    type TronAddress,
+    tronAddressToEvm,
+    validateAndParseAddress,
+    ZeroEvmAddress,
+} from './addresses'
 export { parseBigintIsh, sortedInsert, sqrt, validateSolidityTypeInstance } from './utils'
 export * from './entities'
 export * from './crosschain/types'
@@ -22,7 +49,6 @@ export * from './crosschain/tradeUtils'
 // formatBytes32String: app clientId encoding).
 export { getAddress } from '@ethersproject/address'
 export { formatBytes32String } from '@ethersproject/strings'
-export * from './crypto/tronAddress'
 export { Symbiosis } from './crosschain/symbiosis'
 export {
     type AmountOnDeployedChain,

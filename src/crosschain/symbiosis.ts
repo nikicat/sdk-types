@@ -1,3 +1,4 @@
+import type { EvmAddress } from '../addresses'
 import type { ChainId } from '../constants'
 import type { Chain, Token } from '../entities'
 import { NoTransitTokenError, SdkError } from '../errors'
@@ -8,7 +9,7 @@ import type { ConfigName } from './config'
 import { ConfigCache, Deployment, parsedPoolConfig } from './deployment'
 import type { OmniPool } from './deployedToken'
 import type { Id, OmniPoolInfo, TokenInfo } from './config/cache/types'
-import type { ChainConfig, Config, ConfigInput, EvmAddress, OmniPoolConfigInput, OverrideConfig } from './types'
+import type { ChainConfig, Config, ConfigInput, OmniPoolConfigInput, OverrideConfig } from './types'
 
 export type TransitCombination = { transitTokenIn: Token; transitTokenOut: Token }
 

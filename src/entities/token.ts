@@ -1,12 +1,17 @@
 import JSBI from 'jsbi'
 import invariant from 'tiny-invariant'
 
-import type { Address, TokenAddress } from '..'
-import { parseEvmAddress } from '../addresses'
+import {
+    type Address,
+    type SolanaAddress,
+    type TokenAddress,
+    type TonAddress,
+    validateAndParseAddress,
+} from '../addresses'
 import type { Icons } from '../constants'
 import { ChainId, SolidityType } from '../constants'
-import { tronAddressToEvm } from '../crypto/tronAddress'
-import { SdkError } from '../errors'
+import { type TokenAttributes, type TokenAttributesInput, tokenAttributesSchema } from '../crosschain/types'
+import { InputError, SdkError } from '../errors'
 import { validateSolidityTypeInstance } from '../utils'
 import type { Chain } from './chain'
 import { getChainById } from './chainList'
@@ -24,10 +29,7 @@ export type TokenConstructor = {
     userToken?: boolean
     deprecated?: boolean
     origin?: string
-    attributes?: {
-        solana?: string
-        ton?: string
-    }
+    attributes?: TokenAttributesInput
 }
 
 /** The params of a token built on a chain. The token's chain id is the chain's, so `chainId` may be left out. */
@@ -48,19 +50,16 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     public readonly chainFromId?: ChainId
     public readonly userToken?: boolean
     public readonly deprecated: boolean
-    public readonly attributes?: {
-        solana?: string
-        ton?: string
-    }
+    public readonly attributes?: TokenAttributes
 
     // A chain holds its tokens, and each token holds its chain. The field is private so that copies and JSON leave
     // this cycle out.
     readonly #chain: C
 
     /**
-     * Errors with SdkError when `params.chainId` is given and is not `chain.id`, and with InputError when
-     * `params.address` is not an EVM address. Also errors when `params.address` is a Tron address that does not decode,
-     * or when `params.decimals` is not a uint8.
+     * Errors with SdkError when `params.chainId` is given and is not `chain.id`. Errors with InputError when
+     * `params.address` is not a token address of the chain's kind (`Chain.parseTokenAddress`), or when an attribute is
+     * not an address of its kind. Also errors when `params.decimals` is not a uint8.
      */
     constructor(chain: C & {}, params: TokenOnChainConstructor)
     /**
@@ -83,9 +82,9 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
         this.chainFromId = params.chainFromId
         this.userToken = params.userToken
         this.deprecated = !!params.deprecated
-        this.attributes = params.attributes
+        this.attributes = params.attributes && tokenAttributes(params.attributes)
 
-        this.address = tokenAddress(this.#chain, params.address)
+        this.address = chain ? chain.parseTokenAddress(params.address) : validateAndParseAddress(params.address)
     }
 
     public toString(): string {
@@ -161,14 +160,19 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
         return getChainById(this.chainFromId)
     }
 
-    get tonAddress(): string {
+    /**
+     * Returns the token's address on TON. `formatTonAddress` gives its user-friendly form. Errors when the token has
+     * none.
+     */
+    get tonAddress(): TonAddress {
         if (!this.attributes?.ton) {
             throw new Error(`${this.name} has no ton address`)
         }
         return this.attributes.ton
     }
 
-    get solAddress(): string {
+    /** Returns the token's address on Solana. Errors when the token has none. */
+    get solAddress(): SolanaAddress {
         if (!this.attributes?.solana) {
             throw new Error(`${this.name} has no solana address`)
         }
@@ -183,14 +187,11 @@ function paramsOnChain(chain: Chain, params: TokenOnChainConstructor): TokenCons
     return { ...params, chainId: chain.id }
 }
 
-/**
- * Returns the given address as a TokenAddress. Errors with InputError when it is not an EVM address, and errors when it
- * is a Tron address that does not decode.
- */
-function tokenAddress(chain: Chain | undefined, address: Address): TokenAddress {
-    if (address === '') return address
-    const evm = chain?.kind === 'tron' ? tronAddressToEvm(address) : address
-    return chain ? chain.parseAddress(evm) : parseEvmAddress(evm)
+// Errors with InputError, not the schema's ZodError, when an attribute is not an address of its kind.
+function tokenAttributes(input: TokenAttributesInput): TokenAttributes {
+    const parsed = tokenAttributesSchema.safeParse(input)
+    if (!parsed.success) throw new InputError(parsed.error.issues[0].message)
+    return parsed.data
 }
 
 /** @deprecated Use `token.equals(other)`. */

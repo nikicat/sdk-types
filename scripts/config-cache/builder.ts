@@ -21,15 +21,8 @@ import {
     type SyntheticTokenEntry,
 } from '../../src/crosschain/config/cache/types'
 import { type ConfigName, shippedConfigs } from '../../src/crosschain/config'
-import {
-    type ChainConfig,
-    type Config,
-    configSchema,
-    type EvmAddress,
-    type OmniPoolConfig,
-    parseEvmAddress,
-} from '../../src/crosschain/types'
-import { ZeroEvmAddress } from '../../src/addresses'
+import { type ChainConfig, type Config, configSchema, type OmniPoolConfig } from '../../src/crosschain/types'
+import { type EvmAddress, parseEvmAddress, ZeroEvmAddress } from '../../src/addresses'
 import { ChainId } from '../../src/constants'
 import { chainConfigOf } from '../shared/config'
 import { poolAssets, synthsOf } from '../shared/onchain'

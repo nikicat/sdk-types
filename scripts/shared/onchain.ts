@@ -1,8 +1,7 @@
 import type { BigNumber } from 'ethers'
 
-import { type EvmAddress, parseEvmAddress, ZeroEvmAddress } from '../../src/addresses'
+import { type EvmAddress, parseEvmAddress, type TokenAddress, ZeroEvmAddress } from '../../src/addresses'
 import type { ChainId } from '../../src/constants'
-import type { TokenAddress } from '../../src/crosschain/types'
 import type { Fabric, OmniPool } from '../config-cache/contracts'
 import { getMulticall, tryAggregateChunked } from '../config-cache/multicall'
 

@@ -2,7 +2,7 @@ import { ZodError } from 'zod'
 
 import type { ChainId } from '../constants'
 import { Chain, Token, TokenAmount } from '../entities'
-import { chainAddressOf } from '../addresses'
+import { chainAddressOf, type EvmAddress, parseEvmAddress, type TokenAddress } from '../addresses'
 import { SdkError } from '../errors'
 import { buildInDependencyOrder, chainEntries } from '../utils'
 import { type ConfigName, parseConfigName, shippedConfigs } from './config'
@@ -31,12 +31,9 @@ import {
     type ConfigCacheDataInput,
     type ConfigInput,
     configSchema,
-    type EvmAddress,
-    parseEvmAddress,
     knownTokenDataAt,
     type OmniPoolConfig,
     type OmniPoolConfigInput,
-    type TokenAddress,
 } from './types'
 
 let setTokens: (chain: DeployedChain, tokens: DeployedToken[]) => void

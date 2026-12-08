@@ -3,7 +3,8 @@ import { Token } from '../entities'
 import type { DeployedChain } from './deployment'
 import { NoTransitTokenError, SdkError } from '../errors'
 import type { OmniPoolId, OmniPoolInfo, OmniPoolTokenIndex, TokenInfo } from './config/cache/types'
-import type { EvmAddress, OmniPoolCoinGeckoId, OmniPoolConfig } from './types'
+import type { EvmAddress } from '../addresses'
+import type { OmniPoolCoinGeckoId, OmniPoolConfig } from './types'
 
 let addSynthetic: (original: DeployedToken, synthetic: SyntheticToken) => void
 

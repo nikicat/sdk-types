@@ -5,8 +5,8 @@ import { keccak256, pack } from '@ethersproject/solidity'
 import { toUtf8Bytes } from '@ethersproject/strings'
 import invariant from 'tiny-invariant'
 
-import { type EvmAddress, parseEvmAddress } from '../addresses'
-import type { BytesLike, ChainData, Create2Derivation, TokenAddress } from '../crosschain/types'
+import { type EvmAddress, parseEvmAddress, type TokenAddress } from '../addresses'
+import type { BytesLike, ChainData, Create2Derivation } from '../crosschain/types'
 import { SdkError } from '../errors'
 import { memoize2 } from '../utils'
 

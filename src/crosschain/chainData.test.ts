@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
+import { parseTonAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { Chain } from '../entities'
 import { CHAIN_DATA, chainData } from './chainData'
 import { beta, dev, mainnet, testnet } from './config'
 import { zodIssues } from '../testing/zodIssues.fixture'
-import { chainConfigSchema, chainDataSchema, configSchema } from './types'
+import { chainConfigSchema, chainDataSchema, configSchema, type TokenAttributes } from './types'
 
 // EIP-1191's first test vector for RSK Mainnet (chain id 30), and its EIP-55 form.
 const RSK_ADDRESS = '0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD'
@@ -53,6 +54,18 @@ describe('CHAIN_DATA', () => {
         const tokens = [{ ...ethereum.tokens![0], origin: 'circle-ccpt' }]
         const paths = zodIssues(() => chainDataSchema.parse({ ...ethereum, tokens })).map(({ path }) => path)
         expect(paths).toEqual([['tokens', 0, 'origin']])
+    })
+
+    it("parses a token's attributes into addresses, and errors at a bad one with its path and text", () => {
+        const ton = chainData(ChainId.TON_MAINNET)
+        const usdt = ton.tokens![0]
+        expect(usdt.attributes?.ton).toBe(parseTonAddress('EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'))
+        expectTypeOf(usdt.attributes).toEqualTypeOf<TokenAttributes | undefined>()
+        const bad = usdt.attributes!.ton!.slice(0, -1)
+        const tokens = [{ ...usdt, attributes: { ton: bad } }]
+        expect(zodIssues(() => chainDataSchema.parse({ ...ton, tokens }))).toEqual([
+            { path: ['tokens', 0, 'attributes', 'ton'], message: `${bad} is not a valid address.` },
+        ])
     })
 })
 

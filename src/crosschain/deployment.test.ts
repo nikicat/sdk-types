@@ -18,10 +18,10 @@ import {
     type ConfigCacheDataInput,
     type ConfigInput,
     configSchema,
-    type EvmAddressText,
     type TokenDataInput,
     type TokenReferenceInput,
 } from './types'
+import type { EvmAddressText } from '../addresses'
 
 const [LOCAL_WETH, OTHER_LOCAL_WETH] = hardhatAddresses
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2'

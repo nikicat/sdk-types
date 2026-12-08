@@ -1,7 +1,6 @@
-import { type EvmAddressText, parseEvmAddress } from '../addresses'
+import { type EvmAddress, type EvmAddressText, parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { CHAIN_DATA, chainData } from './chainData'
-import type { EvmAddress } from './types'
 import { Token, WETH } from '../entities'
 import type { Chain } from '../entities/chain'
 import { ChainCatalogue } from '../entities/chainCatalogue'

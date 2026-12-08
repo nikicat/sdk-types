@@ -1,10 +1,17 @@
 import { z } from 'zod'
 
 import {
+    BTC_NETWORKS,
+    type BtcNetwork,
+    type Address,
     type EvmAddress,
     type EvmAddressSchema,
     type EvmAddressText,
     evmAddressSchema,
+    type SolanaAddress,
+    solanaAddressSchema,
+    type TonAddress,
+    tonAddressSchema,
     withChainChecksum,
 } from '../addresses'
 import { ChainId, type Icons } from '../constants'
@@ -54,23 +61,6 @@ export enum Field {
     INPUT = 'INPUT',
     OUTPUT = 'OUTPUT',
 }
-
-export { evmAddressSchema, parseEvmAddress, ZeroEvmAddress } from '../addresses'
-export type { EvmAddress, EvmAddressText } from '../addresses'
-export type TronAddress = `T${string}`
-export type TonBounceableAddress = `E${string}`
-export type TonNonbounceableAddress = `U${string}`
-export type TonAddress = TonBounceableAddress | TonNonbounceableAddress
-export type BtcAddress = `bc1${string}` | `1${string}` | `3${string}`
-export type EmptyAddress = ''
-export type NonEmptyAddress = EvmAddressText | TronAddress | TonAddress | BtcAddress
-/** An address of any kind as it is written, not yet parsed (README, "Addresses"). */
-export type Address = NonEmptyAddress | EmptyAddress
-/**
- * The address of a token's contract in EIP-55 form, converted to EVM form on Tron (README, "Deployments and chains").
- * A native gas token (`Token.isNative`) has the empty address.
- */
-export type TokenAddress = EvmAddress | EmptyAddress
 
 export interface VolumeFeeCollector {
     chainId: ChainId
@@ -148,12 +138,10 @@ export function eip1191ChainIdOf(data: {
 export type BtcChainDataOf<A extends EvmAddressText> = ChainDataBaseOf<A> & {
     kind: 'btc'
     /** The address format of a Bitcoin chain. */
-    btcNetwork: (typeof BTC_NETWORKS)[number]
+    btcNetwork: BtcNetwork
 }
 export type BtcChainData = BtcChainDataOf<EvmAddress>
 export type BtcChainDataInput = BtcChainDataOf<EvmAddressText>
-
-export const BTC_NETWORKS = ['bitcoin', 'testnet', 'regtest'] as const
 
 export type PlainChainDataOf<A extends EvmAddressText> = ChainDataBaseOf<A> & {
     kind: Exclude<ChainKind, 'evm' | 'btc'>
@@ -266,11 +254,17 @@ export type TokenDataOf<A extends EvmAddressText> = {
      * route of the gas token that it wraps.
      */
     origin?: TokenOrigin
-    /** The token's addresses on non-EVM chains, for a token that stands for one there. */
-    attributes?: { solana?: string; ton?: string }
+    attributes?: A extends EvmAddress ? TokenAttributes : TokenAttributesInput
 }
 export type TokenData = TokenDataOf<EvmAddress>
 export type TokenDataInput = TokenDataOf<EvmAddressText>
+
+/**
+ * A TON or Solana token's address on its own chain. The token's `address` is an EVM-shaped stand-in (README,
+ * "Deployments and chains").
+ */
+export type TokenAttributes = { solana?: SolanaAddress; ton?: TonAddress }
+export type TokenAttributesInput = { solana?: string; ton?: string }
 
 /** A chain's gas token, such as ETH or BNB. */
 export type GasTokenDataOf<A extends EvmAddressText> = Omit<TokenDataOf<A>, 'address'> & {
@@ -532,6 +526,11 @@ const hashSchema = z.custom<Hash32>(
     'a 32-byte hex hash'
 )
 
+export const tokenAttributesSchema = z.object({
+    solana: solanaAddressSchema.optional(),
+    ton: tonAddressSchema.optional(),
+} satisfies Fields<TokenAttributes>) satisfies z.ZodType<TokenAttributes, TokenAttributesInput>
+
 const iconsSchema = z.object({ large: z.string().optional(), small: z.string().optional() })
 
 const tokenMetadataShape = {
@@ -540,7 +539,7 @@ const tokenMetadataShape = {
     decimals: z.number().int().min(0).max(255),
     icons: iconsSchema.optional(),
     origin: z.enum(TOKEN_ORIGINS).optional(),
-    attributes: z.object({ solana: z.string().optional(), ton: z.string().optional() }).optional(),
+    attributes: tokenAttributesSchema.optional(),
 }
 
 const tokenDataOn = (address: EvmAddressSchema) =>

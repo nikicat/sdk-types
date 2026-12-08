@@ -1,10 +1,10 @@
 import { getAddress } from '@ethersproject/address'
 import { describe, expect, it } from 'vitest'
 
-import { parseEvmAddress } from '../addresses'
+import { type EvmAddressText, parseEvmAddress } from '../addresses'
 import { ChainId } from '../constants'
 import { chainData } from '../crosschain/chainData'
-import type { ChainData, EvmAddressText } from '../crosschain/types'
+import type { ChainData } from '../crosschain/types'
 import { SdkError } from '../errors'
 import { hardhatAddresses, LOCAL, localChainData } from '../testing/localChain.fixture'
 import { Chain } from './chain'
@@ -143,16 +143,16 @@ const RSK_VECTORS: EvmAddressText[] = [
 ]
 const eip55 = (address: string) => getAddress(address.toLowerCase())
 
-describe('Chain.parseAddress and formatAddress', () => {
+describe('Chain.parseEvmAddress and formatAddress', () => {
     const rootstock = new Chain(chainData(ChainId.RSK_MAINNET))
 
     it("takes the chain's own checksum (EIP-1191 on Rootstock), EIP-55 or lowercase, and returns EIP-55", () => {
         for (const address of RSK_VECTORS) {
             const expected = eip55(address)
             expect(address).not.toBe(expected)
-            expect(rootstock.parseAddress(address)).toBe(expected)
-            expect(rootstock.parseAddress(expected)).toBe(expected)
-            expect(rootstock.parseAddress(address.toLowerCase())).toBe(expected)
+            expect(rootstock.parseEvmAddress(address)).toBe(expected)
+            expect(rootstock.parseEvmAddress(expected)).toBe(expected)
+            expect(rootstock.parseEvmAddress(address.toLowerCase())).toBe(expected)
         }
     })
 
@@ -163,14 +163,14 @@ describe('Chain.parseAddress and formatAddress', () => {
         const flipped =
             address[at] === address[at].toUpperCase() ? address[at].toLowerCase() : address[at].toUpperCase()
         const wrongCase = address.slice(0, at) + flipped + address.slice(at + 1)
-        expect(() => rootstock.parseAddress(wrongCase)).toThrow('is not a valid address')
-        expect(() => ethereum.parseAddress(address)).toThrow('is not a valid address')
-        expect(() => rootstock.parseAddress('')).toThrow()
+        expect(() => rootstock.parseEvmAddress(wrongCase)).toThrow('is not a valid address')
+        expect(() => ethereum.parseEvmAddress(address)).toThrow('is not a valid address')
+        expect(() => rootstock.parseEvmAddress('')).toThrow()
     })
 
     it("formats an address in the chain's own checksum: EIP-1191's vectors on Rootstock, EIP-55 elsewhere", () => {
         for (const address of RSK_VECTORS) {
-            const parsed = rootstock.parseAddress(address)
+            const parsed = rootstock.parseEvmAddress(address)
             expect(rootstock.formatAddress(parsed)).toBe(address)
             expect(ethereum.formatAddress(parsed)).toBe(eip55(address))
         }
