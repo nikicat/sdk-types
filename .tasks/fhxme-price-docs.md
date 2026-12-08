@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261127-125751, unsmell-20261130-141623, docs]
+tags: [unsmell, docs]
 ---
 
 # price.ts's docs state the units and the rounding

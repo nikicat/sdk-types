@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, types]
+tags: [unsmell, types]
 ---
 
 # A gas token is not spelled as an empty address

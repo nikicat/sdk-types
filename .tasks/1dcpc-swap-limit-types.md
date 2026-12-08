@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, types, breaking]
+tags: [unsmell, types, breaking]
 ---
 
 # SwapLimit holds a parsed address and raw amounts

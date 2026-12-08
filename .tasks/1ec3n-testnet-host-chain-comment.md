@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, docs]
+tags: [unsmell, docs]
 ---
 
 # Testnet's config states no ordering rule

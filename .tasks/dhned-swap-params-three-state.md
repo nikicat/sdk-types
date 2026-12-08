@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, types]
+tags: [unsmell, types]
 ---
 
 # SwapExactInParams has no three-state fields

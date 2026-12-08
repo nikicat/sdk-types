@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261126-110432, chains]
+tags: [unsmell, chains]
 ---
 
 # A chain without Uniswap V2 leaves uniswapV2 out

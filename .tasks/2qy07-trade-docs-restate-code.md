@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261127-125751, unsmell-20261130-141623, docs]
+tags: [unsmell, docs]
 ---
 
 # trade.ts's docs state only what the signatures lack

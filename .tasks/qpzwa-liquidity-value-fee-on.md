@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, trade]
+tags: [unsmell, trade]
 ---
 
 # getLiquidityValue takes kLast as its fee switch

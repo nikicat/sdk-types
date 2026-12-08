@@ -1,6 +1,6 @@
 ---
 status: todo
-tags: [unsmell-20261130-141623, configs]
+tags: [unsmell, configs]
 ---
 
 # fallbackReceiver and revertableAddress.default are one rule or two
