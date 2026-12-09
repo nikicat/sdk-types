@@ -93,15 +93,17 @@ takes.
 So `===` is exact for every kind but `OtherAddress`.
 
 A Tron address is in base58. `parseTronAddress` also takes the hex forms that a request sends. `TronTransactionData`'s
-addresses are in base58 too, the form that TronWeb's triggerSmartContract takes. The encodings and their checksums come
-from small libraries: `bech32` for BTC, `bs58` for Solana, and `bs58check` for Tron and for BTC's base58check addresses.
+addresses are in base58 too, which is the form that TronWeb's triggerSmartContract takes. The encodings and their
+checksums come from small libraries: `bech32` for BTC, `bs58` for Solana, and `bs58check` for Tron and for BTC's
+base58check addresses.
 TON's crc16 is written here. @ton/core and bitcoinjs-lib are not used, because they are whole SDKs.
 
-`chain.parseAddress(text)` parses an account's address with the parser of the chain's kind. `Chain` is generic over its
-kind, `Chain<K>`, so that `chain.parseAddress` gives the address type of that kind. On a chain whose kind is not known,
-it gives the union of all kinds (`ChainAccountAddress`). A contract's address is in EVM form on every chain, a Tron
-chain included, and `chain.parseEvmAddress` parses it. A token's address is in EVM form too, and
-`chain.parseTokenAddress` parses it. On a Tron chain, it takes a Tron address and gives its EVM form. `tronAddressToEvm`
+`chain.parseAccountAddress(text)` parses an account's address with the parser of the chain's kind. `Chain` is generic
+over its kind, `Chain<K>`, so that `chain.parseAccountAddress` gives the address type of that kind. On a chain whose
+kind is not known, it gives the union of all kinds (`ChainAccountAddress`). A deployment's contracts are in EVM form on
+every chain, a Tron chain included, and `chain.parseEvmAddress` parses them. The one exception is the TON portal
+(`ChainConfig.tonPortal`), which is a TON address in the user-friendly form. A token's address is in EVM form too, and
+`chain.parseTokenAddress` parses it. On a Tron chain, it takes a Tron address and gives its EVM form. `tronToEvmAddress`
 gives the EVM form of a Tron address's 20 bytes, because Tron's contracts and calldata name an address by it.
 
 A TON address is raw, so that one account has one spelling. The user-friendly form also carries a bounce flag, which
@@ -139,7 +141,46 @@ A gas token's address stays empty (`TokenAddress` is `EvmAddress | ''`). The dat
 contract. Code compares an address with it through `ZeroEvmAddress`, a parsed constant, because a parsed address cannot
 be compared with a literal.
 
+### Upgrading from 0.1
+
+0.2 gives every other kind of address a branded type and a parser, as 0.1 did for EVM addresses (see "Addresses").
+The names that 0.2 replaces stay in 0.2 beside their replacements, and they are deprecated. So a consumer can upgrade
+to 0.2 first and move to the new names later. Without them, a consumer could not upgrade until its code used the new
+names. Until then, it would keep one branch on 0.1 and one on 0.2, and both would need maintenance.
+
+Each deprecated item's doc says what it gives and names its replacement. `chain.parseAddress`, `NonEmptyAddress`,
+`TonBounceableAddress` and `TonNonbounceableAddress` are as in 0.1. The other two differ from 0.1:
+
+- `tronAddressToEvm` now takes `0x41…` hex, which 0.1 refused. It errors with InputError on a base58check address
+  that is not Tron's, such as a BTC address. 0.1 turned such an address into 42 hex digits without `0x`. It also
+  errors with InputError on other text that is not a Tron address, where 0.1 threw a plain `Error`.
+- `token.tonAddress` now computes the bounceable user-friendly form (`EQ…`) from `token.tonContract`. 0.1 gave the
+  text that the data had. The two are the same for the shipped tokens.
+
+**The compiler reports these.**
+
+- `TronAddress`, `TonAddress` and `BtcAddress` are branded strings, not template strings, so a string literal is no
+  longer one. Parse text with the kind's parser.
+- A `TonAddress` or a `BtcAddress` is no longer a `NonEmptyAddress`. A `TonAddress` is in raw form, and a `BtcAddress`
+  also covers the testnet and regtest forms.
+- `Address` is `string`, not a union of the address kinds.
+
+**Behaviour that changed without a type error.**
+
+- `token.attributes.ton` is in raw form (`0:…`), not in a user-friendly form (`EQ…` or `UQ…`). 0.1 gave the text
+  that the data had. `formatTonAddress` gives the user-friendly form.
+- `token.attributes.solana` is in canonical base58. 0.1 gave the text that the data had.
+- `new Token` errors with InputError on an `attributes.ton` or `attributes.solana` that is not an address of its kind.
+  0.1 took any text there. A chain's data or a deployment's config with such an attribute fails when it is parsed, with
+  a ZodError, as other bad data does (see "Addresses").
+- On a Tron chain, `new Token` now takes a token address in `0x41…` hex, which 0.1 refused. It errors with InputError
+  on a Tron address that does not decode, where 0.1 threw a plain `Error`.
+
+**Dependencies.** 0.2 adds `bech32` (^2) and `bs58` (^6).
+
 ### Upgrading from 0.0.x
+
+To upgrade from 0.0.x straight to 0.2, read "Upgrading from 0.1" too.
 
 Most of 0.0.x keeps working. What 0.1.0 replaces stays as a deprecated wrapper over the shipped data. The global
 tables read the catalogue of every known chain, and the router tables read the shipped deployments. Each wrapper gives
@@ -201,15 +242,6 @@ These are deprecated:
   tuple `[amount, pair]`.
 - `EvmAddress` is a branded string (see "Addresses"): a string literal or a `` `0x${string}` `` is no longer one.
   Parse text with `chain.parseEvmAddress` or `parseEvmAddress`. The text as written is an `EvmAddressText`.
-- `Address` is `string` (see "Addresses"), not a union of the address kinds, and `NonEmptyAddress` is gone.
-- `TronAddress`, `TonAddress` and `BtcAddress` are branded strings (see "Addresses"), not template strings.
-  `SolanaAddress` and `OtherAddress` are new. Parse text with `chain.parseAddress` or the kind's parser.
-  `TonBounceableAddress` and `TonNonbounceableAddress` are gone.
-- `chain.parseAddress` parses an account's address of the chain's kind and gives that kind's type. The former
-  `chain.parseAddress` is `chain.parseEvmAddress`, which parses a contract's address.
-- `tronAddressToEvm` takes a `TronAddress` and gives an `EvmAddress` in EIP-55 form. 0.0.x took any string, gave
-  lowercase hex, and gave back an empty string or 0x text unchanged.
-- `TronTransactionData`'s `owner_address` and `contract_address` are `TronAddress`es.
 - A config is written as a `ConfigInput` (with `ChainConfigInput`s), whose addresses are `EvmAddressText`s.
   `new Deployment` takes a `ConfigInput` and parses it, so `deployment.config` and `chain.config` are parsed. The
   exported `mainnet`, `beta`, `testnet` and `dev` are `ConfigInput`s; their parsed form is
@@ -270,10 +302,7 @@ These are deprecated:
 - The testnet deployment's token ids no longer have gaps: 3, 4, 8, 9 and 10 are 1, 2, 3, 4 and 5.
 - The deprecated router and fee collector tables and their getters give checksummed addresses. 0.0.x gave some of them
   in lowercase, such as those on Tron. Compare such addresses case-insensitively.
-- `token.tonAddress` gives the raw form (`0:…`). 0.0.x gave the text that the data had, such as `EQ…`. Use
-  `formatTonAddress` for the user-friendly form.
-- Data whose `attributes.ton` or `attributes.solana` is not a TON or Solana address fails to load.
 
-**Dependencies.** 0.1.0 adds `zod` (^4), `bech32` (^2) and `bs58` (^6). The published `.d.ts` use zod's types: the
-deployment's ids, such as `TokenId`, are zod brands. So a consumer needs TypeScript 5.5 or newer: older TypeScript
-cannot parse zod 4's types, and `skipLibCheck` does not hide a parse error.
+**Dependencies.** 0.1.0 adds `zod` (^4). The published `.d.ts` use zod's types: the deployment's ids, such as
+`TokenId`, are zod brands. So a consumer needs TypeScript 5.5 or newer: older TypeScript cannot parse zod 4's types,
+and `skipLibCheck` does not hide a parse error.

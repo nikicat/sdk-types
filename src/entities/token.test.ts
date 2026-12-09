@@ -9,6 +9,7 @@ import { TokenAmount } from './fractions'
 import { getChainById } from './chainList'
 import type { Chain } from './chain'
 import { Token } from './token'
+import { TON_FRIENDLY } from '../testing/addresses.fixture'
 
 const USDC = {
     chainId: ChainId.ETH_MAINNET,
@@ -16,6 +17,12 @@ const USDC = {
     decimals: 6,
 } as const
 const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
+const TON_USDT = {
+    address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe',
+    decimals: 6,
+    attributes: { ton: TON_FRIENDLY },
+} as const
+const tonChain = Deployment.named('mainnet').chain(ChainId.TON_MAINNET)
 
 // The types are checked by tsc; each test also checks the value they describe.
 describe('a token knows its chain', () => {
@@ -106,15 +113,18 @@ describe("a token's EVM contract", () => {
 })
 
 describe("a token's attributes", () => {
-    const tonChain = Deployment.named('mainnet').chain(ChainId.TON_MAINNET)
-
     it('are parsed when the token is built, and a bad one errors with InputError', () => {
-        const friendly = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
-        const params = { address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe', decimals: 6 } as const
-        const usdt = new Token(tonChain, { ...params, attributes: { ton: friendly } })
-        expect(usdt.tonAddress).toMatch(/^0:[0-9a-f]{64}$/)
-        expect(() => new Token(tonChain, { ...params, attributes: { ton: friendly.slice(1) } })).toThrow(
-            new InputError(`${friendly.slice(1)} is not a valid address.`)
+        const usdt = new Token(tonChain, TON_USDT)
+        expect(usdt.tonContract).toMatch(/^0:[0-9a-f]{64}$/)
+        expect(() => new Token(tonChain, { ...TON_USDT, attributes: { ton: TON_FRIENDLY.slice(1) } })).toThrow(
+            new InputError(`${TON_FRIENDLY.slice(1)} is not a valid address.`)
         )
+    })
+})
+
+describe('Token.tonAddress (deprecated)', () => {
+    it('gives the bounceable user-friendly form, as 0.1 did', () => {
+        const usdt = new Token(tonChain, TON_USDT)
+        expect(usdt.tonAddress).toBe(TON_FRIENDLY)
     })
 })

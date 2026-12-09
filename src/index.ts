@@ -34,6 +34,10 @@ export {
     tonAddressSchema,
     type TronAddress,
     tronAddressToEvm,
+    tronToEvmAddress,
+    type NonEmptyAddress,
+    type TonBounceableAddress,
+    type TonNonbounceableAddress,
     validateAndParseAddress,
     ZeroEvmAddress,
 } from './addresses'

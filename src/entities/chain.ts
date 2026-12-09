@@ -10,8 +10,8 @@ import {
     parseSolanaAddress,
     parseTonAddress,
     parseTronAddress,
-    tronAddressToEvm,
     type TokenAddress,
+    tronToEvmAddress,
 } from '../addresses'
 import { ChainId, type Icons } from '../constants'
 import { SdkError } from '../errors'
@@ -21,8 +21,8 @@ import { Token } from './token'
 
 /**
  * A chain over its own data, which is the same in every deployment. A deployment's setup on the chain is on
- * DeployedChain (README, "Deployments and chains"). `K` is the chain's kind, so that `parseAddress` gives the address
- * type of that kind (README, "Addresses").
+ * DeployedChain (README, "Deployments and chains"). `K` is the chain's kind, so that `parseAccountAddress` gives the
+ * address type of that kind (README, "Addresses").
  */
 export class Chain<K extends ChainKind = ChainKind> {
     public readonly id: ChainId
@@ -67,12 +67,21 @@ export class Chain<K extends ChainKind = ChainKind> {
     }
 
     /**
-     * Returns the address of an account on the chain, in the canonical form of the chain's kind. A contract's address
-     * is parsed by `chain.parseEvmAddress` instead, and a token's address by `chain.parseTokenAddress` (README,
-     * "Addresses"). Errors with InputError when `address` is not an address of the chain's kind.
+     * Returns the address of an account on the chain, in the canonical form of the chain's kind (README, "Addresses").
+     * Errors with InputError when `address` is not an address of the chain's kind.
      */
-    public parseAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
+    public parseAccountAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
         return accountAddressParsers[this.kind](this, address)
+    }
+
+    /**
+     * Returns what `chain.parseEvmAddress` returns, and errors as it does.
+     *
+     * @deprecated Use `chain.parseEvmAddress` for an EVM address, such as a deployment's contract, and
+     * `chain.parseAccountAddress` for an account's address (README, "Upgrading from 0.1").
+     */
+    public parseAddress(address: string): EvmAddress {
+        return this.parseEvmAddress(address)
     }
 
     /**
@@ -91,7 +100,7 @@ export class Chain<K extends ChainKind = ChainKind> {
      */
     public parseTokenAddress(address: string): TokenAddress {
         if (address === '') return address
-        return this.kind === 'tron' ? tronAddressToEvm(parseTronAddress(address)) : this.parseEvmAddress(address)
+        return this.kind === 'tron' ? tronToEvmAddress(parseTronAddress(address)) : this.parseEvmAddress(address)
     }
 
     /**

@@ -30,7 +30,7 @@ banned outside the parsers, and svc-symbiosis-api builds on them.
 - Checksums come from small libraries (user, 2026-12-07): `bech32` for BTC and `bs58` for Solana join `bs58check`;
   TON's crc16 is written here. Rejected: @ton/core and bitcoinjs-lib, which are whole SDKs.
 - Tron's canonical form stays base58 (user, 2026-12-07). Its parser also takes the hex form a request sends (`41…`,
-  `0x41…`, or the 0x EVM form of its 20 bytes), and `tronAddressToEvm` gives the 0x form that calldata uses.
+  `0x41…`, or the 0x EVM form of its 20 bytes), and `tronToEvmAddress` gives the EIP-55 form that calldata uses.
 - `OtherAddress` is the one kind without a canonical form (user, 2026-12-07). It covers the chains that sdk-types has no
   parser for, such as Monero, XRP, Bitcoin Cash and Sui: the parser checks the chain's address format and no checksum,
   keeps the text as given, and takes any non-empty text on a chain with no known format. So `===` is exact for every
@@ -46,6 +46,9 @@ banned outside the parsers, and svc-symbiosis-api builds on them.
   with `` `0x${string}` `` strings, and one zod schema per data type parses it whole when the `Deployment` or `Chain`
   is built, giving the written type (`z.input`) and the branded type code reads (`z.output`). Rejected: an `evm('0x…')`
   helper at each of the data's literals, which rewrites hundreds of lines.
+- 0.1's address API stays, deprecated, beside 0.2's names (user, 2026-12-09). A consumer that upgrades to 0.2.0 late
+  would otherwise need a branch on 0.1 and one on 0.2, and both would need maintenance. Removing the old names is
+  Trg720.
 - The piecemeal fixes that the unsmell run of 2026-11-27 proposed for `string`-typed address helpers are done here
   instead, in the final shape (user, 2026-11-27). The run's findings are in
   `.git/unsmell/20261127-125751/findings/sweep-1.yaml` (local only).
@@ -54,14 +57,13 @@ banned outside the parsers, and svc-symbiosis-api builds on them.
 
 Every kind is branded on branch `feat/address-types`, from 0.1.0: `TronAddress`, `TonAddress`, `BtcAddress`,
 `SolanaAddress` and `OtherAddress` join `EvmAddress` in src/addresses.ts, each with one parser. `Chain` is generic over its
-kind (`Chain<K>`, narrowed by `chain.isKind`), and `chain.parseAddress` picks the parser of the chain's kind and gives
-that kind's type; `chain.parseEvmAddress` is the former `parseAddress`, for contract addresses. `tronAddressToEvm` takes a `TronAddress` and
-gives an `EvmAddress`, so it no longer turns a Bitcoin address into 42 hex digits or passes `0X…` through; the old
-src/crypto/tronAddress.ts is gone. `TronTransactionData`'s addresses are `TronAddress`, and a token's `attributes.ton`
-and `attributes.solana` are parsed when the token is built and checked when the data loads. README ("Addresses") has the
-table of kinds. This is a breaking change for consumers: `tronAddressToEvm`'s signature, `token.tonAddress` in raw form,
-the old template types, and `chain.parseAddress`, which now parses an account of the chain's kind (contract addresses
-move to `chain.parseEvmAddress`).
+kind (`Chain<K>`, narrowed by `chain.isKind`). `chain.parseAccountAddress` picks the parser of the chain's kind and gives
+that kind's type, and `chain.parseEvmAddress` parses a deployment's contracts. `tronToEvmAddress` takes a `TronAddress` and
+gives an `EvmAddress`; the old src/crypto/tronAddress.ts is gone. `token.tonContract` gives a token's TON address in raw
+form. A token's `attributes.ton` and `attributes.solana` are parsed when the token is built and checked when the data
+loads. `TronTransactionData`'s fields stay `string`. README ("Addresses") has the table of kinds.
+
+0.1's names stay, deprecated, and README ("Upgrading from 0.1") says which of them differ from 0.1, and how.
 
 Left: checking the other consumers (Tf1fhd), and svc-symbiosis-api moving to these types, its own `SolanaAddress`
 included, once this is released.
