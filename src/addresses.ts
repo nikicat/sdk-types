@@ -203,22 +203,25 @@ function tronHashOf(text: string): Uint8Array | undefined {
     return payload?.version === TRON_VERSION ? payload.hash : undefined
 }
 
-/** Returns the EIP-55 form of a Tron address's 20 bytes, which calldata uses (README, "Addresses"). */
+/**
+ * Returns the EVM form of a Tron address, because Tron's contracts and calldata name an address by its 20 bytes
+ * (README, "Addresses").
+ */
 export function tronToEvmAddress(address: TronAddress): EvmAddress {
     // A TronAddress is a 21-byte base58check payload.
     return parseEvmAddress(hexlify(base58CheckPayloadOf(address)!.hash))
 }
 
 /**
- * Returns the 0x form of a Tron address's 20 bytes in lowercase. It takes what `parseTronAddress` takes, and returns a
- * 0x address of 20 bytes, or the empty address, as given. Errors with InputError on any other text.
+ * Returns the lowercase 0x form of a Tron address in any form that `parseTronAddress` takes. It returns the empty
+ * address, and `0x` or `0X` followed by 40 hex digits, as given. Errors with InputError when `text` is none of these.
  *
- * @deprecated Use `tronToEvmAddress(parseTronAddress(text))`, which gives the EIP-55 form (README, "Upgrading from
+ * @deprecated Use `tronToEvmAddress(parseTronAddress(text))`, which returns the EIP-55 form (README, "Upgrading from
  * 0.1").
  */
-export function tronAddressToEvm(address: string): string {
-    if (address === '' || /^0x[0-9a-fA-F]{40}$/.test(address)) return address
-    return tronToEvmAddress(parseTronAddress(address)).toLowerCase()
+export function tronAddressToEvm(text: string): string {
+    if (text === '' || /^0x[0-9a-f]{40}$/i.test(text)) return text
+    return tronToEvmAddress(parseTronAddress(text)).toLowerCase()
 }
 
 // The version byte and 20-byte hash of a base58check address, as Tron and legacy BTC write them, or undefined.

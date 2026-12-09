@@ -66,10 +66,11 @@ describe('tronAddressToEvm (deprecated)', () => {
 
     it('returns a 0x address and the empty address as given', () => {
         expect(tronAddressToEvm(TRON_CASE_FLIPPED)).toBe(TRON_CASE_FLIPPED)
+        expect(tronAddressToEvm(`0X${TRON_HEX}`)).toBe(`0X${TRON_HEX}`)
         expect(tronAddressToEvm('')).toBe('')
     })
 
-    it('errors with InputError on text that is not a Tron address', () => {
+    it('errors with InputError on text that is not a Tron address, such as a BTC address', () => {
         expect(() => tronAddressToEvm(GENESIS)).toThrow(InputError)
     })
 })
