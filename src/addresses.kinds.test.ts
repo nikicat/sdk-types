@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
     type BtcAddress,
     formatTonAddress,
+    type NonEmptyAddress,
     parseBtcAddress,
     parseOtherAddress,
     parseSolanaAddress,
@@ -67,6 +68,15 @@ describe('tronAddressToEvm (deprecated)', () => {
 
     it('errors with InputError on text that is not a Tron address', () => {
         expect(() => tronAddressToEvm(GENESIS)).toThrow(InputError)
+    })
+})
+
+describe('NonEmptyAddress (deprecated)', () => {
+    it('takes a string literal of each kind, as 0.1 did', () => {
+        expectTypeOf<'0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18'>().toExtend<NonEmptyAddress>()
+        expectTypeOf<'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'>().toExtend<NonEmptyAddress>()
+        expectTypeOf<'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'>().toExtend<NonEmptyAddress>()
+        expectTypeOf<typeof GENESIS>().toExtend<NonEmptyAddress>()
     })
 })
 

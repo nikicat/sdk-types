@@ -462,7 +462,14 @@ export type EvmAccountKind = { [K in ChainKind]: AccountAddressOf[K] extends Evm
 // Deprecated
 
 /** @deprecated Use the address type of the kind, or `ChainAccountAddress` (README, "Upgrading from 0.1"). */
-export type NonEmptyAddress = EvmAddressText | TronAddress | TonAddress | BtcAddress
+export type NonEmptyAddress =
+    | EvmAddressText
+    | `T${string}`
+    | TonBounceableAddress
+    | TonNonbounceableAddress
+    | `bc1${string}`
+    | `1${string}`
+    | `3${string}`
 
 /** @deprecated Use `TonAddress`, and `formatTonAddress` for display (README, "Upgrading from 0.1"). */
 export type TonBounceableAddress = `E${string}`

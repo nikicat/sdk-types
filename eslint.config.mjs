@@ -12,7 +12,6 @@ const ADDRESS_TYPES = [
     'OtherAddress',
     'ChainAccountAddress',
     'TokenAddress',
-    'NonEmptyAddress',
 ]
 const ADDRESS_MAPS = ['AccountAddressOf']
 const addressNames = `/^(${[...ADDRESS_TYPES, ...ADDRESS_MAPS].join('|')})$/`
