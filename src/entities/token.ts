@@ -171,10 +171,10 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     }
 
     /**
-     * Returns the token's address on TON in raw form. `formatTonAddress` gives its user-friendly form. Errors when the
-     * token has none.
+     * Returns the token's contract on TON. The token's `address` stands in for it in EVM form (README, "Deployments and
+     * chains"). Errors when the token has none.
      */
-    get tonAccount(): TonAddress {
+    get tonContract(): TonAddress {
         if (!this.attributes?.ton) {
             throw new Error(`${this.name} has no ton address`)
         }
@@ -182,13 +182,13 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     }
 
     /**
-     * Returns the token's address on TON in its bounceable user-friendly form (`EQ…`). Errors when the token has
-     * none.
+     * Returns the token's contract on TON in the bounceable user-friendly form (`EQ…`). Errors when the token has none.
      *
-     * @deprecated Use `token.tonAccount`, and `formatTonAddress` for display (README, "Upgrading from 0.1").
+     * @deprecated Use `token.tonContract`, and `formatTonAddress` where the address is shown or sent
+     * (README, "Upgrading from 0.1").
      */
     get tonAddress(): string {
-        return formatTonAddress(this.tonAccount, { bounceable: true })
+        return formatTonAddress(this.tonContract, { bounceable: true })
     }
 
     /** Returns the token's address on Solana. Errors when the token has none. */

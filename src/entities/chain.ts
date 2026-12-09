@@ -67,9 +67,8 @@ export class Chain<K extends ChainKind = ChainKind> {
     }
 
     /**
-     * Returns the address of an account on the chain, in the canonical form of the chain's kind. A contract's address
-     * is parsed by `chain.parseEvmAddress` instead, and a token's address by `chain.parseTokenAddress` (README,
-     * "Addresses"). Errors with InputError when `address` is not an address of the chain's kind.
+     * Returns the address of an account on the chain, in the canonical form of the chain's kind (README, "Addresses").
+     * Errors with InputError when `address` is not an address of the chain's kind.
      */
     public parseAccountAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
         return accountAddressParsers[this.kind](this, address)

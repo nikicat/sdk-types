@@ -100,8 +100,9 @@ TON's crc16 is written here. @ton/core and bitcoinjs-lib are not used, because t
 
 `chain.parseAccountAddress(text)` parses an account's address with the parser of the chain's kind. `Chain` is generic
 over its kind, `Chain<K>`, so that `chain.parseAccountAddress` gives the address type of that kind. On a chain whose
-kind is not known, it gives the union of all kinds (`ChainAccountAddress`). A contract's address is in EVM form on every
-chain, a Tron chain included, and `chain.parseEvmAddress` parses it. A token's address is in EVM form too, and
+kind is not known, it gives the union of all kinds (`ChainAccountAddress`). A deployment's contracts are in EVM form on
+every chain, a Tron chain included, and `chain.parseEvmAddress` parses them. The one exception is the TON portal
+(`ChainConfig.tonPortal`), which is a TON address in the user-friendly form. A token's address is in EVM form too, and
 `chain.parseTokenAddress` parses it. On a Tron chain, it takes a Tron address and gives its EVM form. `tronToEvmAddress`
 gives the EVM form of a Tron address's 20 bytes, because Tron's contracts and calldata name an address by it.
 
@@ -150,7 +151,7 @@ names its replacement:
   for a contract's address, and `chain.parseAccountAddress` for an account's address of the chain's kind.
 - `tronAddressToEvm(text)` takes any text, gives the 0x form in lowercase, and gives back an empty string or a 0x
   address unchanged, as in 0.1. Use `tronToEvmAddress(parseTronAddress(text))`, which gives the EIP-55 form.
-- `token.tonAddress` gives the bounceable user-friendly form (`EQ…`). Use `token.tonAccount`, which gives the raw
+- `token.tonAddress` gives the bounceable user-friendly form (`EQ…`). Use `token.tonContract`, which gives the raw
   form, and `formatTonAddress` where the address is shown or sent.
 - The types `NonEmptyAddress`, `TonBounceableAddress` and `TonNonbounceableAddress`.
 
