@@ -75,8 +75,10 @@ export class Chain<K extends ChainKind = ChainKind> {
     }
 
     /**
-     * @deprecated Use `chain.parseEvmAddress`, or `chain.parseAccountAddress` for an account (README, "Upgrading from
-     * 0.1").
+     * Returns what `chain.parseEvmAddress` returns, and errors as it does.
+     *
+     * @deprecated Use `chain.parseEvmAddress` for an EVM address, such as a deployment's contract, and
+     * `chain.parseAccountAddress` for an account's address (README, "Upgrading from 0.1").
      */
     public parseAddress(address: string): EvmAddress {
         return this.parseEvmAddress(address)

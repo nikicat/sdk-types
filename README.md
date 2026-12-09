@@ -143,31 +143,44 @@ be compared with a literal.
 
 ### Upgrading from 0.1
 
-0.2 gives every kind of address a branded type and a parser (see "Addresses"). Code written for 0.1 keeps working:
-what 0.2 changes stays under its old name, deprecated, and gives what it gave in 0.1. Each one's `@deprecated` doc
-names its replacement:
+0.2 gives every other kind of address a branded type and a parser, as 0.1 did for EVM addresses (see "Addresses").
+The names that 0.2 replaces stay in 0.2 beside their replacements, and they are deprecated. So a consumer can upgrade
+to 0.2 first and move to the new names later. Without them, a consumer could not upgrade until its code used the new
+names. Until then, it would keep one branch on 0.1 and one on 0.2, and both would need maintenance.
 
-- `chain.parseAddress(text)` parses an EVM address with the chain's checksum, as in 0.1. Use `chain.parseEvmAddress`
-  for a contract's address, and `chain.parseAccountAddress` for an account's address of the chain's kind.
-- `tronAddressToEvm(text)` takes any text, gives the 0x form in lowercase, and gives back an empty string or a 0x
-  address unchanged, as in 0.1. Use `tronToEvmAddress(parseTronAddress(text))`, which gives the EIP-55 form.
-- `token.tonAddress` gives the bounceable user-friendly form (`EQ…`). Use `token.tonContract`, which gives the raw
-  form, and `formatTonAddress` where the address is shown or sent.
-- The types `NonEmptyAddress`, `TonBounceableAddress` and `TonNonbounceableAddress`.
+Each deprecated item's doc says what it gives and names its replacement. `chain.parseAddress`, `NonEmptyAddress`,
+`TonBounceableAddress` and `TonNonbounceableAddress` are as in 0.1. The other two differ from 0.1:
 
-**The compiler reports these.** Of the repos on 0.1, only svc-symbiosis-api used them:
+- `tronAddressToEvm` now takes `0x41…` hex, which 0.1 refused. It errors with InputError on a base58check address
+  that is not Tron's, such as a BTC address. 0.1 turned such an address into 42 hex digits without `0x`. It also
+  errors with InputError on other text that is not a Tron address, where 0.1 threw a plain `Error`.
+- `token.tonAddress` now computes the bounceable user-friendly form (`EQ…`) from `token.tonContract`. 0.1 gave the
+  text that the data had. The two are the same for the shipped tokens.
+
+**The compiler reports these.**
 
 - `TronAddress`, `TonAddress` and `BtcAddress` are branded strings, not template strings, so a string literal is no
-  longer one. Parse text with the kind's parser. `SolanaAddress` and `OtherAddress` are new.
+  longer one. Parse text with the kind's parser.
+- A `TonAddress` or a `BtcAddress` is no longer a `NonEmptyAddress`. A `TonAddress` is in raw form, and a `BtcAddress`
+  also covers the testnet and regtest forms.
 - `Address` is `string`, not a union of the address kinds.
 
-**Behaviour that changed without a type error:**
+**Behaviour that changed without a type error.**
 
-- `token.attributes.ton` is in raw form, and `token.attributes.solana` in canonical base58.
-- `new Token` and the data error with InputError on an `attributes.ton` or `attributes.solana` that is not an address of
-  its kind.
+- `token.attributes.ton` is in raw form (`0:…`), not in a user-friendly form (`EQ…` or `UQ…`). 0.1 gave the text
+  that the data had. `formatTonAddress` gives the user-friendly form.
+- `token.attributes.solana` is in canonical base58. 0.1 gave the text that the data had.
+- `new Token` errors with InputError on an `attributes.ton` or `attributes.solana` that is not an address of its kind.
+  0.1 took any text there. A chain's data or a deployment's config with such an attribute fails when it is parsed, with
+  a ZodError, as other bad data does (see "Addresses").
+- On a Tron chain, `new Token` now takes a token address in `0x41…` hex, which 0.1 refused. It errors with InputError
+  on a Tron address that does not decode, where 0.1 threw a plain `Error`.
+
+**Dependencies.** 0.2 adds `bech32` (^2) and `bs58` (^6).
 
 ### Upgrading from 0.0.x
+
+To upgrade from 0.0.x straight to 0.2, read "Upgrading from 0.1" too.
 
 Most of 0.0.x keeps working. What 0.1.0 replaces stays as a deprecated wrapper over the shipped data. The global
 tables read the catalogue of every known chain, and the router tables read the shipped deployments. Each wrapper gives
@@ -290,6 +303,6 @@ These are deprecated:
 - The deprecated router and fee collector tables and their getters give checksummed addresses. 0.0.x gave some of them
   in lowercase, such as those on Tron. Compare such addresses case-insensitively.
 
-**Dependencies.** 0.1.0 adds `zod` (^4), `bech32` (^2) and `bs58` (^6). The published `.d.ts` use zod's types: the
-deployment's ids, such as `TokenId`, are zod brands. So a consumer needs TypeScript 5.5 or newer: older TypeScript
-cannot parse zod 4's types, and `skipLibCheck` does not hide a parse error.
+**Dependencies.** 0.1.0 adds `zod` (^4). The published `.d.ts` use zod's types: the deployment's ids, such as
+`TokenId`, are zod brands. So a consumer needs TypeScript 5.5 or newer: older TypeScript cannot parse zod 4's types,
+and `skipLibCheck` does not hide a parse error.
