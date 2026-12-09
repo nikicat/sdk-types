@@ -12,31 +12,30 @@ import type {
 import { ChainId } from '../constants'
 import type { DeployedChain } from '../crosschain/deployment'
 import { InputError } from '../errors'
+import {
+    BTC_SEGWIT,
+    BTC_SEGWIT_UPPERCASE,
+    SOLANA,
+    TON_FRIENDLY,
+    TRON_BASE58,
+    TRON_CASE_FLIPPED,
+    TRON_EIP55,
+    TRON_HEX,
+    XRP,
+} from '../testing/addresses.fixture'
 import { ChainCatalogue } from './chainCatalogue'
 
 const catalogue = ChainCatalogue.shipped()
 const EVM = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
-const BTC = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
 // EVM in Rootstock's EIP-1191 spelling.
 const RSK_EIP1191 = '0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD'
-const TRON = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
-// TRON's 0x form with a letter's case flipped.
-const TRON_FLIPPED = '0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18'
-const SOLANA = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
-const XRP = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh'
 
 describe('Chain.parseAccountAddress', () => {
     it("parses with the parser of the chain's kind", () => {
         expect(catalogue.chain(ChainId.RSK_MAINNET).parseAccountAddress(RSK_EIP1191)).toBe(EVM)
-        expect(
-            catalogue.chain(ChainId.TRON_MAINNET).parseAccountAddress('0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')
-        ).toBe(TRON)
-        expect(
-            catalogue.chain(ChainId.TON_MAINNET).parseAccountAddress('EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs')
-        ).toMatch(/^0:[0-9a-f]{64}$/)
-        expect(
-            catalogue.chain(ChainId.BTC_MAINNET).parseAccountAddress('BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4')
-        ).toBe(BTC)
+        expect(catalogue.chain(ChainId.TRON_MAINNET).parseAccountAddress(`0x${TRON_HEX}`)).toBe(TRON_BASE58)
+        expect(catalogue.chain(ChainId.TON_MAINNET).parseAccountAddress(TON_FRIENDLY)).toMatch(/^0:[0-9a-f]{64}$/)
+        expect(catalogue.chain(ChainId.BTC_MAINNET).parseAccountAddress(BTC_SEGWIT_UPPERCASE)).toBe(BTC_SEGWIT)
         expect(catalogue.chain(ChainId.SOLANA_MAINNET).parseAccountAddress(SOLANA)).toBe(SOLANA)
         expect(catalogue.chain(ChainId.XRP_MAINNET).parseAccountAddress(XRP)).toBe(XRP)
         // A perp venue's account is an EVM address.
@@ -49,21 +48,21 @@ describe('Chain.parseAccountAddress', () => {
 
     it("refuses an address of another kind than the chain's", () => {
         expect(() => catalogue.chain(ChainId.BTC_MAINNET).parseAccountAddress(EVM)).toThrow(InputError)
-        expect(() => catalogue.chain(ChainId.ETH_MAINNET).parseAccountAddress(BTC)).toThrow(InputError)
+        expect(() => catalogue.chain(ChainId.ETH_MAINNET).parseAccountAddress(BTC_SEGWIT)).toThrow(InputError)
         expect(() => catalogue.chain(ChainId.XRP_MAINNET).parseAccountAddress('not an XRP address')).toThrow(InputError)
     })
 
     it('refuses on Tron the 0x form of an address with a case flipped, which breaks its EIP-55 checksum', () => {
         const tron = catalogue.chain(ChainId.TRON_MAINNET)
-        expect(tron.parseAccountAddress('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')).toBe(TRON)
-        expect(() => tron.parseAccountAddress(TRON_FLIPPED)).toThrow(InputError)
-        expect(() => tron.parseTokenAddress(TRON_FLIPPED)).toThrow(InputError)
+        expect(tron.parseAccountAddress(TRON_EIP55)).toBe(TRON_BASE58)
+        expect(() => tron.parseAccountAddress(TRON_CASE_FLIPPED)).toThrow(InputError)
+        expect(() => tron.parseTokenAddress(TRON_CASE_FLIPPED)).toThrow(InputError)
     })
 
     it("gives the kind's address type once isKind narrows the chain, and the union before", () => {
         const bitcoin = catalogue.chain(ChainId.BTC_MAINNET)
-        expectTypeOf(bitcoin.parseAccountAddress(BTC)).toEqualTypeOf<ChainAccountAddress>()
-        if (bitcoin.isKind('btc')) expectTypeOf(bitcoin.parseAccountAddress(BTC)).toEqualTypeOf<BtcAddress>()
+        expectTypeOf(bitcoin.parseAccountAddress(BTC_SEGWIT)).toEqualTypeOf<ChainAccountAddress>()
+        if (bitcoin.isKind('btc')) expectTypeOf(bitcoin.parseAccountAddress(BTC_SEGWIT)).toEqualTypeOf<BtcAddress>()
         const ethereum = catalogue.chain(ChainId.ETH_MAINNET)
         expect(ethereum.isKind('evm', 'quai', 'perp')).toBe(true)
         expect(ethereum.isKind('btc')).toBe(false)

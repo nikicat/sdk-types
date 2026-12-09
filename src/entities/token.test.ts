@@ -9,6 +9,7 @@ import { TokenAmount } from './fractions'
 import { getChainById } from './chainList'
 import type { Chain } from './chain'
 import { Token } from './token'
+import { TON_FRIENDLY } from '../testing/addresses.fixture'
 
 const USDC = {
     chainId: ChainId.ETH_MAINNET,
@@ -16,7 +17,6 @@ const USDC = {
     decimals: 6,
 } as const
 const ethereum = Deployment.named('mainnet').chain(ChainId.ETH_MAINNET)
-const TON_FRIENDLY = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
 const TON_USDT = {
     address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe',
     decimals: 6,
