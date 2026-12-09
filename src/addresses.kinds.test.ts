@@ -20,49 +20,52 @@ import { InputError } from './errors'
 
 const GENESIS = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'
 const P2SH = '3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy'
+const TRON_BASE58 = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
+// The 20 bytes of TRON_BASE58 after its 0x41 version byte.
+const TRON_HEX = '891cdb91d149f23b1a45d9c5ca78a88d0cb44c18'
+const TRON_EIP55 = '0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18'
+// TRON_EIP55 with the case of one letter flipped.
+const TRON_CASE_FLIPPED = '0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18'
 
 describe('parseTronAddress', () => {
-    const BASE58 = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
-    const HEX = '891cdb91d149f23b1a45d9c5ca78a88d0cb44c18'
-
     it('gives base58 for base58, 41-hex, 0x41-hex and the 0x form of the 20 bytes', () => {
-        for (const text of [BASE58, `41${HEX}`, `0x41${HEX}`, `0x${HEX}`, `0x${HEX.toUpperCase()}`]) {
-            expect(parseTronAddress(text)).toBe(BASE58)
+        for (const text of [
+            TRON_BASE58,
+            `41${TRON_HEX}`,
+            `0x41${TRON_HEX}`,
+            `0x${TRON_HEX}`,
+            `0x${TRON_HEX.toUpperCase()}`,
+        ]) {
+            expect(parseTronAddress(text)).toBe(TRON_BASE58)
         }
-        expectTypeOf(parseTronAddress(BASE58)).toEqualTypeOf<TronAddress>()
-        expectTypeOf(BASE58).not.toExtend<TronAddress>()
+        expectTypeOf(parseTronAddress(TRON_BASE58)).toEqualTypeOf<TronAddress>()
+        expectTypeOf(TRON_BASE58).not.toExtend<TronAddress>()
     })
 
     it('refuses a bad checksum, a short text, a Bitcoin address, whose version byte is not 0x41, and a 0X prefix', () => {
-        for (const text of ['TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFS', 'TNUC9Qb1', GENESIS, '0X' + HEX]) {
+        for (const text of [`${TRON_BASE58.slice(0, -1)}S`, TRON_BASE58.slice(0, 8), GENESIS, '0X' + TRON_HEX]) {
             expect(() => parseTronAddress(text)).toThrow(InputError)
         }
     })
 
     it('takes the 0x form of the 20 bytes in EIP-55 and refuses it with a case flipped', () => {
-        expect(parseTronAddress('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')).toBe(BASE58)
-        expect(() => parseTronAddress('0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18')).toThrow(InputError)
+        expect(parseTronAddress(TRON_EIP55)).toBe(TRON_BASE58)
+        expect(() => parseTronAddress(TRON_CASE_FLIPPED)).toThrow(InputError)
     })
 
     it('gives the EIP-55 form of the 20 bytes for calldata', () => {
-        expect(tronToEvmAddress(parseTronAddress(BASE58))).toBe('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')
+        expect(tronToEvmAddress(parseTronAddress(TRON_BASE58))).toBe(TRON_EIP55)
     })
 })
 
 describe('tronAddressToEvm (deprecated)', () => {
-    const BASE58 = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
-
     it('gives the lowercase 0x form of a Tron address in base58 or 41 hex, as 0.1 did', () => {
-        expect(tronAddressToEvm(BASE58)).toBe('0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')
-        expect(tronAddressToEvm('41891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')).toBe(
-            '0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18'
-        )
+        expect(tronAddressToEvm(TRON_BASE58)).toBe(`0x${TRON_HEX}`)
+        expect(tronAddressToEvm(`41${TRON_HEX}`)).toBe(`0x${TRON_HEX}`)
     })
 
     it('returns a 0x address and the empty address as given', () => {
-        expect(tronAddressToEvm('0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18')).toBe(
-            '0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18'
-        )
+        expect(tronAddressToEvm(TRON_CASE_FLIPPED)).toBe(TRON_CASE_FLIPPED)
         expect(tronAddressToEvm('')).toBe('')
     })
 
