@@ -17,28 +17,28 @@ import { ChainCatalogue } from './chainCatalogue'
 const catalogue = ChainCatalogue.shipped()
 const EVM = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
 const BTC = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
+// EVM in Rootstock's EIP-1191 spelling.
+const RSK_EIP1191 = '0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD'
+const TRON = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
+// TRON's 0x form with a letter's case flipped.
+const TRON_FLIPPED = '0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18'
+const SOLANA = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+const XRP = 'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh'
 
 describe('Chain.parseAccountAddress', () => {
     it("parses with the parser of the chain's kind", () => {
-        // An address in Rootstock's EIP-1191 spelling parses to its EIP-55 form.
-        expect(
-            catalogue.chain(ChainId.RSK_MAINNET).parseAccountAddress('0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD')
-        ).toBe(EVM)
+        expect(catalogue.chain(ChainId.RSK_MAINNET).parseAccountAddress(RSK_EIP1191)).toBe(EVM)
         expect(
             catalogue.chain(ChainId.TRON_MAINNET).parseAccountAddress('0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')
-        ).toBe('TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR')
+        ).toBe(TRON)
         expect(
             catalogue.chain(ChainId.TON_MAINNET).parseAccountAddress('EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs')
         ).toMatch(/^0:[0-9a-f]{64}$/)
         expect(
             catalogue.chain(ChainId.BTC_MAINNET).parseAccountAddress('BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4')
         ).toBe(BTC)
-        expect(
-            catalogue.chain(ChainId.SOLANA_MAINNET).parseAccountAddress('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')
-        ).toBe('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')
-        expect(catalogue.chain(ChainId.XRP_MAINNET).parseAccountAddress('rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh')).toBe(
-            'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh'
-        )
+        expect(catalogue.chain(ChainId.SOLANA_MAINNET).parseAccountAddress(SOLANA)).toBe(SOLANA)
+        expect(catalogue.chain(ChainId.XRP_MAINNET).parseAccountAddress(XRP)).toBe(XRP)
         // A perp venue's account is an EVM address.
         expect(
             catalogue
@@ -55,11 +55,9 @@ describe('Chain.parseAccountAddress', () => {
 
     it('refuses on Tron the 0x form of an address with a case flipped, which breaks its EIP-55 checksum', () => {
         const tron = catalogue.chain(ChainId.TRON_MAINNET)
-        expect(tron.parseAccountAddress('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')).toBe(
-            'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
-        )
-        expect(() => tron.parseAccountAddress('0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18')).toThrow(InputError)
-        expect(() => tron.parseTokenAddress('0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18')).toThrow(InputError)
+        expect(tron.parseAccountAddress('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')).toBe(TRON)
+        expect(() => tron.parseAccountAddress(TRON_FLIPPED)).toThrow(InputError)
+        expect(() => tron.parseTokenAddress(TRON_FLIPPED)).toThrow(InputError)
     })
 
     it("gives the kind's address type once isKind narrows the chain, and the union before", () => {
@@ -101,9 +99,8 @@ describe('Chain.parseAccountAddress', () => {
 
 describe('Chain.parseAddress (deprecated)', () => {
     it("parses an EVM address with the chain's checksum, as 0.1 did", () => {
-        expect(catalogue.chain(ChainId.RSK_MAINNET).parseAddress('0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD')).toBe(
-            catalogue.chain(ChainId.RSK_MAINNET).parseEvmAddress('0x5aaEB6053f3e94c9b9a09f33669435E7ef1bEAeD')
-        )
+        const rootstock = catalogue.chain(ChainId.RSK_MAINNET)
+        expect(rootstock.parseAddress(RSK_EIP1191)).toBe(rootstock.parseEvmAddress(RSK_EIP1191))
         expectTypeOf(catalogue.chain(ChainId.BTC_MAINNET).parseAddress).returns.toEqualTypeOf<EvmAddress>()
     })
 })
