@@ -4,6 +4,7 @@ import invariant from 'tiny-invariant'
 import {
     type Address,
     type EvmAddress,
+    formatTonAddress,
     type SolanaAddress,
     type TokenAddress,
     type TonAddress,
@@ -170,14 +171,24 @@ export class Token<C extends Chain | undefined = Chain | undefined> {
     }
 
     /**
-     * Returns the token's address on TON. `formatTonAddress` gives its user-friendly form. Errors when the token has
-     * none.
+     * Returns the token's address on TON in raw form. `formatTonAddress` gives its user-friendly form. Errors when the
+     * token has none.
      */
-    get tonAddress(): TonAddress {
+    get tonAccount(): TonAddress {
         if (!this.attributes?.ton) {
             throw new Error(`${this.name} has no ton address`)
         }
         return this.attributes.ton
+    }
+
+    /**
+     * Returns the token's address on TON in its bounceable user-friendly form (`EQ…`). Errors when the token has
+     * none.
+     *
+     * @deprecated Use `token.tonAccount`, and `formatTonAddress` for display (README, "Upgrading from 0.1").
+     */
+    get tonAddress(): string {
+        return formatTonAddress(this.tonAccount, { bounceable: true })
     }
 
     /** Returns the token's address on Solana. Errors when the token has none. */

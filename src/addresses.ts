@@ -204,9 +204,21 @@ function tronHashOf(text: string): Uint8Array | undefined {
 }
 
 /** Returns the EIP-55 form of a Tron address's 20 bytes, which calldata uses (README, "Addresses"). */
-export function tronAddressToEvm(address: TronAddress): EvmAddress {
+export function tronToEvmAddress(address: TronAddress): EvmAddress {
     // A TronAddress is a 21-byte base58check payload.
     return parseEvmAddress(hexlify(base58CheckPayloadOf(address)!.hash))
+}
+
+/**
+ * Returns the 0x form of a Tron address's 20 bytes in lowercase. It takes what `parseTronAddress` takes, and returns a
+ * 0x address of 20 bytes, or the empty address, as given. Errors with InputError on any other text.
+ *
+ * @deprecated Use `tronToEvmAddress(parseTronAddress(text))`, which gives the EIP-55 form (README, "Upgrading from
+ * 0.1").
+ */
+export function tronAddressToEvm(address: string): string {
+    if (address === '' || /^0x[0-9a-fA-F]{40}$/.test(address)) return address
+    return tronToEvmAddress(parseTronAddress(address)).toLowerCase()
 }
 
 // The version byte and 20-byte hash of a base58check address, as Tron and legacy BTC write them, or undefined.
@@ -446,3 +458,14 @@ export type ChainAccountAddress = AccountAddressOf[ChainKind]
 
 /** The kinds of chain whose accounts are EVM addresses (README, "Addresses"). */
 export type EvmAccountKind = { [K in ChainKind]: AccountAddressOf[K] extends EvmAddress ? K : never }[ChainKind]
+
+// Deprecated
+
+/** @deprecated Use the address type of the kind, or `ChainAccountAddress` (README, "Upgrading from 0.1"). */
+export type NonEmptyAddress = EvmAddressText | TronAddress | TonAddress | BtcAddress
+
+/** @deprecated Use `TonAddress`, and `formatTonAddress` for display (README, "Upgrading from 0.1"). */
+export type TonBounceableAddress = `E${string}`
+
+/** @deprecated Use `TonAddress`, and `formatTonAddress` for display (README, "Upgrading from 0.1"). */
+export type TonNonbounceableAddress = `U${string}`

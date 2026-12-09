@@ -112,7 +112,8 @@ describe("a token's attributes", () => {
         const friendly = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'
         const params = { address: '0x9328Eb759596C38a25f59028B146Fecdc3621Dfe', decimals: 6 } as const
         const usdt = new Token(tonChain, { ...params, attributes: { ton: friendly } })
-        expect(usdt.tonAddress).toMatch(/^0:[0-9a-f]{64}$/)
+        expect(usdt.tonAccount).toMatch(/^0:[0-9a-f]{64}$/)
+        expect(usdt.tonAddress).toBe(friendly)
         expect(() => new Token(tonChain, { ...params, attributes: { ton: friendly.slice(1) } })).toThrow(
             new InputError(`${friendly.slice(1)} is not a valid address.`)
         )

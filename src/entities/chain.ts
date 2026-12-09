@@ -10,8 +10,8 @@ import {
     parseSolanaAddress,
     parseTonAddress,
     parseTronAddress,
-    tronAddressToEvm,
     type TokenAddress,
+    tronToEvmAddress,
 } from '../addresses'
 import { ChainId, type Icons } from '../constants'
 import { SdkError } from '../errors'
@@ -21,8 +21,8 @@ import { Token } from './token'
 
 /**
  * A chain over its own data, which is the same in every deployment. A deployment's setup on the chain is on
- * DeployedChain (README, "Deployments and chains"). `K` is the chain's kind, so that `parseAddress` gives the address
- * type of that kind (README, "Addresses").
+ * DeployedChain (README, "Deployments and chains"). `K` is the chain's kind, so that `parseAccountAddress` gives the
+ * address type of that kind (README, "Addresses").
  */
 export class Chain<K extends ChainKind = ChainKind> {
     public readonly id: ChainId
@@ -71,8 +71,16 @@ export class Chain<K extends ChainKind = ChainKind> {
      * is parsed by `chain.parseEvmAddress` instead, and a token's address by `chain.parseTokenAddress` (README,
      * "Addresses"). Errors with InputError when `address` is not an address of the chain's kind.
      */
-    public parseAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
+    public parseAccountAddress<Kind extends K>(this: Chain<Kind>, address: string): AccountAddressOf[Kind] {
         return accountAddressParsers[this.kind](this, address)
+    }
+
+    /**
+     * @deprecated Use `chain.parseEvmAddress`, or `chain.parseAccountAddress` for an account (README, "Upgrading from
+     * 0.1").
+     */
+    public parseAddress(address: string): EvmAddress {
+        return this.parseEvmAddress(address)
     }
 
     /**
@@ -91,7 +99,7 @@ export class Chain<K extends ChainKind = ChainKind> {
      */
     public parseTokenAddress(address: string): TokenAddress {
         if (address === '') return address
-        return this.kind === 'tron' ? tronAddressToEvm(parseTronAddress(address)) : this.parseEvmAddress(address)
+        return this.kind === 'tron' ? tronToEvmAddress(parseTronAddress(address)) : this.parseEvmAddress(address)
     }
 
     /**

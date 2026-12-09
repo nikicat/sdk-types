@@ -11,6 +11,7 @@ import {
     type SolanaAddress,
     type TonAddress,
     tronAddressToEvm,
+    tronToEvmAddress,
     type TronAddress,
 } from './addresses'
 import { ChainId } from './constants'
@@ -43,7 +44,29 @@ describe('parseTronAddress', () => {
     })
 
     it('gives the EIP-55 form of the 20 bytes for calldata', () => {
-        expect(tronAddressToEvm(parseTronAddress(BASE58))).toBe('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')
+        expect(tronToEvmAddress(parseTronAddress(BASE58))).toBe('0x891cdb91d149f23B1a45D9c5Ca78a88d0cB44C18')
+    })
+})
+
+describe('tronAddressToEvm (deprecated)', () => {
+    const BASE58 = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR'
+
+    it('gives the lowercase 0x form of a Tron address in base58 or 41 hex, as 0.1 did', () => {
+        expect(tronAddressToEvm(BASE58)).toBe('0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')
+        expect(tronAddressToEvm('41891cdb91d149f23b1a45d9c5ca78a88d0cb44c18')).toBe(
+            '0x891cdb91d149f23b1a45d9c5ca78a88d0cb44c18'
+        )
+    })
+
+    it('returns a 0x address and the empty address as given', () => {
+        expect(tronAddressToEvm('0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18')).toBe(
+            '0x891cdb91d149f23b1a45D9c5Ca78a88d0cB44C18'
+        )
+        expect(tronAddressToEvm('')).toBe('')
+    })
+
+    it('errors with InputError on text that is not a Tron address', () => {
+        expect(() => tronAddressToEvm(GENESIS)).toThrow(InputError)
     })
 })
 
