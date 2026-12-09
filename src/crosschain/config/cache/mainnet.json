@@ -62,7 +62,6 @@
                 { "index": 17, "address": "0xf834AD6385c3CfACee18593BBdE4E65A0f29ea32" },
                 { "index": 18, "address": "0xBe535CC7270864e30851578ca0A24AA15795d35C" },
                 { "index": 19, "address": "0x9F2f60BaDE978BbEA32E4e2f282C86C0c2874fF5" },
-                { "index": 20, "address": "0xE1FF01476d1693881c85a23c65F9522579eB8398" },
                 { "index": 21, "address": "0x97B1c455D59373059f8fa92DEa00e7399FF3F5cC" },
                 { "index": 22, "address": "0x3c210C8b287CFdbc71c1CcF06Ee84c7926276835" },
                 { "index": 23, "address": "0x73Bbd1031ac1265eb1b2Db33372d58444B6F63e3" },
@@ -746,14 +745,6 @@
             "symbol": "sWETH",
             "chainFromId": 146,
             "original": { "address": "0x50c42dEAcD8Fc9773493ED674b675bE577f2634b" }
-        },
-        {
-            "chainId": 13863860,
-            "address": "0xE1FF01476d1693881c85a23c65F9522579eB8398",
-            "name": "Synthetic Wrapped Ether (Abstract)",
-            "symbol": "sWETH",
-            "chainFromId": 2741,
-            "original": { "address": "0x3439153EB7AF838Ad19d56E1571FBD09333C2809" }
         },
         {
             "chainId": 13863860,

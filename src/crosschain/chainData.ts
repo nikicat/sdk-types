@@ -1742,28 +1742,6 @@ const CHAIN_DATA_INPUT: readonly ChainDataInput[] = [
         coinGecko: { platform: 'sonic', gasTokenId: 'sonic-3' },
     },
     {
-        id: ChainId.ABSTRACT_MAINNET,
-        name: 'Abstract',
-        explorer: 'https://abscan.org',
-        icons: icon('https://s3.coinmarketcap.com/dexer/token/d51628b923d63af38ff8900885c6399b.jpg'),
-        kind: 'evm',
-        gasToken: ETH_GAS,
-        wrappedGasToken: {
-            name: 'Wrapped Ethereum',
-            symbol: 'WETH',
-            address: '0x3439153EB7AF838Ad19d56E1571FBD09333C2809',
-            decimals: 18,
-            origin: 'zk-stack-bridge',
-            icons: cmcIcon(2396),
-        },
-        multicall: '0xBf63C7944B1635c79a0f0eE7e07b1702837AD1F9',
-        uniswapV2: {
-            factory: '0x0000000000000000000000000000000000000000',
-            initCodeHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
-        },
-        coinGecko: { platform: 'abstract', gasTokenId: 'ethereum' },
-    },
-    {
         id: ChainId.GNOSIS_MAINNET,
         name: 'Gnosis',
         explorer: 'https://gnosisscan.io',
