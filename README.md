@@ -93,9 +93,9 @@ takes.
 So `===` is exact for every kind but `OtherAddress`.
 
 A Tron address is in base58. `parseTronAddress` also takes the hex forms that a request sends. `TronTransactionData`'s
-addresses are in base58 too, the form that TronWeb's triggerSmartContract takes: they are `TronAddress`es in
-`TronTransactionData<TronAddress>`, and `string`s by default. The encodings and their checksums come
-from small libraries: `bech32` for BTC, `bs58` for Solana, and `bs58check` for Tron and for BTC's base58check addresses.
+addresses are in base58 too, which is the form that TronWeb's triggerSmartContract takes. The encodings and their
+checksums come from small libraries: `bech32` for BTC, `bs58` for Solana, and `bs58check` for Tron and for BTC's
+base58check addresses.
 TON's crc16 is written here. @ton/core and bitcoinjs-lib are not used, because they are whole SDKs.
 
 `chain.parseAccountAddress(text)` parses an account's address with the parser of the chain's kind. `Chain` is generic
